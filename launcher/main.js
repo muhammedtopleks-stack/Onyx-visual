@@ -3,9 +3,14 @@ const path = require("node:path");
 const { autoUpdater } = require("electron-updater");
 let mainWindow;
 let updateState = "Проверяем обновления…";
-function sendStatus(message) {
+let account = null;
+let gameLauncher = null;
+function sendStatus(channel, message) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, message);
+}
+function sendUpdate(message) {
   updateState = message;
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("updater:status", message);
+  sendStatus("updater:status", message);
 }
 function createWindow() {
   Menu.setApplicationMenu(null);
@@ -16,24 +21,81 @@ function createWindow() {
   });
   mainWindow.removeMenu();
   mainWindow.loadFile(path.join(__dirname, "index.html"));
-  mainWindow.webContents.on("did-finish-load", () => sendStatus(updateState));
+  mainWindow.webContents.on("did-finish-load", () => sendUpdate(updateState));
 }
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
-autoUpdater.on("checking-for-update", () => sendStatus("Проверяем наличие новой версии…"));
-autoUpdater.on("update-available", info => sendStatus("Найдена версия " + info.version + ". Загружаем обновление…"));
-autoUpdater.on("update-not-available", () => sendStatus("Установлена последняя версия Muha Client."));
-autoUpdater.on("download-progress", p => sendStatus("Загрузка обновления: " + Math.round(p.percent) + "%"));
-autoUpdater.on("update-downloaded", info => sendStatus("Обновление " + info.version + " загружено. Нажми «Перезапустить и обновить»."));
-autoUpdater.on("error", () => sendStatus("Не удалось проверить обновления. Попробуй ещё раз позже."));
+autoUpdater.on("checking-for-update", () => sendUpdate("Проверяем наличие новой версии…"));
+autoUpdater.on("update-available", info => sendUpdate("Найдена версия " + info.version + ". Загружаем обновление…"));
+autoUpdater.on("update-not-available", () => sendUpdate("Установлена последняя версия Muha Client."));
+autoUpdater.on("download-progress", p => sendUpdate("Загрузка обновления: " + Math.round(p.percent) + "%"));
+autoUpdater.on("update-downloaded", info => sendUpdate("Обновление " + info.version + " загружено. Нажми «Перезапустить и обновить»."));
+autoUpdater.on("error", () => sendUpdate("Не удалось проверить обновления. Попробуй ещё раз позже."));
 ipcMain.handle("updater:check", async () => {
   try { await autoUpdater.checkForUpdates(); return updateState; }
-  catch { sendStatus("Проверка обновлений временно недоступна."); return updateState; }
+  catch { sendUpdate("Проверка обновлений временно недоступна."); return updateState; }
 });
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
+
+ipcMain.handle("game:login", async () => {
+  try {
+    const { MicrosoftAuth } = await import("eml-lib");
+    const auth = new MicrosoftAuth(mainWindow);
+    account = await auth.auth();
+    const player = account.name || account.username || "игрок";
+    sendStatus("game:status", "Вход выполнен: " + player);
+    return { ok: true, player };
+  } catch (error) {
+    sendStatus("game:status", "Вход отменён или не удался. Попробуй ещё раз.");
+    return { ok: false, message: "Не удалось войти через Microsoft. Проверь интернет и попробуй снова." };
+  }
+});
+ipcMain.handle("game:launch", async (_event, version) => {
+  if (!account) return { ok: false, message: "Сначала войди через Microsoft." };
+  if (typeof version !== "string" || !/^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(version)) {
+    return { ok: false, message: "Выбери стабильную версию Minecraft от 1.16.5." };
+  }
+  try {
+    const { Launcher } = await import("eml-lib");
+    gameLauncher = new Launcher({
+      root: "MuhaClient",
+      account,
+      minecraft: { version, loader: { loader: "vanilla" } },
+      java: { install: "auto" },
+      storage: "isolated",
+      cleaning: { enabled: false },
+      memory: { min: 1024, max: 4096 }
+    });
+    const events = {
+      launch_compute_download: "Подготовка файлов Minecraft…",
+      launch_install_loader: "Подготовка загрузчика…",
+      launch_check_java: "Проверка Java…",
+      launch_launch: "Запускаем Minecraft…",
+      launch_close: "Minecraft завершил работу.",
+      launch_crash: "Minecraft завершился с ошибкой."
+    };
+    for (const [event, message] of Object.entries(events)) {
+      gameLauncher.on(event, data => sendStatus("game:status", event === "launch_install_loader" ? message : event === "launch_launch" ? "Запускаем Minecraft " + version + "…" : message));
+    }
+    gameLauncher.on("launch_download", data => {
+      const total = data?.total?.amount || 0;
+      const done = data?.downloaded?.amount || 0;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      sendStatus("game:status", "Загрузка Minecraft: " + percent + "%");
+    });
+    gameLauncher.on("launch_data", line => sendStatus("game:log", String(line).slice(0, 500)));
+    gameLauncher.on("launch_crash", () => sendStatus("game:status", "Minecraft завершился с ошибкой. Проверь последние сообщения."));
+    await gameLauncher.launch();
+    return { ok: true, message: "Команда запуска передана." };
+  } catch (error) {
+    sendStatus("game:status", "Не удалось запустить Minecraft. Проверь интернет и попробуй снова.");
+    return { ok: false, message: "Ошибка запуска. Возможно, не удалось загрузить игровые файлы или Java." };
+  }
+});
+
 app.whenReady().then(() => {
   createWindow();
-  autoUpdater.checkForUpdates().catch(() => sendStatus("Не удалось проверить обновления. Попробуй ещё раз позже."));
+  autoUpdater.checkForUpdates().catch(() => sendUpdate("Не удалось проверить обновления. Попробуй ещё раз позже."));
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
