@@ -31,5 +31,27 @@ const loginButton=document.getElementById("login"),playButton=document.getElemen
 loginButton.addEventListener("click",async()=>{loginButton.disabled=true;gameStatus.textContent="Открываем безопасный вход Microsoft…";const result=await window.muhaGame.login();loginButton.disabled=false;if(result.ok){gameStatus.textContent="Вход выполнен: "+result.player;playButton.disabled=false;loginButton.textContent="Аккаунт подключён";}else gameStatus.textContent=result.message;});
 playButton.addEventListener("click",async()=>{playButton.disabled=true;gameStatus.textContent="Готовим Minecraft…";const result=await window.muhaGame.launch(document.getElementById("version").value);if(!result.ok){gameStatus.textContent=result.message;playButton.disabled=false;}else gameStatus.textContent=result.message;});
 window.muhaGame.onStatus(message=>{gameStatus.textContent=message;if(message.includes("завершил")||message.includes("ошибкой"))playButton.disabled=false;});
-(async()=>{const select=document.getElementById("version"),status=document.getElementById("gameStatus");try{const response=await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");if(!response.ok)throw new Error();const manifest=await response.json();const versions=manifest.versions.filter(v=>v.type==="release"&&/^1\.(1[6-9]|[2-9][0-9])\./.test(v.id));select.replaceChildren(...versions.map(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.id;return o;}));if(versions.some(v=>v.id==="1.16.5"))select.value="1.16.5";select.disabled=false;status.textContent="Доступно официальных релизов: "+versions.length+". Последний: "+manifest.latest.release+".";}catch{select.replaceChildren(new Option("Список версий недоступен",""));status.textContent="Не удалось загрузить список версий. Проверь интернет.";}})();
+(async()=>{
+  const select=document.getElementById("version");
+  const status=document.getElementById("gameStatus");
+  try {
+    const result=await window.muhaGame.getVersions();
+    if(!result.ok) throw new Error(result.message);
+    const versions=result.versions||[];
+    if(!versions.length) throw new Error("Список релизов пуст.");
+    select.replaceChildren(...versions.map(v=>{
+      const option=document.createElement("option");
+      option.value=v.id;
+      option.textContent=v.id;
+      return option;
+    }));
+    if(versions.some(v=>v.id==="1.16.5")) select.value="1.16.5";
+    select.disabled=false;
+    status.textContent="Доступно официальных релизов: "+versions.length+". Последний: "+(result.latest||"неизвестен")+".";
+  } catch(error) {
+    select.replaceChildren(new Option("Не удалось загрузить версии",""));
+    select.disabled=true;
+    status.textContent=error.message||"Список версий временно недоступен.";
+  }
+})();
 </script></body></html>
