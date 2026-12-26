@@ -1,7 +1,7 @@
 {
-  "name": "onyx-visual",
+  "name": "muha-client",
   "version": "0.1.0",
-  "description": "Onyx Visual desktop launcher shell",
+  "description": "Muha Client desktop launcher shell",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -12,8 +12,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.onyxvisual.launcher",
-    "productName": "Onyx Visual",
+    "appId": "com.muhaclient.launcher",
+    "productName": "Muha Client",
     "directories": {
       "output": "dist"
     },
@@ -25,7 +25,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Onyx-Visual-Setup.exe"
+      "artifactName": "Muha-Client-Setup.exe"
     },
     "nsis": {
       "oneClick": true,
