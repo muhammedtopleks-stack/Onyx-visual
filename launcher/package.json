@@ -9,17 +9,30 @@
   },
   "devDependencies": {
     "electron": "^35.0.0",
-    "electron-builder": "^26.0.12",
-    "electron-updater": "^6.6.2"
+    "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "com.muhaclient.launcher",
     "productName": "Muha Client",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "index.html"],
-    "publish": [{ "provider": "github", "owner": "muhammedtopleks-stack", "repo": "Onyx-visual" }],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "muhammedtopleks-stack",
+        "repo": "Onyx-visual"
+      }
+    ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "artifactName": "Muha-Client-Setup.${ext}"
     },
     "nsis": {
@@ -27,5 +40,9 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "eml-lib": "^2.7.4"
   }
 }
