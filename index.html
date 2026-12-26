@@ -5,12 +5,12 @@
 <title>Muha Client — Minecraft Launcher</title>
 <meta name="description" content="Muha Client — лаунчер Minecraft: конфиги, косметика и модификации.">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#080910;color:#f4f2ff;font-family:Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--site-bg,#080910);color:#f4f2ff;font-family:Arial,sans-serif;--site-accent:#a78bfa;--site-button:#7c3aed}
 header{position:fixed;inset:0 auto 0 0;width:245px;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:28px;padding:28px 16px;background:#0b0b14;border-right:1px solid #282239}.shell{margin-left:245px}
-.logo{font-weight:900;font-size:21px;letter-spacing:2px}.logo span,.accent{color:#a78bfa}nav{display:flex;flex-direction:column;gap:7px}nav a{color:#aaa5bd;text-decoration:none;font-size:14px;padding:12px 14px;border-radius:10px;display:flex;align-items:center;gap:12px}nav a:hover{background:#171426;color:#fff}nav a.active{background:#281b43;color:#c4b5fd;border:1px solid #463365}.nav-label{padding:12px 14px 4px;color:#686278;font-size:10px;letter-spacing:2px;text-transform:uppercase}.page{display:none;min-height:65vh}.page.active{display:block}
+.logo{font-weight:900;font-size:21px;letter-spacing:2px}.logo span,.accent{color:var(--site-accent)}nav{display:flex;flex-direction:column;gap:7px}nav a{color:#aaa5bd;text-decoration:none;font-size:14px;padding:12px 14px;border-radius:10px;display:flex;align-items:center;gap:12px}nav a:hover{background:#171426;color:#fff}nav a.active{background:#281b43;color:#c4b5fd;border:1px solid #463365}.nav-label{padding:12px 14px 4px;color:#686278;font-size:10px;letter-spacing:2px;text-transform:uppercase}.page{display:none;min-height:65vh}.page.active{display:block}
 main{max-width:1120px;margin:auto;padding:70px 24px}.hero{padding:50px 0 65px}.tag{color:#a78bfa;text-transform:uppercase;letter-spacing:3px;font-size:12px}
 h1{font-size:clamp(42px,7vw,76px);line-height:1.02;margin:18px 0}h2{font-size:30px;margin:0 0 12px}h3{margin:0 0 10px}p{color:#aaa5bd;line-height:1.65}
-.btn,button{display:inline-block;border:0;border-radius:10px;background:#7c3aed;color:white;text-decoration:none;padding:14px 20px;font-weight:bold;cursor:pointer}
+.btn,button{display:inline-block;border:0;border-radius:10px;background:var(--site-button);color:white;text-decoration:none;padding:14px 20px;font-weight:bold;cursor:pointer}
 .btn.secondary{background:#1b1728;border:1px solid #3a3150;margin-left:8px}.status{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #39304b;border-radius:30px;color:#c9c2d8;font-size:13px;margin-top:20px}
 .dot{width:8px;height:8px;background:#eab308;border-radius:50%}.section{padding:48px 0;border-top:1px solid #252137}.sub{max-width:700px;margin-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
@@ -59,7 +59,7 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <article class="card config"><h3>Visual — Purple</h3><p>Фиолетовая тема оформления Muha Client.</p><button onclick="downloadConfig('Muha-Client-Purple.json',{name:'Visual Purple',version:'latest',uiScale:1.1,particles:'default',theme:'purple'})">Скачать конфиг</button></article>
 </div></section>
 
-<section class="page" id="cosmetics"><h2>Косметика</h2><p class="sub">Каталог концептов будущих косметических предметов Muha Client. Они пока не применяются в игре.</p>
+<section class="page" id="cosmetics"><h2>Косметика и цвет сайта</h2><p class="sub">Настрой оформление сайта Muha Client. Выбранный цвет сохранится в этом браузере.</p><div class="card"><h3>Цвет лаунчера</h3><p>Выбери готовую тему или любой свой цвет акцента.</p><div class="grid"><label>Готовая тема<br><select id="siteTheme" style="margin-top:10px;padding:12px;border-radius:9px;background:#171426;color:white;border:1px solid #493b65;width:100%"><option value="violet">Фиолетовая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="red">Красная</option><option value="orange">Оранжевая</option></select></label><label>Свой цвет<br><input id="siteAccent" type="color" value="#a78bfa" style="display:block;margin-top:10px;width:100%;height:44px;background:#171426;border:1px solid #493b65;border-radius:9px"></label></div><button id="saveSiteTheme" style="margin-top:16px">Применить цвет</button><button id="resetSiteTheme" class="btn secondary">Сбросить</button><p id="themeStatus" class="small">Настройки хранятся только в этом браузере.</p></div><p class="sub" style="margin-top:28px">Каталог концептов будущих косметических предметов. Они пока не применяются в игре.</p>
 <div class="grid">
 <article class="card"><div class="skin">✦</div><h3>Muha Aura</h3><p>Фиолетовая аура — концепт.</p></article>
 <article class="card"><div class="skin">⬡</div><h3>Void Frame</h3><p>Рамка профиля — концепт.</p></article>
@@ -78,6 +78,13 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <script>
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.page===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.navlink,[data-go]').forEach(a=>a.addEventListener('click',e=>{const id=a.dataset.page||a.dataset.go;if(id){e.preventDefault();showPage(id);}}));
+const siteThemes={violet:"#a78bfa",blue:"#60a5fa",green:"#34d399",red:"#fb7185",orange:"#fb923c"};
+function applySiteAccent(color){document.documentElement.style.setProperty("--site-accent",color);document.documentElement.style.setProperty("--site-button",color);document.getElementById("siteAccent").value=color;localStorage.setItem("muha-site-accent",color);document.getElementById("themeStatus").textContent="Цвет применён: "+color;}
+const themeSelect=document.getElementById("siteTheme"),accentInput=document.getElementById("siteAccent");
+const savedAccent=localStorage.getItem("muha-site-accent")||siteThemes.violet;applySiteAccent(savedAccent);
+themeSelect.addEventListener("change",()=>{accentInput.value=siteThemes[themeSelect.value]||siteThemes.violet;});
+document.getElementById("saveSiteTheme").addEventListener("click",()=>applySiteAccent(accentInput.value));
+document.getElementById("resetSiteTheme").addEventListener("click",()=>{themeSelect.value="violet";applySiteAccent(siteThemes.violet);});
 function downloadConfig(filename,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const initial=location.hash.slice(1);if(initial&&document.getElementById(initial)?.classList.contains('page'))showPage(initial);
 // Installer is served from this site to avoid GitHub Releases 404 redirects.
