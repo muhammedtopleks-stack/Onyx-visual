@@ -49,7 +49,7 @@ ipcMain.handle("game:versions", async () => {
     if (!response.ok) throw new Error("Mojang manifest HTTP " + response.status);
     const manifest = await response.json();
     const versions = (manifest.versions || [])
-      .filter(v => v.type === "release" && /^1\\.(1[6-9]|[2-9][0-9])\\.\\d+$/.test(v.id))
+      .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\\d+$/.test(v.id))
       .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
     return { ok: true, versions, latest: manifest.latest?.release || null };
   } catch (error) {
@@ -107,8 +107,11 @@ ipcMain.handle("game:launch", async (_event, version) => {
     await gameLauncher.launch();
     return { ok: true, message: "Команда запуска передана." };
   } catch (error) {
-    sendStatus("game:status", "Не удалось запустить Minecraft. Проверь интернет и попробуй снова.");
-    return { ok: false, message: "Ошибка запуска. Возможно, не удалось загрузить игровые файлы или Java." };
+    const detail = error && (error.stack || error.message) ? String(error.stack || error.message).slice(0, 1800) : "Неизвестная ошибка";
+    console.error("[Muha Client launch error]", detail);
+    sendStatus("game:log", detail);
+    sendStatus("game:status", "Запуск не удался. Подробности ошибки показаны в журнале.");
+    return { ok: false, message: "Не удалось запустить Minecraft. Открой журнал ошибок и проверь подключение, Java и выбранную версию. " + detail.slice(0, 500) };
   }
 });
 
