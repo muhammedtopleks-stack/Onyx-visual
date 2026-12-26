@@ -59,7 +59,7 @@ ipcMain.handle("game:versions", async () => {
         throw new Error("Сервер вернул пустой список версий.");
       }
       const versions = manifest.versions
-        .filter(v => v.type === "release" && /^1\\.(1[6-9]|[2-9][0-9])\\.\\d+$/.test(v.id))
+        .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(v.id))
         .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
       if (!versions.length) throw new Error("В списке нет подходящих стабильных версий.");
       return { ok: true, versions, latest: manifest.latest?.release || null };
