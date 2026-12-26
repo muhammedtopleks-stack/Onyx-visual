@@ -28,7 +28,6 @@ document.getElementById("check").addEventListener("click",async()=>{updateStatus
 window.muhaUpdater.onStatus(message=>{updateStatus.textContent=message;const match=message.match(/(\d+)%/);if(match)progress.style.width=match[1]+"%";if(message.includes("загружено"))installButton.hidden=false;});
 installButton.addEventListener("click",()=>window.muhaUpdater.install());
 const playButton=document.getElementById("play"),gameStatus=document.getElementById("gameStatus");
-loginButton.addEventListener("click",async()=>{loginButton.disabled=true;gameStatus.textContent="Открываем безопасный вход Microsoft…";const result=await window.muhaGame.login();loginButton.disabled=false;if(result.ok){gameStatus.textContent="Вход выполнен: "+result.player;playButton.disabled=false;loginButton.textContent="Аккаунт подключён";}else gameStatus.textContent=result.message;});
 playButton.addEventListener("click",async()=>{playButton.disabled=true;gameStatus.textContent="Готовим Minecraft…";const result=await window.muhaGame.launch(document.getElementById("version").value);if(!result.ok){gameStatus.textContent=result.message;playButton.disabled=false;}else gameStatus.textContent=result.message;});
 window.muhaGame.onStatus(message=>{gameStatus.textContent=message;if(message.includes("завершил")||message.includes("ошибкой"))playButton.disabled=false;});
 (async()=>{
