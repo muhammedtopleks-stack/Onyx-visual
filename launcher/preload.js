@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("muhaUpdater", {
   onStatus: callback => { if (typeof callback === "function") ipcRenderer.on("updater:status", (_event, message) => callback(message)); }
 });
 contextBridge.exposeInMainWorld("muhaGame", {
+  getVersions: () => ipcRenderer.invoke("game:versions"),
   login: () => ipcRenderer.invoke("game:login"),
   launch: version => ipcRenderer.invoke("game:launch", version),
   onStatus: callback => { if (typeof callback === "function") ipcRenderer.on("game:status", (_event, message) => callback(message)); },
