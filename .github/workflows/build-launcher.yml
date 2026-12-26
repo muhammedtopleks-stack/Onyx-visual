@@ -1,4 +1,4 @@
-name: Build Onyx Visual for Windows
+name: Build Muha Client for Windows
 on:
   push:
     paths:
@@ -27,7 +27,7 @@ jobs:
       - name: Publish installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: onyx-v0.1.${{ github.run_number }}
-          name: Onyx Visual 0.1.${{ github.run_number }}
-          files: launcher/dist/Onyx-Visual-Setup.exe
+          tag_name: muha-v0.1.${{ github.run_number }}
+          name: Muha Client 0.1.${{ github.run_number }}
+          files: launcher/dist/Muha-Client-Setup.exe
           make_latest: true
