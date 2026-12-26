@@ -1,6 +1,6 @@
 {
   "name": "muha-client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Muha Client desktop launcher shell",
   "main": "main.js",
   "scripts": {
@@ -28,7 +28,7 @@
       "artifactName": "Muha-Client-Setup.exe"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
     }
