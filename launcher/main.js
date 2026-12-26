@@ -49,7 +49,7 @@ ipcMain.handle("game:versions", async () => {
     if (!response.ok) throw new Error("Mojang manifest HTTP " + response.status);
     const manifest = await response.json();
     const versions = (manifest.versions || [])
-      .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\\d+$/.test(v.id))
+      .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(v.id))
       .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
     return { ok: true, versions, latest: manifest.latest?.release || null };
   } catch (error) {
