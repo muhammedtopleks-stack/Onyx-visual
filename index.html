@@ -73,12 +73,13 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 
 <section class="page" id="online"><h2>Онлайн лаунчера</h2><div class="card"><h3>Лаунчер ещё не опубликован</h3><p>Счётчик игроков подключим после запуска серверной части. Сейчас реальное количество пользователей неизвестно.</p></div></section>
 
-<section class="page" id="download"><h2>Скачать Muha Client</h2><p class="sub">Когда установщик Windows будет успешно собран и опубликован, кнопка появится здесь.</p><div class="card"><a id="downloadBtn" class="btn" href="#download" aria-disabled="true">Установщик ещё собирается</a><p id="buildStatus">Ссылка включится автоматически после публикации установщика.</p></div></section>
+<section class="page" id="download"><h2>Скачать Muha Client</h2><p class="sub">Установщик Muha Client для Windows уже опубликован.</p><div class="card"><a id="downloadBtn" class="btn" href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/download/v0.1.26/Muha-Client-Setup.exe">Скачать лаунчер (.exe)</a><p id="buildStatus">Версия v0.1.26 · Установщик готов к скачиванию.</p></div></section>
 </main><footer>© 2026 Muha Client. Неофициальный проект Minecraft.</footer></div>
 <script>
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.page===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.navlink,[data-go]').forEach(a=>a.addEventListener('click',e=>{const id=a.dataset.page||a.dataset.go;if(id){e.preventDefault();showPage(id);}}));
 function downloadConfig(filename,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const initial=location.hash.slice(1);if(initial&&document.getElementById(initial)?.classList.contains('page'))showPage(initial);
-(async()=>{const b=document.getElementById('downloadBtn'),s=document.getElementById('buildStatus');try{const r=await fetch('https://api.github.com/repos/muhammedtopleks-stack/Onyx-visual/releases/latest');if(!r.ok)throw new Error('not released');const release=await r.json();const asset=(release.assets||[]).find(x=>x.name==='Muha-Client-Setup.exe');if(!asset)throw new Error('asset missing');b.href=asset.browser_download_url;b.removeAttribute('aria-disabled');b.textContent='Скачать лаунчер (.exe)';s.textContent='Установщик готов к скачиванию';}catch(e){b.href='#download';b.setAttribute('aria-disabled','true');b.textContent='Установщик ещё собирается';s.textContent='Ссылка появится после успешной сборки и публикации установщика';}})();
+// Download link is pinned to the published installer release.
+
 </script></body></html>
