@@ -40,6 +40,22 @@ ipcMain.handle("updater:check", async () => {
 });
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
 
+ipcMain.handle("game:versions", async () => {
+  try {
+    const response = await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", {
+      signal: AbortSignal.timeout(15000),
+      headers: { "User-Agent": "MuhaClient/1.0" }
+    });
+    if (!response.ok) throw new Error("Mojang manifest HTTP " + response.status);
+    const manifest = await response.json();
+    const versions = (manifest.versions || [])
+      .filter(v => v.type === "release" && /^1\\.(1[6-9]|[2-9][0-9])\\.\\d+$/.test(v.id))
+      .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
+    return { ok: true, versions, latest: manifest.latest?.release || null };
+  } catch (error) {
+    return { ok: false, message: "Не удалось получить список версий Minecraft. Проверь подключение к интернету." };
+  }
+});
 ipcMain.handle("game:login", async () => {
   try {
     const { MicrosoftAuth } = await import("eml-lib");
