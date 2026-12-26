@@ -1,7 +1,7 @@
 {
   "name": "muha-client",
   "version": "0.1.2",
-  "description": "Muha Client desktop launcher shell",
+  "description": "Muha Client desktop launcher",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -9,23 +9,18 @@
   },
   "devDependencies": {
     "electron": "^35.0.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "com.muhaclient.launcher",
     "productName": "Muha Client",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "main.js",
-      "index.html"
-    ],
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "index.html"],
+    "publish": [{ "provider": "github", "owner": "muhammedtopleks-stack", "repo": "Onyx-visual" }],
     "win": {
-      "target": [
-        "nsis"
-      ],
-      "artifactName": "Muha-Client-Setup.exe"
+      "target": ["nsis"],
+      "artifactName": "Muha-Client-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
