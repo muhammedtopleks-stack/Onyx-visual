@@ -73,7 +73,7 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 
 <section class="page" id="online"><h2>Онлайн лаунчера</h2><div class="card"><h3>Лаунчер ещё не опубликован</h3><p>Счётчик игроков подключим после запуска серверной части. Сейчас реальное количество пользователей неизвестно.</p></div></section>
 
-<section class="page" id="download"><h2>Скачать Muha Client</h2><p class="sub">Установщик Muha Client для Windows уже опубликован.</p><div class="card"><a id="downloadBtn" class="btn" href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/download/v0.1.26/Muha-Client-Setup.exe">Скачать лаунчер (.exe)</a><p id="buildStatus">Версия v0.1.26 · Установщик готов к скачиванию.</p></div></section>
+<section class="page" id="download"><h2>Скачать Muha Client</h2><p class="sub">Установщик Muha Client для Windows. Если загрузка не началась, открой страницу релиза и нажми Muha-Client-Setup.exe.</p><div class="card"><a id="downloadBtn" class="btn" href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/latest/download/Muha-Client-Setup.exe">Скачать лаунчер (.exe)</a><p id="buildStatus">Последняя опубликованная версия · Windows 64-bit.</p><p><a href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/latest" target="_blank" rel="noopener">Если кнопка не скачивает — открыть релизы GitHub</a></p></div></section>
 </main><footer>© 2026 Muha Client. Неофициальный проект Minecraft.</footer></div>
 <script>
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.page===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
