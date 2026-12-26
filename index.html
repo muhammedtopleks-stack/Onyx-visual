@@ -6,8 +6,8 @@
 <meta name="description" content="Onyx Visual — лаунчер Minecraft: конфиги, косметика и модификации.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#080910;color:#f4f2ff;font-family:Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 7%;background:#0b0b14ee;border-bottom:1px solid #282239;backdrop-filter:blur(12px)}
-.logo{font-weight:900;font-size:21px;letter-spacing:2px}.logo span,.accent{color:#a78bfa}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#c9c4d8;text-decoration:none;font-size:14px;padding:9px 12px;border-radius:9px}nav a.active{background:#24183c;color:#c4b5fd}.page{display:none;min-height:65vh}.page.active{display:block}
+header{position:fixed;inset:0 auto 0 0;width:245px;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:28px;padding:28px 16px;background:#0b0b14;border-right:1px solid #282239}.shell{margin-left:245px}
+.logo{font-weight:900;font-size:21px;letter-spacing:2px}.logo span,.accent{color:#a78bfa}nav{display:flex;flex-direction:column;gap:7px}nav a{color:#aaa5bd;text-decoration:none;font-size:14px;padding:12px 14px;border-radius:10px;display:flex;align-items:center;gap:12px}nav a:hover{background:#171426;color:#fff}nav a.active{background:#281b43;color:#c4b5fd;border:1px solid #463365}.nav-label{padding:12px 14px 4px;color:#686278;font-size:10px;letter-spacing:2px;text-transform:uppercase}.page{display:none;min-height:65vh}.page.active{display:block}
 main{max-width:1120px;margin:auto;padding:70px 24px}.hero{padding:50px 0 65px}.tag{color:#a78bfa;text-transform:uppercase;letter-spacing:3px;font-size:12px}
 h1{font-size:clamp(42px,7vw,76px);line-height:1.02;margin:18px 0}h2{font-size:30px;margin:0 0 12px}h3{margin:0 0 10px}p{color:#aaa5bd;line-height:1.65}
 .btn,button{display:inline-block;border:0;border-radius:10px;background:#7c3aed;color:white;text-decoration:none;padding:14px 20px;font-weight:bold;cursor:pointer}
@@ -19,18 +19,25 @@ h1{font-size:clamp(42px,7vw,76px);line-height:1.02;margin:18px 0}h2{font-size:30
 .config button{margin-top:16px}.skin{height:86px;border-radius:12px;margin-bottom:16px;background:linear-gradient(135deg,#302052,#10121f);display:flex;align-items:center;justify-content:center;font-size:34px}
 .review{min-height:125px}.review strong{color:#c4b5fd}
 footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px}
-@media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}main{padding:40px 18px}.btn.secondary{margin:10px 0 0}}
+@media(max-width:760px){header{position:relative;width:100%;inset:auto;border-right:0;border-bottom:1px solid #282239;padding:16px}.shell{margin-left:0}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:34px 18px}.btn.secondary{margin:10px 0 0}}
 </style></head>
 <body>
-<header><div class="logo">ONYX <span>VISUAL</span></div><nav>
-<a href="#home" class="navlink active" data-page="home">Главная</a>
-<a href="#cosmetics" class="navlink" data-page="cosmetics">Косметика</a>
-<a href="#configs" class="navlink" data-page="configs">Конфиги</a>
-<a href="#reviews" class="navlink" data-page="reviews">Отзывы</a>
-<a href="#online" class="navlink" data-page="online">Онлайн</a>
-<a href="#download" class="navlink" data-page="download">Скачать</a>
+<header><div class="logo">ONYX <span>VISUAL</span></div><div class="small">MINECRAFT CLIENT</div><nav>
+<a href="#home" class="navlink active" data-page="home">⌂ <span>Главная</span></a>
+<div class="nav-label">Клиент</div>
+<a href="#visuals" class="navlink" data-page="visuals">◈ <span>Визуалы</span></a>
+<a href="#hud" class="navlink" data-page="hud">▦ <span>Настройка HUD</span></a>
+<a href="#utilities" class="navlink" data-page="utilities">⚙ <span>Утилиты</span></a>
+<a href="#markers" class="navlink" data-page="markers">⌖ <span>Метки</span></a>
+<div class="nav-label">Персонализация</div>
+<a href="#cosmetics" class="navlink" data-page="cosmetics">✦ <span>Косметика</span></a>
+<a href="#configs" class="navlink" data-page="configs">▤ <span>Конфиги</span></a>
+<div class="nav-label">Проект</div>
+<a href="#reviews" class="navlink" data-page="reviews">☆ <span>Отзывы</span></a>
+<a href="#online" class="navlink" data-page="online">● <span>Онлайн</span></a>
+<a href="#download" class="navlink" data-page="download">↓ <span>Скачать</span></a>
 </nav></header>
-<main>
+<div class="shell"><main>
 <section class="page active" id="home"><div class="hero">
 <div class="tag">Minecraft Java launcher project</div>
 <h1>Твой Minecraft.<br><span class="accent">Твой стиль.</span></h1>
@@ -39,6 +46,11 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <div class="status"><span class="dot"></span><span>Проект находится в разработке</span></div>
 </div>
 <section class="section"><h2>О проекте</h2><p class="sub">Onyx Visual — независимый фан-проект, не связанный с Mojang или Microsoft. Поддержка установки и запуска Minecraft, авторизации и управления модами ещё разрабатывается. Для игры на официальных серверах нужен легальный аккаунт Microsoft.</p></section></section>
+
+<section class="page" id="visuals"><h2>Визуальные модули</h2><p class="sub">Раздел визуальных настроек клиента. Сейчас это макет интерфейса — игровые функции ещё не подключены.</p><div class="grid"><article class="card"><h3>Визуальные эффекты</h3><p>Настройки отображения эффектов и элементов окружения.</p></article><article class="card"><h3>Интерфейс игроков</h3><p>Макет настроек отображения информации.</p></article><article class="card"><h3>Оптимизация картинки</h3><p>Будущие настройки визуальной производительности.</p></article></div></section>
+<section class="page" id="hud"><h2>Настраиваемый HUD</h2><p class="sub">Будущий редактор игрового интерфейса: расположение, размер и отображение элементов.</p><div class="card"><h3>Редактор HUD</h3><p>Предпросмотр и перетаскивание элементов появятся после подключения игрового клиента.</p></div></section>
+<section class="page" id="utilities"><h2>Игровые утилиты</h2><p class="sub">Отдельный раздел полезных инструментов клиента.</p><div class="grid"><article class="card"><h3>Утилиты интерфейса</h3><p>Макет будущих вспомогательных функций.</p></article><article class="card"><h3>Управление профилем</h3><p>Настройки пользовательского профиля клиента.</p></article><article class="card"><h3>Быстрые настройки</h3><p>Быстрый доступ к часто используемым параметрам.</p></article></div></section>
+<section class="page" id="markers"><h2>Система меток</h2><p class="sub">Раздел для будущих пользовательских точек и сохранённых мест на карте.</p><div class="card"><h3>Мои метки</h3><p>Создание и синхронизация меток будут доступны после реализации игрового подключения.</p></div></section>
 
 <section class="page" id="configs"><h2>Конфиги</h2><p class="sub">Выбери оформление и скачай демонстрационный JSON-профиль. Игровая интеграция конфигов пока разрабатывается.</p>
 <div class="grid">
@@ -62,8 +74,7 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <section class="page" id="online"><h2>Онлайн лаунчера</h2><div class="card"><h3>Лаунчер ещё не опубликован</h3><p>Счётчик игроков подключим после запуска серверной части. Сейчас реальное количество пользователей неизвестно.</p></div></section>
 
 <section class="page" id="download"><h2>Скачать Onyx Visual</h2><p class="sub">Когда установщик Windows будет успешно собран и опубликован, кнопка появится здесь.</p><div class="card"><a id="downloadBtn" class="btn" href="#download" aria-disabled="true">Установщик ещё собирается</a><p id="buildStatus">Ссылка включится автоматически после публикации установщика.</p></div></section>
-</main>
-<footer>© 2026 Onyx Visual. Неофициальный проект Minecraft.</footer>
+</main><footer>© 2026 Onyx Visual. Неофициальный проект Minecraft.</footer></div>
 <script>
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.page===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.navlink,[data-go]').forEach(a=>a.addEventListener('click',e=>{const id=a.dataset.page||a.dataset.go;if(id){e.preventDefault();showPage(id);}}));
