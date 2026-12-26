@@ -19,7 +19,10 @@ function createWindow() {
     backgroundColor: "#090b12", autoHideMenuBar: true, title: "Muha Client",
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
+  mainWindow.setMenu(null);
   mainWindow.removeMenu();
+  mainWindow.setMenuBarVisibility(false);
+  mainWindow.setAutoHideMenuBar(true);
   mainWindow.loadFile(path.join(__dirname, "index.html"));
   mainWindow.webContents.on("did-finish-load", () => sendUpdate(updateState));
 }
