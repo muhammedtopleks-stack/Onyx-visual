@@ -1,5 +1,20 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Muha Client</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090b12;color:#f5f3ff;font:16px Arial,sans-serif}.wrap{max-width:900px;margin:0 auto;padding:52px 28px}.brand{font-weight:900;letter-spacing:3px;color:#a78bfa;font-size:14px}.panel{margin-top:30px;padding:30px;border:1px solid #29243b;border-radius:18px;background:#11101b}h1{font-size:42px;margin:10px 0}p{color:#aaa5bd;line-height:1.6}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}select,button{padding:13px 16px;border-radius:9px;border:1px solid #39304f;background:#191528;color:white;font-size:15px}button{background:#7c3aed;border:0;font-weight:bold;cursor:pointer}.note{font-size:13px;color:#8e879f;margin-top:22px}
-</style></head><body><main class="wrap"><div class="brand">MUHA CLIENT</div><section class="panel"><h1>Minecraft Launcher</h1><p>Добро пожаловать в Muha Client. Здесь будет управление игровыми версиями и модификациями.</p><div class="row"><label for="version">Версия Minecraft:</label><select id="version"><option>1.16.5</option><option>1.20.1</option><option>1.21.1</option><option>Последняя версия</option></select><button id="play" type="button">Запуск — скоро</button></div><p class="note">Это ранняя оболочка приложения. Установка и запуск Minecraft, авторизация и менеджер модов пока не реализованы. Для игры на официальных серверах потребуется лицензия и вход через Microsoft.</p></section></main></body></html>
+*{box-sizing:border-box}body{margin:0;background:#090b12;color:#f5f3ff;font:16px Arial,sans-serif}.wrap{max-width:900px;margin:0 auto;padding:52px 28px}.brand{font-weight:900;letter-spacing:3px;color:#a78bfa;font-size:14px}.panel{margin-top:30px;padding:30px;border:1px solid #29243b;border-radius:18px;background:#11101b}h1{font-size:42px;margin:10px 0}p{color:#aaa5bd;line-height:1.6}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}select,button{padding:13px 16px;border-radius:9px;border:1px solid #39304f;background:#191528;color:white;font-size:15px}button{background:#7c3aed;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.note{font-size:13px;color:#8e879f;margin-top:22px}.status{font-size:13px;color:#c4b5fd;margin-top:14px}
+</style></head><body><main class="wrap"><div class="brand">MUHA CLIENT</div><section class="panel"><h1>Minecraft Launcher</h1><p>Выбирай официальную Java Edition версию Minecraft. Список загружается из официального манифеста Mojang.</p><div class="row"><label for="version">Версия Minecraft:</label><select id="version" disabled><option>Загрузка списка...</option></select><button id="play" type="button" disabled>Запуск пока недоступен</button></div><div id="status" class="status" role="status">Подключаемся к официальному списку версий...</div><p class="note">Это ранняя версия оболочки. Установка игровых файлов, запуск Minecraft, вход через Microsoft и менеджер модов ещё не подключены. Кнопка запуска намеренно отключена, пока эти функции не реализованы. Для игры используйте собственную лицензию Minecraft и официальный аккаунт Microsoft.</p></section></main>
+<script>
+(async()=>{
+ const select=document.getElementById('version'),status=document.getElementById('status');
+ try{
+  const response=await fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+  if(!response.ok)throw new Error('Не удалось получить список версий');
+  const manifest=await response.json();
+  const versions=manifest.versions.filter(v=>v.type==='release' && /^1\.(1[6-9]|[2-9][0-9])\./.test(v.id));
+  select.replaceChildren(...versions.map(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id;return o;}));
+  if(versions.some(v=>v.id==='1.16.5'))select.value='1.16.5';
+  select.disabled=false;
+  status.textContent='Загружено официальных релизов: '+versions.length+'. Последняя версия: '+(manifest.latest?.release||'неизвестна')+'.';
+ }catch(error){select.replaceChildren(new Option('Не удалось загрузить версии',''));status.textContent='Ошибка загрузки списка. Проверь подключение к интернету и перезапусти приложение.';}
+})();
+</script></body></html>
