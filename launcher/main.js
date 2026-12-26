@@ -41,20 +41,36 @@ ipcMain.handle("updater:check", async () => {
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
 
 ipcMain.handle("game:versions", async () => {
-  try {
-    const response = await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", {
-      signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "MuhaClient/1.0" }
-    });
-    if (!response.ok) throw new Error("Mojang manifest HTTP " + response.status);
-    const manifest = await response.json();
-    const versions = (manifest.versions || [])
-      .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(v.id))
-      .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
-    return { ok: true, versions, latest: manifest.latest?.release || null };
-  } catch (error) {
-    return { ok: false, message: "Не удалось получить список версий Minecraft. Проверь подключение к интернету." };
+  const sources = [
+    "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
+    "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
+  ];
+  let lastError = "Нет ответа от серверов Minecraft.";
+  for (const url of sources) {
+    try {
+      sendStatus("game:status", "Получаем список версий Minecraft…");
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(8000),
+        headers: { "User-Agent": "MuhaClient/1.0" }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const manifest = await response.json();
+      if (!Array.isArray(manifest.versions) || !manifest.versions.length) {
+        throw new Error("Сервер вернул пустой список версий.");
+      }
+      const versions = manifest.versions
+        .filter(v => v.type === "release" && /^1\\.(1[6-9]|[2-9][0-9])\\.\\d+$/.test(v.id))
+        .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
+      if (!versions.length) throw new Error("В списке нет подходящих стабильных версий.");
+      return { ok: true, versions, latest: manifest.latest?.release || null };
+    } catch (error) {
+      lastError = error?.name === "TimeoutError"
+        ? "Сервер Minecraft не ответил за 8 секунд."
+        : (error?.message || "Ошибка соединения.");
+    }
   }
+  sendStatus("game:status", "Не удалось получить список версий. Проверь интернет и повтори попытку.");
+  return { ok: false, message: "Не удалось загрузить версии Minecraft. " + lastError };
 });
 ipcMain.handle("game:login", async () => {
   try {
