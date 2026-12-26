@@ -45,13 +45,22 @@ ipcMain.handle("game:versions", async () => {
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
   ];
+  const minimum = [1, 16, 5];
+  const compare = (a, b) => {
+    const aa = a.split(".").map(Number), bb = b;
+    for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+      const x = aa[i] || 0, y = bb[i] || 0;
+      if (x !== y) return x - y;
+    }
+    return 0;
+  };
   let lastError = "Нет ответа от серверов Minecraft.";
   for (const url of sources) {
     try {
-      sendStatus("game:status", "Получаем список версий Minecraft…");
+      sendStatus("game:status", "Загружаем официальный список версий Minecraft…");
       const response = await fetch(url, {
-        signal: AbortSignal.timeout(8000),
-        headers: { "User-Agent": "MuhaClient/1.0" }
+        signal: AbortSignal.timeout(15000),
+        headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" }
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const manifest = await response.json();
@@ -59,18 +68,18 @@ ipcMain.handle("game:versions", async () => {
         throw new Error("Сервер вернул пустой список версий.");
       }
       const versions = manifest.versions
-        .filter(v => v.type === "release" && /^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(v.id))
+        .filter(v => v.type === "release" && /^\\d+(?:\\.\\d+){1,2}$/.test(v.id) && compare(v.id, minimum) >= 0)
         .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
-      if (!versions.length) throw new Error("В списке нет подходящих стабильных версий.");
-      return { ok: true, versions, latest: manifest.latest?.release || null };
+      if (!versions.length) throw new Error("Не найдены стабильные релизы от 1.16.5.");
+      return { ok: true, versions, latest: manifest.latest?.release || versions[0].id };
     } catch (error) {
       lastError = error?.name === "TimeoutError"
-        ? "Сервер Minecraft не ответил за 8 секунд."
+        ? "Сервер Minecraft не ответил за 15 секунд."
         : (error?.message || "Ошибка соединения.");
     }
   }
-  sendStatus("game:status", "Не удалось получить список версий. Проверь интернет и повтори попытку.");
-  return { ok: false, message: "Не удалось загрузить версии Minecraft. " + lastError };
+  sendStatus("game:status", "Не удалось получить список версий с серверов Minecraft.");
+  return { ok: false, message: "Не удалось загрузить версии. Проверь подключение к интернету. " + lastError };
 });
 ipcMain.handle("game:login", async () => {
   try {
