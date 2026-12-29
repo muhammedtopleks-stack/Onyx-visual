@@ -10,7 +10,11 @@ contextBridge.exposeInMainWorld("muhaBuilds", {
   rename: (id, name) => ipcRenderer.invoke("builds:rename", id, name),
   duplicate: (id, name) => ipcRenderer.invoke("builds:duplicate", id, name),
   remove: id => ipcRenderer.invoke("builds:remove", id),
-  openMods: id => ipcRenderer.invoke("builds:openMods", id)
+  openMods: id => ipcRenderer.invoke("builds:openMods", id),
+  listMods: id => ipcRenderer.invoke("builds:listMods", id),
+  removeMod: (id, name) => ipcRenderer.invoke("builds:removeMod", id, name),
+  searchMods: (query, version, loader) => ipcRenderer.invoke("builds:searchMods", query, version, loader),
+  installMod: (id, projectId, loader) => ipcRenderer.invoke("builds:installMod", id, projectId, loader)
 });
 contextBridge.exposeInMainWorld("muhaGame", {
   getVersions: () => ipcRenderer.invoke("game:versions"),
