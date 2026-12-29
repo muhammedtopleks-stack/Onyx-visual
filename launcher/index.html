@@ -46,6 +46,9 @@ window.muhaGame.onStatus(message=>{gameStatus.textContent=message;if(message.inc
     }));
     if(versions.some(v=>v.id==="1.16.5")) select.value="1.16.5";
     select.disabled=false;
+    const buildVersionSelect=document.getElementById("buildVersion");
+    buildVersionSelect.replaceChildren(...versions.map(v=>new Option(v.id,v.id)));
+    buildVersionSelect.disabled=false;
     status.textContent="Доступно официальных релизов: "+versions.length+". Последний: "+(result.latest||"неизвестен")+".";
   } catch(error) {
     select.replaceChildren(new Option("Не удалось загрузить версии",""));
