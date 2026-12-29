@@ -41,6 +41,13 @@ jobs:
             Write-Warning "Could not refresh Minecraft version manifest; keeping the previously published copy if present."
           }
           Get-ChildItem dist -File | Copy-Item -Destination ../downloads -Force
+          if (-not (Test-Path ../downloads/Muha-Client-Setup.exe)) {
+            throw "Installer Muha-Client-Setup.exe was not created."
+          }
+          if (-not (Test-Path ../downloads/latest.yml)) {
+            throw "Updater metadata latest.yml was not created; automatic updates would not work."
+          }
+          Write-Host "Installer and updater metadata verified."
           git -C .. config user.name "github-actions[bot]"
           git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C .. add downloads/
