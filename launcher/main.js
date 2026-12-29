@@ -63,9 +63,20 @@ autoUpdater.on("update-downloaded", info => {
   setTimeout(() => autoUpdater.quitAndInstall(true, true), 1200);
 });
 autoUpdater.on("error", error => { console.error("[Muha updater]", error); sendUpdate("Ошибка обновления: " + String(error?.message || error).slice(0, 240)); });
+let updateCheckRunning = false;
 ipcMain.handle("updater:check", async () => {
-  try { await autoUpdater.checkForUpdates(); return updateState; }
-  catch (error) { sendUpdate("Ошибка проверки обновлений: " + String(error?.message || error).slice(0, 240)); return updateState; }
+  if (updateCheckRunning) return "Проверка обновлений уже выполняется…";
+  updateCheckRunning = true;
+  try {
+    if (!app.isPackaged) return "Обновления доступны только в установленной версии Muha Client.";
+    await autoUpdater.checkForUpdates();
+    return updateState;
+  } catch (error) {
+    sendUpdate("Ошибка проверки обновлений: " + String(error?.message || error).slice(0, 240));
+    return updateState;
+  } finally {
+    updateCheckRunning = false;
+  }
 });
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(true, true); });
 
