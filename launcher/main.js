@@ -53,18 +53,21 @@ function createWindow() {
   mainWindow.webContents.on("did-finish-load", () => sendUpdate(updateState));
 }
 autoUpdater.autoDownload = true;
-autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.autoInstallOnAppQuit = false;
 autoUpdater.on("checking-for-update", () => sendUpdate("Проверяем наличие новой версии…"));
 autoUpdater.on("update-available", info => sendUpdate("Найдена версия " + info.version + ". Загружаем обновление…"));
 autoUpdater.on("update-not-available", () => sendUpdate("Установлена последняя версия Muha Client."));
 autoUpdater.on("download-progress", p => sendUpdate("Загрузка обновления: " + Math.round(p.percent) + "%"));
-autoUpdater.on("update-downloaded", info => sendUpdate("Обновление " + info.version + " загружено. Нажми «Перезапустить и обновить»."));
+autoUpdater.on("update-downloaded", info => {
+  sendUpdate("Обновление " + info.version + " загружено. Muha Client перезапускается для установки…");
+  setTimeout(() => autoUpdater.quitAndInstall(true, true), 1200);
+});
 autoUpdater.on("error", error => { console.error("[Muha updater]", error); sendUpdate("Ошибка обновления: " + String(error?.message || error).slice(0, 240)); });
 ipcMain.handle("updater:check", async () => {
   try { await autoUpdater.checkForUpdates(); return updateState; }
   catch (error) { sendUpdate("Ошибка проверки обновлений: " + String(error?.message || error).slice(0, 240)); return updateState; }
 });
-ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
+ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(true, true); });
 
 const profilesFile = () => path.join(app.getPath("userData"), "profiles.json");
 const instancesDir = () => path.join(app.getPath("userData"), "instances");
