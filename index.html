@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muha Client — Minecraft Launcher</title>
-<meta name="description" content="Muha Client — лаунчер Minecraft: конфиги, косметика и модификации.">
+<title>Muha Client — Fabric Visuals</title>
+<meta name="description" content="Muha Client — визуальный Fabric-мод для Minecraft Java.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--site-bg,#080910);color:#f4f2ff;font-family:Arial,sans-serif;--site-accent:#a78bfa;--site-button:#7c3aed}
 header{position:fixed;inset:0 auto 0 0;width:245px;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:28px;padding:28px 16px;background:#0b0b14;border-right:1px solid #282239}.shell{margin-left:245px}
@@ -22,7 +22,7 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 @media(max-width:760px){header{position:relative;width:100%;inset:auto;border-right:0;border-bottom:1px solid #282239;padding:16px}.shell{margin-left:0}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:34px 18px}.btn.secondary{margin:10px 0 0}}
 </style></head>
 <body>
-<header><div class="logo">Muha <span>Client</span></div><div class="small">MINECRAFT CLIENT</div><nav>
+<header><div class="logo">Muha <span>Client</span></div><div class="small">FABRIC VISUAL MOD</div><nav>
 <a href="#home" class="navlink active" data-page="home">⌂ <span>Главная</span></a>
 <div class="nav-label">Клиент</div>
 <a href="#visuals" class="navlink" data-page="visuals">◈ <span>Визуалы</span></a>
@@ -35,17 +35,17 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <div class="nav-label">Проект</div>
 <a href="#reviews" class="navlink" data-page="reviews">☆ <span>Отзывы</span></a>
 <a href="#online" class="navlink" data-page="online">● <span>Онлайн</span></a>
-<a href="#download" class="navlink" data-page="download">↓ <span>Скачать</span></a>
+<a href="#download" class="navlink" data-page="download">↓ <span>Скачать визуалы</span></a>
 </nav></header>
 <div class="shell"><main>
 <section class="page active" id="home"><div class="hero">
-<div class="tag">Minecraft Java launcher project</div>
-<h1>Твой Minecraft.<br><span class="accent">Твой стиль.</span></h1>
-<p>Muha Client — проект лаунчера для Minecraft Java. Выбери нужный раздел в меню сверху.</p>
-<a class="btn" href="#download" data-go="download">Скачать лаунчер</a>
+<div class="tag">FABRIC VISUAL MOD FOR MINECRAFT JAVA</div>
+<h1>Твой Minecraft.<br><span class="accent">Твои визуалы.</span></h1>
+<p>Muha Client — клиентский Fabric-мод с визуальными эффектами, HUD и косметикой. Выбери версию игры и скачай соответствующий мод.</p>
+<a class="btn" href="#download" data-go="download">Скачать визуалы</a>
 <div class="status"><span class="dot"></span><span>Проект находится в разработке</span></div>
 </div>
-<section class="section"><h2>О проекте</h2><p class="sub">Muha Client — независимый фан-проект, не связанный с Mojang или Microsoft. Поддержка установки и запуска Minecraft, авторизации и управления модами ещё разрабатывается. Для игры на официальных серверах нужен легальный аккаунт Microsoft.</p></section></section>
+<section class="section"><h2>О проекте</h2><p class="sub">Muha Client — независимый клиентский Fabric-мод. Он не является лаунчером и не заменяет Minecraft или Fabric Loader. Для запуска игры используй совместимый лаунчер и установленный Fabric.</p></section></section>
 
 <section class="page" id="visuals"><h2>Визуальные модули</h2><p class="sub">Раздел визуальных настроек клиента. Сейчас это макет интерфейса — игровые функции ещё не подключены.</p><div class="grid"><article class="card"><h3>Визуальные эффекты</h3><p>Настройки отображения эффектов и элементов окружения.</p></article><article class="card"><h3>Интерфейс игроков</h3><p>Макет настроек отображения информации.</p></article><article class="card"><h3>Оптимизация картинки</h3><p>Будущие настройки визуальной производительности.</p></article></div></section>
 <section class="page" id="hud"><h2>Настраиваемый HUD</h2><p class="sub">Будущий редактор игрового интерфейса: расположение, размер и отображение элементов.</p><div class="card"><h3>Редактор HUD</h3><p>Предпросмотр и перетаскивание элементов появятся после подключения игрового клиента.</p></div></section>
@@ -73,7 +73,15 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 
 <section class="page" id="online"><h2>Онлайн лаунчера</h2><div class="card"><h3>Лаунчер ещё не опубликован</h3><p>Счётчик игроков подключим после запуска серверной части. Сейчас реальное количество пользователей неизвестно.</p></div></section>
 
-<section class="page" id="download"><h2>Скачать Muha Client</h2><p class="sub">Установщик Muha Client для Windows. Если загрузка не началась, открой страницу релиза и нажми Muha-Client-Setup.exe.</p><div class="card"><a id="downloadBtn" class="btn" href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/download/v0.1.48/Muha-Client-Setup.exe?download=1">Скачать лаунчер (.exe)</a><p id="buildStatus">Версия 0.1.48 · Windows 64-bit.</p><p><a href="https://github.com/muhammedtopleks-stack/Onyx-visual/releases/download/v0.1.48/Muha-Client-Setup.exe?download=1">Прямая ссылка на установщик</a></p></div></section>
+<section class="page" id="download"><h2>Скачать визуалы Muha Client</h2><p class="sub">Выбери точную версию Minecraft Java. Для каждой версии будет отдельный Fabric-мод (.jar), который нужно поместить в папку mods.</p><div class="card">
+<label for="mcVersion" style="display:block;margin-bottom:10px">Версия Minecraft</label>
+<select id="mcVersion" style="width:100%;max-width:360px;padding:14px;border-radius:10px;background:#171426;color:white;border:1px solid #493b65">
+
+</select>
+<p id="buildStatus">Сборки версий ещё готовятся. Кнопка скачивания появится после успешной проверки соответствующего JAR.</p>
+<button id="downloadBtn" disabled style="opacity:.55;cursor:not-allowed">Сборка ещё не опубликована</button>
+<p class="small">Только Fabric · Файл .jar · Без установщика и отдельного лаунчера.</p>
+</div></section>
 </main><footer>© 2026 Muha Client. Неофициальный проект Minecraft.</footer></div>
 <script>
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navlink').forEach(a=>a.classList.toggle('active',a.dataset.page===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
@@ -87,6 +95,6 @@ document.getElementById("saveSiteTheme").addEventListener("click",()=>applySiteA
 document.getElementById("resetSiteTheme").addEventListener("click",()=>{themeSelect.value="violet";applySiteAccent(siteThemes.violet);});
 function downloadConfig(filename,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const initial=location.hash.slice(1);if(initial&&document.getElementById(initial)?.classList.contains('page'))showPage(initial);
-// Installer is served from this site to avoid GitHub Releases 404 redirects.
+// Version-specific JAR downloads will be enabled only after each build is verified.
 
 </script></body></html>
