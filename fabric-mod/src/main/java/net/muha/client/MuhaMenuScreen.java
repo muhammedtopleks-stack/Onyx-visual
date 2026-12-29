@@ -12,7 +12,7 @@ import java.util.List;
 
 public final class MuhaMenuScreen extends Screen {
     private EditBox search;
-    private int left, top, width, height;
+    private int left, top, panelWidth, panelHeight;
     private final List<ModuleEntry> moduleEntries = new ArrayList<>();
 
     private record ModuleEntry(Button button, String searchableText) {}
@@ -23,13 +23,13 @@ public final class MuhaMenuScreen extends Screen {
     protected void init() {
         clearWidgets();
         moduleEntries.clear();
-        width = Math.min(960, this.width - 24);
-        height = Math.min(570, this.height - 24);
-        left = (this.width - width) / 2;
-        top = (this.height - height) / 2;
+        panelWidth = Math.min(960, super.width - 24);
+        panelHeight = Math.min(570, super.height - 24);
+        left = (super.width - panelWidth) / 2;
+        top = (super.height - panelHeight) / 2;
 
         int gap = 12;
-        int columnWidth = (width - 40 - gap * 3) / 4;
+        int columnWidth = (panelWidth - 40 - gap * 3) / 4;
         int x1 = left + 20;
         int x2 = x1 + columnWidth + gap;
         int x3 = x2 + columnWidth + gap;
@@ -69,13 +69,13 @@ public final class MuhaMenuScreen extends Screen {
         addPlannedModule("Configs", "Локальные профили настроек", x4, cardTop + 118, columnWidth);
         addPlannedModule("Mention Alert", "Звук при упоминании ника", x4, cardTop + 158, columnWidth);
 
-        search = new EditBox(this.font, left + 20, top + height - 54, width - 40, 30,
+        search = new EditBox(this.font, left + 20, top + panelHeight - 54, panelWidth - 40, 30,
                 Component.literal("Поиск модулей"));
         search.setHint(Component.literal("Поиск модулей..."));
         search.setResponder(this::filterModules);
         addRenderableWidget(search);
         addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
-                .bounds(left + width - 42, top + 12, 28, 26).build());
+                .bounds(left + panelWidth - 42, top + 12, 28, 26).build());
     }
 
     private void addColumnHeader(String title, int x, int y, int w) {
@@ -117,11 +117,11 @@ public final class MuhaMenuScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, this.width, this.height, 0xD9000000);
-        g.fill(left, top, left + width, top + height, 0xFF10141E);
+        g.fill(left, top, left + panelWidth, top + panelHeight, 0xFF10141E);
         g.fill(left, top, left + width, top + 48, 0xFF191F2C);
         g.drawString(this.font, "MUHA CLIENT", left + 20, top + 12, 0xFFF0F2FA, false);
         g.drawString(this.font, "FABRIC  •  VISUAL CLIENT", left + 150, top + 16, 0xFF8F9BB1, false);
-        g.drawString(this.font, "RIGHT SHIFT", left + width - 112, top + 16, 0xFF8F9BB1, false);
+        g.drawString(this.font, "RIGHT SHIFT", left + panelWidth - 112, top + 16, 0xFF8F9BB1, false);
 
         int gap = 12;
         int cw = (width - 40 - gap * 3) / 4;
