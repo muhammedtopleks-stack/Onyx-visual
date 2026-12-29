@@ -41,6 +41,8 @@ ipcMain.handle("updater:check", async () => {
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
 
 ipcMain.handle("game:versions", async () => {
+  const fs = require("node:fs/promises");
+  const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
   const sources = [
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
@@ -54,32 +56,49 @@ ipcMain.handle("game:versions", async () => {
     }
     return 0;
   };
+  const formatManifest = manifest => {
+    if (!Array.isArray(manifest?.versions) || !manifest.versions.length) {
+      throw new Error("Сервер вернул пустой список версий.");
+    }
+    const versions = manifest.versions
+      .filter(v => v.type === "release" && /^\d+(?:\.\d+){1,2}$/.test(v.id) && compare(v.id, minimum) >= 0)
+      .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
+    if (!versions.length) throw new Error("Не найдены стабильные релизы от 1.16.5.");
+    return { ok: true, versions, latest: manifest.latest?.release || versions[0].id };
+  };
   let lastError = "Нет ответа от серверов Minecraft.";
   for (const url of sources) {
-    try {
-      sendStatus("game:status", "Загружаем официальный список версий Minecraft…");
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(15000),
-        headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" }
-      });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const manifest = await response.json();
-      if (!Array.isArray(manifest.versions) || !manifest.versions.length) {
-        throw new Error("Сервер вернул пустой список версий.");
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        sendStatus("game:status", attempt === 1
+          ? "Подключаемся к серверам Minecraft…"
+          : "Повторная попытка загрузки списка версий…");
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(45000),
+          headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const manifest = await response.json();
+        const result = formatManifest(manifest);
+        try { await fs.writeFile(cacheFile, JSON.stringify(manifest), "utf8"); } catch {}
+        sendStatus("game:status", "Список версий загружен. Доступно релизов: " + result.versions.length + ".");
+        return result;
+      } catch (error) {
+        lastError = error?.name === "TimeoutError"
+          ? "Сервер не ответил за 45 секунд."
+          : (error?.message || "Ошибка соединения.");
       }
-      const versions = manifest.versions
-        .filter(v => v.type === "release" && /^\\d+(?:\\.\\d+){1,2}$/.test(v.id) && compare(v.id, minimum) >= 0)
-        .map(v => ({ id: v.id, releaseTime: v.releaseTime }));
-      if (!versions.length) throw new Error("Не найдены стабильные релизы от 1.16.5.");
-      return { ok: true, versions, latest: manifest.latest?.release || versions[0].id };
-    } catch (error) {
-      lastError = error?.name === "TimeoutError"
-        ? "Сервер Minecraft не ответил за 15 секунд."
-        : (error?.message || "Ошибка соединения.");
     }
   }
-  sendStatus("game:status", "Не удалось получить список версий с серверов Minecraft.");
-  return { ok: false, message: "Не удалось загрузить версии. Проверь подключение к интернету. " + lastError };
+  try {
+    const cached = JSON.parse(await fs.readFile(cacheFile, "utf8"));
+    const result = formatManifest(cached);
+    sendStatus("game:status", "Нет соединения с Mojang. Загружен сохранённый список версий.");
+    return result;
+  } catch {}
+  sendStatus("game:status", "Не удалось получить список версий. Проверь интернет и попробуй ещё раз.");
+  return { ok: false, message: "Не удалось загрузить версии с серверов Minecraft. " + lastError };
 });
 ipcMain.handle("game:login", async () => {
   try {
