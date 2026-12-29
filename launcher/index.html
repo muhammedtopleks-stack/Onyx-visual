@@ -54,6 +54,33 @@ window.muhaGame.onStatus(message=>{gameStatus.textContent=message;if(message.inc
   }
 })();
 
+
+async function refreshBuilds(){
+ const result=await window.muhaBuilds.list(),list=document.getElementById("buildList");
+ list.replaceChildren();
+ if(!result.ok){document.getElementById("buildStatus").textContent=result.message;return;}
+ if(!result.profiles.length){const empty=document.createElement("div");empty.className="card";empty.textContent="Сборок пока нет. Создай первую выше.";list.append(empty);return;}
+ for(const profile of result.profiles){
+  const card=document.createElement("div");card.className="card";
+  const heading=document.createElement("h3");heading.textContent=profile.name;
+  const info=document.createElement("p");info.className="muted";info.textContent="Minecraft "+profile.version+" · "+profile.modCount+" модов · отдельные папки";
+  const actions=document.createElement("div");actions.className="row";
+  const add=(label,fn)=>{const b=document.createElement("button");b.className="action secondary";b.textContent=label;b.onclick=fn;actions.append(b);};
+  add("Папка модов",()=>window.muhaBuilds.openMods(profile.id));
+  add("Переименовать",async()=>{const n=prompt("Новое название",profile.name);if(n&&n.trim()){await window.muhaBuilds.rename(profile.id,n.trim());refreshBuilds();}});
+  add("Копировать",async()=>{const n=prompt("Название копии",profile.name+" копия");if(n&&n.trim()){const x=await window.muhaBuilds.duplicate(profile.id,n.trim());document.getElementById("buildStatus").textContent=x.message;refreshBuilds();}});
+  add("Удалить",async()=>{if(confirm("Удалить сборку и её файлы?")){await window.muhaBuilds.remove(profile.id);refreshBuilds();}});
+  card.append(heading,info,actions);list.append(card);
+ }
+}
+document.getElementById("createBuild").addEventListener("click",async()=>{
+ const name=document.getElementById("buildName").value.trim(),version=document.getElementById("buildVersion").value;
+ const result=await window.muhaBuilds.create(name,version);
+ document.getElementById("buildStatus").textContent=result.message;
+ if(result.ok){document.getElementById("buildName").value="";refreshBuilds();}
+});
+refreshBuilds();
+
 document.addEventListener("DOMContentLoaded",()=>{
  const overlay=document.getElementById("visualOverlay");
  const inputs=[...document.querySelectorAll("[data-pref]")];
