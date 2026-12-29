@@ -134,9 +134,11 @@ ipcMain.handle("game:versions", async () => {
   const fs = require("node:fs/promises");
   const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
   const sources = [
-    "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/version-manifest.json",
+    // Prefer the published mirror so the version list still loads when Mojang is unreachable.
+    "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/version-manifest.json",
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
-    "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
+    "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
+    "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/version-manifest.json"
   ];
   const minimum = [1, 16, 5];
   const compare = (a, b) => {
@@ -213,7 +215,15 @@ ipcMain.handle("game:login", async () => {
 });
 ipcMain.handle("game:launch", async (_event, version) => {
   if (!account) return { ok: false, message: "Сначала войди через Microsoft." };
-  if (typeof version !== "string" || !/^1\.(1[6-9]|[2-9][0-9])\.\d+$/.test(version)) {
+  const versionParts = typeof version === "string" ? version.split(".").map(Number) : [];
+  const minimumParts = [1, 16, 5];
+  let versionCompare = 0;
+  for (let i = 0; i < Math.max(versionParts.length, minimumParts.length); i++) {
+    const a = versionParts[i] || 0, b = minimumParts[i] || 0;
+    if (a !== b) { versionCompare = a - b; break; }
+  }
+  if (versionParts.length < 2 || versionParts.length > 3 ||
+      versionParts.some(n => !Number.isSafeInteger(n) || n < 0) || versionCompare < 0) {
     return { ok: false, message: "Выбери стабильную версию Minecraft от 1.16.5." };
   }
   try {
