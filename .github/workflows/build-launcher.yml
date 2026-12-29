@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: muha-client-windows-release
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: windows-latest
@@ -37,7 +40,7 @@ jobs:
 
       - name: Publish this release as the latest update
         shell: bash
-        run: gh release edit "v0.1.${GITHUB_RUN_NUMBER}" --draft=false --latest
+        run: gh release edit "v0.1.${GITHUB_RUN_NUMBER}" --draft=false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
