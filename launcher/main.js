@@ -120,6 +120,7 @@ ipcMain.handle("game:versions", async () => {
   const fs = require("node:fs/promises");
   const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
   const sources = [
+    "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/version-manifest.json",
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
   ];
