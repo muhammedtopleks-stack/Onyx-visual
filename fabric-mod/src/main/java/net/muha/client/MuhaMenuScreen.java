@@ -21,6 +21,7 @@ public final class MuhaMenuScreen extends Screen {
         if (section.equals("Visuals")) {
             addModule("Fullbright", "fullbright", left + 5, top + 55);
             addModule("Zoom", "zoom", left + 195, top + 55);
+            addModule("No View Bobbing", "no_view_bobbing", left + 5, top + 92);
         }
         this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
                 .bounds(this.width / 2 - 65, this.height - 42, 130, 24).build());
@@ -51,14 +52,15 @@ public final class MuhaMenuScreen extends Screen {
         graphics.drawCenteredString(this.font, "MUHA CLIENT", this.width / 2, 12, 0xC4A8FF);
         graphics.drawCenteredString(this.font, section, this.width / 2, 66, 0xFFFFFF);
         if (section.equals("Visuals")) {
-            graphics.drawCenteredString(this.font, "Клиентские визуальные настройки", this.width / 2, 112, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "Клиентские визуальные настройки", this.width / 2, 142, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "Меню открывается клавишей Right Shift", this.width / 2, 158, 0x808090);
         } else if (section.equals("HUD")) {
-            graphics.drawCenteredString(this.font, "HUD-модули будут добавляться после проверки API каждой версии.", this.width / 2, 112, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "HUD-модули будут добавлены отдельными проверенными компонентами.", this.width / 2, 112, 0xA0A0B0);
         } else if (section.equals("Cosmetics")) {
-            graphics.drawCenteredString(this.font, "Локальная косметика; отображение другим игрокам зависит от сервера.", this.width / 2, 112, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "Локальные эффекты; видимость для других зависит от сервера и клиента.", this.width / 2, 112, 0xA0A0B0);
         } else {
             graphics.drawCenteredString(this.font, "Настройки хранятся в config/muha-client.properties.", this.width / 2, 112, 0xA0A0B0);
-            graphics.drawCenteredString(this.font, "Открыть меню: Right Shift", this.width / 2, 130, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "Клиентские эффекты не обходят серверные правила.", this.width / 2, 130, 0xA0A0B0);
         }
         super.render(graphics, mouseX, mouseY, delta);
     }
