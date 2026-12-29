@@ -162,7 +162,7 @@ ipcMain.handle("game:versions", async () => {
   try {
     const tags = await downloadJson("https://api.modrinth.com/v2/tag/game_version");
     const versions = tags
-      .filter(v => v.version_type === "release" && /^\\d+(?:\\.\\d+){1,2}$/.test(v.version) && compare(v.version, minimum) >= 0)
+      .filter(v => v.version_type === "release" && typeof v.version === "string" && v.version.split(".").length >= 2 && v.version.split(".").length <= 3 && v.version.split(".").every(part => part !== "" && Number.isInteger(Number(part))) && compare(v.version, minimum) >= 0)
       .sort((a,b) => new Date(b.date) - new Date(a.date))
       .map(v => ({ id: v.version, releaseTime: v.date }));
     if (versions.length) {
