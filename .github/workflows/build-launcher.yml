@@ -28,19 +28,8 @@ jobs:
       - name: Set release version
         shell: bash
         run: npm version "0.1.${GITHUB_RUN_NUMBER}" --no-git-tag-version
-      - name: Create version tag for the release
-        shell: bash
-        run: |
-          git tag "v0.1.${GITHUB_RUN_NUMBER}"
-          git push origin "v0.1.${GITHUB_RUN_NUMBER}"
       - name: Build and publish installer plus update metadata
         run: npm run dist -- --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish this release as the latest update
-        shell: bash
-        run: gh release edit "v0.1.${GITHUB_RUN_NUMBER}" --draft=false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
