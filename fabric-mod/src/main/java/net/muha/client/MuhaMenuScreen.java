@@ -118,24 +118,24 @@ public final class MuhaMenuScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, this.width, this.height, 0xD9000000);
         g.fill(left, top, left + panelWidth, top + panelHeight, 0xFF10141E);
-        g.fill(left, top, left + width, top + 48, 0xFF191F2C);
+        g.fill(left, top, left + panelWidth, top + 48, 0xFF191F2C);
         g.drawString(this.font, "MUHA CLIENT", left + 20, top + 12, 0xFFF0F2FA, false);
         g.drawString(this.font, "FABRIC  •  VISUAL CLIENT", left + 150, top + 16, 0xFF8F9BB1, false);
         g.drawString(this.font, "RIGHT SHIFT", left + panelWidth - 112, top + 16, 0xFF8F9BB1, false);
 
         int gap = 12;
-        int cw = (width - 40 - gap * 3) / 4;
+        int cw = (panelWidth - 40 - gap * 3) / 4;
         int[] xs = {left + 20, left + 20 + cw + gap, left + 20 + (cw + gap) * 2, left + 20 + (cw + gap) * 3};
         String[] heads = {"VISUALS", "HUD", "COSMETICS", "UTILITIES"};
         for (int i = 0; i < 4; i++) {
             int x = xs[i];
-            g.fill(x, top + 82, x + cw, top + height - 66, 0xFF171D29);
+            g.fill(x, top + 82, x + cw, top + panelHeight - 66, 0xFF171D29);
             g.fill(x, top + 82, x + cw, top + 113, 0xFF222B3B);
             g.drawString(this.font, heads[i], x + 10, top + 94, 0xFFDDE3F0, false);
         }
-        g.drawString(this.font, "Поиск по функциям", left + 20, top + height - 68, 0xFF8995AA, false);
+        g.drawString(this.font, "Поиск по функциям", left + 20, top + panelHeight - 68, 0xFF8995AA, false);
         g.drawString(this.font, "ЛКМ — переключить  •  дополнительные настройки появятся вместе с модулями",
-                left + 20, top + height - 16, 0xFF77849A, false);
+                left + 20, top + panelHeight - 16, 0xFF77849A, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
