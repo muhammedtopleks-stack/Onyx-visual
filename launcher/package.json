@@ -25,7 +25,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/"
+        "url": "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/"
       }
     ],
     "win": {
