@@ -3,6 +3,7 @@ package net.muha.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
@@ -16,7 +17,9 @@ public final class MuhaMenuScreen extends Screen {
     private final List<Module> modules = new ArrayList<>();
     private EditBox search;
     private int left, top, panelWidth, panelHeight, scroll;
-    private String category = "Visuals";
+    private String category = "Визуалы";
+    private Module settingsModule;
+    private boolean listeningBind;
     private String hoveredDescription = "Выберите функцию.";
     private boolean showColors;
 
@@ -128,14 +131,42 @@ public final class MuhaMenuScreen extends Screen {
         }
 
         g.drawString(font, hoveredDescription, cx + 2, top + panelHeight - 43, 0xFFB2BBD0, false);
-        g.drawString(font, "ЛКМ — переключить   •   Правый Shift — закрыть", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
+        if (settingsModule != null) {
+            round(g, left + 170, top + 105, panelWidth - 190, 150, 12, 0xFF252D40);
+            g.drawString(font, "НАСТРОЙКИ: " + settingsModule.name, left + 188, top + 122, accent(), false);
+            g.drawString(font, "Клавиша включения / выключения", left + 188, top + 151, 0xFFE9EAF2, false);
+            round(g, left + 188, top + 171, 170, 30, 8, listeningBind ? accent() : 0xFF343F55);
+            g.drawString(font, listeningBind ? "НАЖМИТЕ КЛАВИШУ..." : "БИНД: " + MuhaModules.bindName(settingsModule.id), left + 198, top + 182, 0xFFFFFFFF, false);
+            g.drawString(font, "ПКМ по функции — настройки. ESC — закрыть окно.", left + 188, top + 220, 0xFFB2BBD0, false);
+        }
+        g.drawString(font, "ЛКМ — вкл/выкл   •   ПКМ — настройки и бинды", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         int button = event.button();
+        if (button == 1) {
+            int cx = left + 148, cw = panelWidth - 166;
+            if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 98) {
+                List<Module> visible = new ArrayList<>();
+                String q = search.getValue().toLowerCase(Locale.ROOT).trim();
+                for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
+                int index = scroll + (int)((my - (top + 98)) / 43);
+                if (index >= 0 && index < visible.size() && my <= top + panelHeight - 55) {
+                    Module m = visible.get(index);
+                    if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
+                    return true;
+                }
+            }
+        }
         if (button == 0) {
+            if (settingsModule != null) {
+                int bx = left + 188, by = top + 171;
+                if (mx >= bx && mx <= bx + 175 && my >= by && my <= by + 34) { listeningBind = true; return true; }
+                if (mx < left + 165 || mx > left + panelWidth - 12 || my < top + 95 || my > top + 265) { settingsModule = null; listeningBind = false; return true; }
+                return true;
+            }
             int colorX = left + panelWidth - 132;
             if (mx >= left + panelWidth - 42 && mx <= left + panelWidth - 10 && my >= top + 10 && my <= top + 44) {
                 onClose(); return true;
