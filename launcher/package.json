@@ -24,10 +24,8 @@
     ],
     "publish": [
       {
-        "provider": "github",
-        "owner": "muhammedtopleks-stack",
-        "repo": "Onyx-visual",
-        "releaseType": "release"
+        "provider": "generic",
+        "url": "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/"
       }
     ],
     "win": {
