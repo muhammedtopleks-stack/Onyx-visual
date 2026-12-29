@@ -15,7 +15,11 @@
 <div class="notice">Muha Client открывается без входа в Microsoft. Для запуска официальной Minecraft Java Edition потребуется авторизация аккаунта с лицензией. При первом запуске будут загружены игровые файлы и Java.</div></section>
 <section id="builds" class="section"><div class="sub">Создавай несколько независимых сборок, даже на одной версии Minecraft.</div><div class="card" style="margin-top:18px"><h3>Новая сборка</h3><div class="row"><input id="buildName" placeholder="Название сборки"><select id="buildVersion"><option>1.21.11</option><option>1.21.10</option><option>1.20.1</option><option>1.16.5</option></select><button class="action" id="createBuild">Создать</button></div><div id="buildStatus" class="status">Сборки будут храниться отдельно.</div></div><div id="buildList" class="grid"></div></section><section id="visuals" class="section"><div class="sub">Рабочие настройки оформления самого лаунчера. Они сохраняются на этом компьютере.</div><div class="tile-grid"><div class="tile"><b>Плавные анимации</b><label><input type="checkbox" data-pref="animations"> Включить</label></div><div class="tile"><b>Свечение интерфейса</b><label><input type="checkbox" data-pref="glow"> Включить</label></div><div class="tile"><b>Компактный интерфейс</b><label><input type="checkbox" data-pref="compact"> Включить</label></div><div class="tile"><b>Минималистичный режим</b><label><input type="checkbox" data-pref="minimal"> Включить</label></div></div><div class="notice">Эти параметры меняют оформление Muha Client, а не графику внутри Minecraft.</div></section>
 <section id="hud" class="section"><div class="sub">Настройка расположения элементов HUD.</div><div class="notice">Редактор HUD пока демонстрационный. Сохранение настроек в игру ещё не подключено.</div></section>
-<section id="mods" class="section"><div class="sub">Менеджер модов Minecraft Java.</div><div class="card" style="margin-top:18px"><h3>Установка модов</h3><p class="muted">В этой сборке установка и управление файлами модов ещё не подключены. Не загружай случайные .jar-файлы из неизвестных источников: они могут содержать вредоносный код.</p><div class="notice">Следующий этап — подключить загрузчики Fabric/Forge и установку модов из проверенного каталога с проверкой совместимости версии.</div></div></section>
+<section id="mods" class="section"><div class="sub">Выбери сборку, загрузчик и устанавливай совместимые моды из каталога Modrinth.</div>
+<div class="card" style="margin-top:18px"><h3>Параметры сборки</h3><div class="row"><select id="modsBuild" aria-label="Сборка"></select><select id="modsLoader" aria-label="Загрузчик"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select><button class="action secondary" id="refreshInstalled">Обновить список</button></div><div id="modsStatus" class="status">Выбери сборку для управления её модами.</div></div>
+<div class="card" style="margin-top:16px"><h3>Каталог модов</h3><div class="row"><input id="modSearch" placeholder="Например: Sodium, Lithium, minimap" style="flex:1;min-width:220px"><button class="action" id="searchMods">Найти моды</button></div><div id="modResults" class="grid"></div></div>
+<div class="card" style="margin-top:16px"><h3>Установленные моды</h3><div id="installedMods" class="grid"><div class="muted">Выбери сборку.</div></div></div>
+<div class="notice">Моды загружаются из каталога Modrinth и проверяются по контрольной сумме. Совместимость зависит от версии Minecraft и выбранного загрузчика. Устанавливай только моды, которым доверяешь.</div></section>
 <section id="cosmetics" class="section"><div class="sub">Выбери оформление профиля Muha Client. Это локальные элементы интерфейса, они не появятся на игровом персонаже.</div><div class="tile-grid"><button class="action secondary cosmetic" data-theme="violet">Фиолетовый стиль</button><button class="action secondary cosmetic" data-theme="ice">Ледяной стиль</button><button class="action secondary cosmetic" data-theme="emerald">Изумрудный стиль</button><button class="action secondary cosmetic" data-theme="crimson">Красный стиль</button></div><div class="notice" id="cosmeticStatus">Стиль сохраняется на этом компьютере.</div></section>
 <section id="configs" class="section"><div class="sub">Сохраняй и переноси настройки интерфейса Muha Client.</div><div class="row"><button class="action" id="exportConfig">Экспортировать конфиг</button><button class="action secondary" id="importConfig">Импортировать конфиг</button><input id="configFile" type="file" accept=".json,application/json" hidden></div><div class="notice" id="configStatus">Конфиг содержит только настройки оформления лаунчера.</div></section>
 <section id="settings" class="section"><div class="sub">Настройки Muha Client.</div><div class="card" style="margin-top:18px"><h3>Версия лаунчера</h3><div class="muted">Обновления проверяются автоматически при запуске приложения.</div></div></section>
@@ -57,6 +61,39 @@ window.muhaGame.onStatus(message=>{gameStatus.textContent=message;if(message.inc
   }
 })();
 
+
+
+let cachedProfiles=[];
+const modsBuild=document.getElementById("modsBuild"),modsStatus=document.getElementById("modsStatus");
+function currentBuild(){return cachedProfiles.find(p=>p.id===modsBuild.value);}
+async function refreshInstalledMods(){
+ const p=currentBuild(),box=document.getElementById("installedMods");box.replaceChildren();
+ if(!p){box.textContent="Сначала создай сборку.";return;}
+ const r=await window.muhaBuilds.listMods(p.id);
+ if(!r.ok){box.textContent=r.message;return;}
+ if(!r.mods.length){box.textContent="В этой сборке пока нет модов.";return;}
+ for(const mod of r.mods){const card=document.createElement("div");card.className="tile";const b=document.createElement("b");b.textContent=mod.name;const info=document.createElement("div");info.className="muted";info.textContent=mod.sizeText;const remove=document.createElement("button");remove.className="action secondary";remove.textContent="Удалить";remove.onclick=async()=>{const x=await window.muhaBuilds.removeMod(p.id,mod.name);modsStatus.textContent=x.message;refreshInstalledMods();};card.append(b,info,remove);box.append(card);}
+}
+async function refreshModsBuilds(){
+ const r=await window.muhaBuilds.list();if(!r.ok){modsStatus.textContent=r.message;return;}
+ cachedProfiles=r.profiles;const prev=modsBuild.value;modsBuild.replaceChildren();
+ for(const p of cachedProfiles)modsBuild.add(new Option(p.name+" · Minecraft "+p.version,p.id));
+ if(cachedProfiles.some(p=>p.id===prev))modsBuild.value=prev;
+ await refreshInstalledMods();
+}
+modsBuild.addEventListener("change",refreshInstalledMods);
+document.getElementById("refreshInstalled").addEventListener("click",refreshInstalledMods);
+document.getElementById("searchMods").addEventListener("click",async()=>{
+ const p=currentBuild(),q=document.getElementById("modSearch").value.trim(),box=document.getElementById("modResults");
+ box.replaceChildren();if(!p){modsStatus.textContent="Сначала создай сборку.";return;}if(!q){modsStatus.textContent="Введи название мода.";return;}
+ modsStatus.textContent="Ищем совместимые моды…";
+ const r=await window.muhaBuilds.searchMods(q,p.version,document.getElementById("modsLoader").value);
+ if(!r.ok){modsStatus.textContent=r.message;return;}
+ if(!r.mods.length){modsStatus.textContent="Совместимые моды не найдены.";return;}
+ modsStatus.textContent="Найдено модов: "+r.mods.length;
+ for(const mod of r.mods){const card=document.createElement("div");card.className="tile";const b=document.createElement("b");b.textContent=mod.title;const d=document.createElement("div");d.className="muted";d.textContent=mod.description||"Описание отсутствует.";const install=document.createElement("button");install.className="action";install.textContent="Установить";install.onclick=async()=>{install.disabled=true;install.textContent="Загрузка…";const x=await window.muhaBuilds.installMod(p.id,mod.projectId,document.getElementById("modsLoader").value);modsStatus.textContent=x.message;install.textContent=x.ok?"Установлено":"Повторить";install.disabled=false;if(x.ok)refreshInstalledMods();};card.append(b,d,install);box.append(card);}
+});
+refreshModsBuilds();
 
 async function refreshBuilds(){
  const result=await window.muhaBuilds.list(),list=document.getElementById("buildList");
