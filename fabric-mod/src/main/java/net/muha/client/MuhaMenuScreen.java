@@ -9,106 +9,111 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 public final class MuhaMenuScreen extends Screen {
-    private String section = "Visuals";
     private EditBox search;
-    private int panelLeft;
-    private int panelTop;
-    private int panelWidth;
-    private int panelHeight;
+    private int left, top, width, height;
 
     public MuhaMenuScreen() { super(Component.literal("Muha Client")); }
 
     @Override
     protected void init() {
         clearWidgets();
-        panelWidth = Math.min(920, this.width - 28);
-        panelHeight = Math.min(570, this.height - 28);
-        panelLeft = (this.width - panelWidth) / 2;
-        panelTop = (this.height - panelHeight) / 2;
+        width = Math.min(960, this.width - 24);
+        height = Math.min(570, this.height - 24);
+        left = (this.width - width) / 2;
+        top = (this.height - height) / 2;
 
-        String[] sections = {"Visuals", "HUD", "Cosmetics", "Utilities", "Configs", "Settings"};
-        for (int i = 0; i < sections.length; i++) {
-            final String name = sections[i];
-            int y = panelTop + 94 + i * 42;
-            this.addRenderableWidget(Button.builder(Component.literal(name), b -> {
-                section = name;
-                init();
-            }).bounds(panelLeft + 18, y, 154, 32).build());
-        }
+        int gap = 12;
+        int columnWidth = (width - 40 - gap * 3) / 4;
+        int x1 = left + 20;
+        int x2 = x1 + columnWidth + gap;
+        int x3 = x2 + columnWidth + gap;
+        int x4 = x3 + columnWidth + gap;
+        int cardTop = top + 94;
 
-        search = new EditBox(this.font, panelLeft + 202, panelTop + 70, panelWidth - 230, 30,
+        // RealVisual-inspired ClickGUI: compact category columns, module rows and bottom search.
+        addColumnHeader("VISUALS", x1, cardTop, columnWidth);
+        addColumnHeader("HUD", x2, cardTop, columnWidth);
+        addColumnHeader("COSMETICS", x3, cardTop, columnWidth);
+        addColumnHeader("UTILITIES", x4, cardTop, columnWidth);
+
+        addWorkingModule("Fullbright", "fullbright", "Яркость мира", x1, cardTop + 38, columnWidth);
+        addWorkingModule("Zoom", "zoom", "Приближение камеры", x1, cardTop + 78, columnWidth);
+        addWorkingModule("No View Bobbing", "no_view_bobbing", "Без покачивания камеры", x1, cardTop + 118, columnWidth);
+        addPlannedModule("Block Overlay", "Обводка выбранного блока", x1, cardTop + 158, columnWidth);
+        addPlannedModule("Chunk Animator", "Анимация загрузки чанков", x1, cardTop + 198, columnWidth);
+        addPlannedModule("Item Physics", "Физика выпавших предметов", x1, cardTop + 238, columnWidth);
+        addPlannedModule("Freelook", "Свободный обзор камеры", x1, cardTop + 278, columnWidth);
+        addPlannedModule("Custom Sky", "Время суток и небо", x1, cardTop + 318, columnWidth);
+
+        addPlannedModule("FPS", "Счётчик кадров", x2, cardTop + 38, columnWidth);
+        addPlannedModule("Ping", "Задержка соединения", x2, cardTop + 78, columnWidth);
+        addPlannedModule("Coordinates", "Координаты игрока", x2, cardTop + 118, columnWidth);
+        addPlannedModule("Keystrokes", "Отображение нажатий", x2, cardTop + 158, columnWidth);
+        addPlannedModule("Crosshair", "Настраиваемый прицел", x2, cardTop + 198, columnWidth);
+        addPlannedModule("Inventory HUD", "Слоты инвентаря на экране", x2, cardTop + 238, columnWidth);
+
+        addPlannedModule("Trails", "Декоративные шлейфы", x3, cardTop + 38, columnWidth);
+        addPlannedModule("Jump Circles", "Круги при прыжке", x3, cardTop + 78, columnWidth);
+        addPlannedModule("World Particles", "Декоративные частицы", x3, cardTop + 118, columnWidth);
+        addPlannedModule("China Hat", "Косметический аксессуар", x3, cardTop + 158, columnWidth);
+        addPlannedModule("Visual Studio", "Темы и палитры клиента", x3, cardTop + 198, columnWidth);
+
+        addPlannedModule("Shulker Preview", "Просмотр содержимого шалкера", x4, cardTop + 38, columnWidth);
+        addPlannedModule("Streamer Mode", "Скрытие личных данных на HUD", x4, cardTop + 78, columnWidth);
+        addPlannedModule("Configs", "Локальные профили настроек", x4, cardTop + 118, columnWidth);
+        addPlannedModule("Mention Alert", "Звук при упоминании ника", x4, cardTop + 158, columnWidth);
+
+        search = new EditBox(this.font, left + 20, top + height - 54, width - 40, 30,
                 Component.literal("Поиск модулей"));
         search.setHint(Component.literal("Поиск модулей..."));
-        this.addRenderableWidget(search);
-
-        if (section.equals("Visuals")) {
-            addModule("Fullbright", "fullbright", "Повышенная яркость мира", panelTop + 166);
-            addModule("Zoom", "zoom", "Приближение камеры", panelTop + 244);
-            addModule("No View Bobbing", "no_view_bobbing", "Отключение покачивания камеры", panelTop + 322);
-        }
-
-        this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(panelLeft + panelWidth - 112, panelTop + panelHeight - 42, 92, 28).build());
+        addRenderableWidget(search);
+        addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
+                .bounds(left + width - 42, top + 12, 28, 26).build());
     }
 
-    private void addModule(String label, String id, String description, int y) {
-        String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT);
-        if (!query.isBlank() && !label.toLowerCase(Locale.ROOT).contains(query)
-                && !description.toLowerCase(Locale.ROOT).contains(query)) return;
+    private void addColumnHeader(String title, int x, int y, int w) {
+        // Header is drawn in render; no widget needed.
+    }
 
-        int x = panelLeft + 198;
-        int width = panelWidth - 222;
-        this.addRenderableWidget(Button.builder(moduleLabel(label, id), b -> {
+    private void addWorkingModule(String title, String id, String subtitle, int x, int y, int w) {
+        addRenderableWidget(Button.builder(moduleText(title, id), b -> {
             MuhaModules.toggle(id);
-            b.setMessage(moduleLabel(label, id));
-        }).bounds(x + width - 150, y + 18, 132, 30).build());
+            b.setMessage(moduleText(title, id));
+        }).bounds(x, y, w, 34).build());
     }
 
-    private Component moduleLabel(String label, String id) {
-        return Component.literal(label + "  •  " + (MuhaModules.enabled(id) ? "ВКЛ" : "ВЫКЛ"));
+    private Component moduleText(String title, String id) {
+        return Component.literal(title + "   " + (MuhaModules.enabled(id) ? "●" : "○"));
+    }
+
+    private void addPlannedModule(String title, String subtitle, int x, int y, int w) {
+        addRenderableWidget(Button.builder(Component.literal(title + "   ···"), b -> {})
+                .bounds(x, y, w, 34).build());
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        // Solid background avoids conflicts with third-party blur renderers.
         g.fill(0, 0, this.width, this.height, 0xD9000000);
-        g.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xFF11141D);
-        g.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 54, 0xFF191E2A);
-        g.fill(panelLeft, panelTop + 54, panelLeft + 184, panelTop + panelHeight, 0xFF0D1018);
-        g.fill(panelLeft + 183, panelTop + 54, panelLeft + 185, panelTop + panelHeight, 0xFF293142);
-        g.fill(panelLeft + 18, panelTop + 52, panelLeft + 166, panelTop + 54, 0xFF8B78F0);
+        g.fill(left, top, left + width, top + height, 0xFF10141E);
+        g.fill(left, top, left + width, top + 48, 0xFF191F2C);
+        g.drawString(this.font, "MUHA CLIENT", left + 20, top + 12, 0xFFF0F2FA, false);
+        g.drawString(this.font, "FABRIC  •  VISUAL CLIENT", left + 150, top + 16, 0xFF8F9BB1, false);
+        g.drawString(this.font, "RIGHT SHIFT", left + width - 112, top + 16, 0xFF8F9BB1, false);
 
-        g.drawString(this.font, "MUHA CLIENT", panelLeft + 20, panelTop + 13, 0xFFF0F2FA, false);
-        g.drawString(this.font, "FABRIC  /  1.21.11", panelLeft + 20, panelTop + 31, 0xFF8994AA, false);
-        g.drawString(this.font, section.toUpperCase(Locale.ROOT), panelLeft + 202, panelTop + 16, 0xFFF0F2FA, false);
-        g.drawString(this.font, "Right Shift  •  меню клиента", panelLeft + 202, panelTop + 35, 0xFF8994AA, false);
-
-        if (section.equals("Visuals")) {
-            drawModuleCard(g, panelLeft + 198, panelTop + 154, panelWidth - 222, "FULLBRIGHT", "Повышенная яркость мира", "VISUAL");
-            drawModuleCard(g, panelLeft + 198, panelTop + 232, panelWidth - 222, "ZOOM", "Приближение камеры", "CAMERA");
-            drawModuleCard(g, panelLeft + 198, panelTop + 310, panelWidth - 222, "NO VIEW BOBBING", "Отключение покачивания камеры", "CAMERA");
-            g.drawString(this.font, "Настройки модулей сохраняются автоматически.", panelLeft + 202, panelTop + 392, 0xFF8994AA, false);
-        } else {
-            String description = switch (section) {
-                case "HUD" -> "Редактор HUD и информационные виджеты будут добавляться отдельными этапами.";
-                case "Cosmetics" -> "Декоративные эффекты и косметика будут добавляться отдельными этапами.";
-                case "Utilities" -> "Здесь будут безопасные клиентские инструменты и удобства.";
-                case "Configs" -> "Здесь появится локальное сохранение и загрузка конфигураций.";
-                case "Settings" -> "Здесь будут темы, цвета, анимации и горячие клавиши.";
-                default -> "Раздел в разработке.";
-            };
-            g.fill(panelLeft + 198, panelTop + 154, panelLeft + panelWidth - 24, panelTop + 226, 0xFF1B2230);
-            g.drawString(this.font, description, panelLeft + 214, panelTop + 183, 0xFFD7DCE8, false);
+        int gap = 12;
+        int cw = (width - 40 - gap * 3) / 4;
+        int[] xs = {left + 20, left + 20 + cw + gap, left + 20 + (cw + gap) * 2, left + 20 + (cw + gap) * 3};
+        String[] heads = {"VISUALS", "HUD", "COSMETICS", "UTILITIES"};
+        for (int i = 0; i < 4; i++) {
+            int x = xs[i];
+            g.fill(x, top + 82, x + cw, top + height - 66, 0xFF171D29);
+            g.fill(x, top + 82, x + cw, top + 113, 0xFF222B3B);
+            g.drawString(this.font, heads[i], x + 10, top + 94, 0xFFDDE3F0, false);
         }
+        g.drawString(this.font, "Поиск по функциям", left + 20, top + height - 68, 0xFF8995AA, false);
+        g.drawString(this.font, "ЛКМ — переключить  •  дополнительные настройки появятся вместе с модулями",
+                left + 20, top + height - 16, 0xFF77849A, false);
         super.render(g, mouseX, mouseY, delta);
-    }
-
-    private void drawModuleCard(GuiGraphics g, int x, int y, int width, String title, String subtitle, String tag) {
-        g.fill(x, y, x + width, y + 66, 0xFF1B2230);
-        g.fill(x, y, x + 3, y + 66, 0xFF8B78F0);
-        g.drawString(this.font, title, x + 14, y + 12, 0xFFF0F2FA, false);
-        g.drawString(this.font, subtitle, x + 14, y + 32, 0xFF9AA5B8, false);
-        g.drawString(this.font, tag, x + width - 62, y + 12, 0xFF8F9BB1, false);
     }
 
     @Override
