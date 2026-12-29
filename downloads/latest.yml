@@ -1,8 +1,8 @@
-version: 0.1.73
+version: 0.1.75
 files:
   - url: Muha-Client-Setup.exe
-    sha512: 5IhNmxWnjIINFVA/YTl63yGOjen3L5huiPlPsRNr8B3clvIPGFOiNdmdyNO0Y4z8ghm2nkju6iW9ov4fankSUA==
-    size: 91939788
+    sha512: IsJTI/mq9WDo4+v+YCsmLGcLSddqVZnZOt+kpfxGDlgF6S6zjnU8vtK8NU9Kfl19OITdXbuGjrGVABNqRjFeNA==
+    size: 91939734
 path: Muha-Client-Setup.exe
-sha512: 5IhNmxWnjIINFVA/YTl63yGOjen3L5huiPlPsRNr8B3clvIPGFOiNdmdyNO0Y4z8ghm2nkju6iW9ov4fankSUA==
-releaseDate: '2026-12-29T16:24:59.013Z'
+sha512: IsJTI/mq9WDo4+v+YCsmLGcLSddqVZnZOt+kpfxGDlgF6S6zjnU8vtK8NU9Kfl19OITdXbuGjrGVABNqRjFeNA==
+releaseDate: '2026-12-29T16:33:37.558Z'
