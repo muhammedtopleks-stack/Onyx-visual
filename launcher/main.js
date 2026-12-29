@@ -49,8 +49,14 @@ ipcMain.handle("updater:check", async () => {
       return updateState;
     }
     sendUpdate("Проверяем обновления…");
-    // electron-updater reads downloads/latest.yml, downloads the installer itself,
-    // verifies its SHA-512 hash and stages the update for in-app installation.
+    // Force the generic static feed. This overrides stale GitHub-provider metadata
+    // in older installations, which otherwise request /releases.atom and can return 503.
+    autoUpdater.setFeedURL({
+      provider: "generic",
+      url: "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/"
+    });
+    autoUpdater.allowPrerelease = false;
+    // The generic feed reads latest.yml and verifies the downloaded installer hash.
     const result = await autoUpdater.checkForUpdates();
     if (result?.updateInfo?.version === app.getVersion()) {
       sendUpdate("Установлена последняя версия Muha Client.");
