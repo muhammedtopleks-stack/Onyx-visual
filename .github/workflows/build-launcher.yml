@@ -26,13 +26,10 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Set release version
-        shell: pwsh
+        shell: bash
         run: |
-          $version = "0.1.$env:GITHUB_RUN_NUMBER"
-          npm version $version --no-git-tag-version
-          $actual = node -p "require('./package.json').version"
-          if ($actual -ne $version) { throw "Package version mismatch: expected $version, got $actual" }
-          Write-Host "Building Muha Client version $actual"
+          npm version "0.1.${GITHUB_RUN_NUMBER}" --no-git-tag-version
+          node -e "const v=require('./package.json').version; const expected='0.1.'+process.env.GITHUB_RUN_NUMBER; if(v!==expected) throw new Error('Expected '+expected+', got '+v); console.log('Building Muha Client '+v);"
       - name: Build installer and update metadata
         run: npm run dist -- --publish never
       - name: Publish installer and updater files to GitHub Pages
