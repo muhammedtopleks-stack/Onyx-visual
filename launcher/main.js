@@ -53,7 +53,7 @@ ipcMain.handle("updater:check", async () => {
     // in older installations, which otherwise request /releases.atom and can return 503.
     autoUpdater.setFeedURL({
       provider: "generic",
-      url: "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/"
+      url: "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/"
     });
     autoUpdater.allowPrerelease = false;
     // The generic feed reads latest.yml and verifies the downloaded installer hash.
@@ -129,10 +129,10 @@ ipcMain.handle("game:versions", async () => {
   const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
   const sources = [
     // Prefer the published mirror so the version list still loads when Mojang is unreachable.
-    "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/version-manifest.json",
+    "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/version-manifest.json",
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
-    "https://muhammedtopleks-stack.github.io/Onyx-visual/downloads/version-manifest.json"
+    "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/version-manifest.json"
   ];
   const minimum = [1, 16, 5];
   const compare = (a, b) => {
