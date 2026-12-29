@@ -11,140 +11,159 @@ import java.util.Locale;
 
 public final class MuhaMenuScreen extends Screen {
     private static final String[] CATEGORIES = {"Visuals", "HUD", "Utils", "Markers", "Friends", "Configs"};
+    private static final String[] COLORS = {"purple", "blue", "cyan", "pink", "red", "green"};
+    private static final int[] COLOR_VALUES = {0xFF9B5CFF, 0xFF579BFF, 0xFF43D6D0, 0xFFFF70B7, 0xFFFF6868, 0xFF71D69A};
     private final List<Module> modules = new ArrayList<>();
     private EditBox search;
     private int left, top, panelWidth, panelHeight, scroll;
     private String category = "Visuals";
-    private String hoveredDescription = "Выберите функцию или наведите на неё курсор.";
+    private String hoveredDescription = "Выберите функцию.";
+    private boolean showColors;
 
-    private record Module(String id, String name, String description, String category, boolean ready) {}
+    private record Module(String id, String name, String description, String category) {}
 
     public MuhaMenuScreen() {
         super(Component.literal("Muha Client"));
-        add("fullbright","Fullbright","Делает игровой мир ярче.","Visuals",true);
-        add("zoom","Zoom","Приближает изображение камеры.","Visuals",true);
-        add("no_view_bobbing","No View Bobbing","Отключает покачивание камеры при ходьбе.","Visuals",true);
-        add("animations","Animations","Плавные анимации чата, Tab, хотбара и камеры.","Visuals",false);
-        add("aspect_ratio","AspectRatio","Настройка соотношения сторон изображения.","Visuals",false);
-        add("block_overlay","BlockOverlay","Настройка обводки блока под прицелом.","Visuals",false);
-        add("china_hat","ChinaHat","Декоративная шляпа над собственным персонажем.","Visuals",false);
-        add("chunk_animator","ChunkAnimator","Плавное появление загружаемых чанков.","Visuals",false);
-        add("cooldown_visualizer","CooldownVisualizer","Визуальная индикация времени перезарядки предметов.","Visuals",false);
-        add("crosshair","Crosshair","Настройка формы и цвета прицела.","Visuals",false);
-        add("crystal_color","CrystalColor","Настройка цвета кристаллов Энда.","Visuals",false);
-        add("custom_hand","CustomHand","Настройка положения и размера рук.","Visuals",false);
-        add("custom_world","CustomWorld","Настройка визуального времени суток, неба и тумана.","Visuals",false);
-        add("hit_sounds","HitSounds","Звуковой эффект для локальных игровых событий.","Visuals",false);
-        add("item_physics","ItemPhysics","Изменяет отображение выпавших предметов.","Visuals",false);
-        add("jump_circles","JumpCircles","Декоративные круги при прыжке.","Visuals",false);
-        add("no_fog","NoFog","Отключает визуальный туман.","Visuals",false);
-        add("render_tweaks","RenderTweaks","Настройки отображения дождя, огня и тряски камеры.","Visuals",false);
-        add("self_name","SelfName","Показывает собственный ник в режиме от третьего лица.","Visuals",false);
-        add("trails","Trails","Декоративный след за собственным персонажем.","Visuals",false);
-
-        add("armor_hud","ArmorHUD","Показывает надетую броню и её прочность.","HUD",false);
-        add("cooldowns","Cooldowns","Показывает оставшееся время перезарядки предметов.","HUD",false);
-        add("hotkeys","Hotkeys","Показывает включённые функции и назначенные клавиши.","HUD",false);
-        add("inventory","Inventory","Показывает миниатюру собственного инвентаря.","HUD",false);
-        add("music","Music","Панель управления поддерживаемым музыкальным плеером.","HUD",false);
-        add("potions","Potions","Показывает активные эффекты и время их действия.","HUD",false);
-        add("watermark","Watermark","Показывает имя клиента, FPS, пинг и координаты.","HUD",false);
-
-        add("auto_sprint","AutoSprint","Автоматически включает обычный игровой бег.","Utils",false);
-        add("helper","Helper","Локальные подсказки и инструменты для чата.","Utils",false);
-        add("mouse_tweaks","MouseTweaks","Удобное перемещение предметов в инвентаре.","Utils",false);
-        add("pvp_safe","PvPSafe","Предупреждает перед отправкой выбранных команд в бою.","Utils",false);
-
-        add("waypoints","Waypoints","Создание, редактирование и удаление личных точек на карте.","Markers",false);
-        add("friends_list","Список друзей","Локальный список друзей с ручным добавлением ников.","Friends",false);
-        add("gui_settings","Настройки меню","Масштаб, акцентный цвет и звуки интерфейса.","Configs",false);
-        add("profiles","Профили","Сохранение и загрузка локальных профилей настроек.","Configs",false);
+        add("fullbright", "Fullbright", "Повышенная яркость игрового мира.", "Visuals");
+        add("zoom", "Zoom", "Плавное приближение камеры.", "Visuals");
+        add("no_view_bobbing", "No View Bobbing", "Отключает покачивание камеры при ходьбе.", "Visuals");
+        add("accent_color", "Цвет клиента", "Выберите цвет подсветки меню Muha Client.", "Visuals");
     }
 
-    private void add(String id, String name, String description, String category, boolean ready) {
-        modules.add(new Module(id, name, description, category, ready));
+    private void add(String id, String name, String description, String category) {
+        modules.add(new Module(id, name, description, category));
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(940, width - 24);
-        panelHeight = Math.min(560, height - 24);
+        panelWidth = Math.min(760, width - 28);
+        panelHeight = Math.min(470, height - 28);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        search = new EditBox(font, left + 198, top + 58, panelWidth - 220, 28, Component.literal("Поиск"));
-        search.setHint(Component.literal("Поиск функций..."));
+        search = new EditBox(font, left + 174, top + 17, Math.max(110, panelWidth - 330), 22, Component.literal("Поиск"));
+        search.setHint(Component.literal("Поиск функций"));
         addRenderableWidget(search);
         scroll = 0;
     }
 
+    private static void round(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+        if (w <= 0 || h <= 0) return;
+        int r = Math.max(0, Math.min(radius, Math.min(w / 2, h / 2)));
+        for (int row = 0; row < h; row++) {
+            int inset = 0;
+            if (row < r) {
+                double dy = r - row - 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            } else if (row >= h - r) {
+                double dy = row - (h - r) + 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            }
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
+    }
+
+    private int accent() { return MuhaModules.accentColor(); }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0,0,width,height,0xB8000000);
-        g.fill(left,top,left+panelWidth,top+panelHeight,0xFF0D1018);
-        g.fill(left,top,left+178,top+panelHeight,0xFF111622);
-        g.fill(left,top,left+panelWidth,top+46,0xFF171D2A);
-        g.fill(left+1,top+45,left+panelWidth-1,top+47,0xFF713BDB);
-        g.drawString(font,"MUHA CLIENT",left+18,top+16,0xFFF5F1FF,false);
-        g.drawString(font,"FABRIC  •  VISUAL CLIENT",left+154,top+18,0xFF9A91B2,false);
-        g.drawString(font,"РАЗДЕЛЫ",left+18,top+62,0xFFB77CFF,false);
+        g.fill(0, 0, width, height, 0x99060A12);
+        round(g, left, top, panelWidth, panelHeight, 15, 0xF5101420);
+        round(g, left + 1, top + 1, panelWidth - 2, 48, 14, 0xFF171D2B);
+        g.fill(left + 1, top + 43, left + panelWidth - 1, top + 49, 0xFF171D2B);
+        round(g, left + 12, top + 12, 4, 27, 2, accent());
+        g.drawString(font, "MUHA CLIENT", left + 25, top + 13, 0xFFF5F1FF, false);
+        g.drawString(font, "VISUAL CLIENT", left + 25, top + 27, 0xFF9BA7BD, false);
 
-        for (int i=0;i<CATEGORIES.length;i++) {
-            int y=top+88+i*42;
-            boolean selected=category.equals(CATEGORIES[i]);
-            g.fill(left+12,y,left+166,y+34,selected?0xFF39235F:0xFF1A2231);
-            g.drawString(font,CATEGORIES[i],left+24,y+12,selected?0xFFFFFFFF:0xFFB8C0D0,false);
+        int colorX = left + panelWidth - 132;
+        round(g, colorX, top + 14, 82, 26, 8, 0xFF252D3E);
+        round(g, colorX + 7, top + 20, 14, 14, 7, accent());
+        g.drawString(font, "ЦВЕТ", colorX + 27, top + 23, 0xFFE9EAF2, false);
+        round(g, left + panelWidth - 40, top + 14, 26, 26, 8, 0xFF252D3E);
+        g.drawString(font, "×", left + panelWidth - 32, top + 20, 0xFFE9EAF2, false);
+
+        if (showColors) {
+            round(g, colorX - 3, top + 46, 122, 30, 9, 0xFF20283A);
+            for (int i = 0; i < COLORS.length; i++) {
+                round(g, colorX + 5 + i * 18, top + 53, 13, 13, 6, COLOR_VALUES[i]);
+                if (COLORS[i].equals(MuhaModules.accentName())) {
+                    g.fill(colorX + 8 + i * 18, top + 68, colorX + 15 + i * 18, top + 70, 0xFFFFFFFF);
+                }
+            }
         }
 
-        int cx=left+196, cy=top+100, cw=panelWidth-218;
-        g.drawString(font,category,cx,top+94,0xFFB77CFF,false);
-        g.fill(cx,cy,cx+cw,top+panelHeight-48,0xFF121824);
-        List<Module> visible=new ArrayList<>();
-        String q=search==null?"":search.getValue().toLowerCase(Locale.ROOT).trim();
-        for(Module m:modules) if(m.category.equals(category) && (q.isEmpty() || (m.name+" "+m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-        int rowY=cy+10;
-        int rowH=38;
-        int maxRows=Math.max(1,(panelHeight-174)/rowH);
-        int maxScroll=Math.max(0,visible.size()-maxRows);
-        scroll=Math.min(scroll,maxScroll);
-        hoveredDescription="Выберите функцию или наведите на неё курсор.";
-        for(int i=scroll;i<visible.size() && i<scroll+maxRows;i++) {
-            Module m=visible.get(i);
-            int y=rowY+(i-scroll)*rowH;
-            boolean hover=mouseX>=cx+8 && mouseX<=cx+cw-8 && mouseY>=y && mouseY<=y+32;
-            g.fill(cx+8,y,cx+cw-8,y+32,hover?0xFF283348:0xFF1B2432);
-            String state=m.ready?(MuhaModules.enabled(m.id)?"ВКЛ":"ВЫКЛ"):"СКОРО";
-            int color=m.ready?(MuhaModules.enabled(m.id)?0xFF75D6A0:0xFF9BA7BB):0xFF777F90;
-            g.drawString(font,m.name,cx+18,y+11,0xFFE8EAF2,false);
-            g.drawString(font,state,cx+cw-62,y+11,color,false);
-            if(hover) hoveredDescription=m.description+(m.ready?"":"  •  Ещё не реализовано");
+        int sideW = 145;
+        round(g, left + 12, top + 58, sideW, panelHeight - 108, 11, 0xFF171E2C);
+        g.drawString(font, "РАЗДЕЛЫ", left + 24, top + 72, accent(), false);
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int y = top + 94 + i * 38;
+            boolean selected = category.equals(CATEGORIES[i]);
+            if (selected) round(g, left + 19, y - 5, sideW - 14, 29, 8, 0xFF303047);
+            if (selected) round(g, left + 19, y + 1, 3, 17, 2, accent());
+            g.drawString(font, CATEGORIES[i], left + 31, y + 4, selected ? 0xFFFFFFFF : 0xFF9DA8BB, false);
         }
-        g.drawString(font,hoveredDescription,cx,top+panelHeight-34,0xFF9BA7BB,false);
-        g.drawString(font,"ЛКМ — переключить доступную функцию  •  Колесо — прокрутка",cx,top+panelHeight-18,0xFF737F94,false);
-        super.render(g,mouseX,mouseY,delta);
-        if(mouseX>=left+panelWidth-34 && mouseY>=top+8 && mouseY<=top+38)
-            g.drawString(font,"Закрыть",mouseX-48,mouseY+14,0xFFFFFFFF,false);
+
+        int cx = left + 170, cy = top + 65, cw = panelWidth - 188;
+        g.drawString(font, category, cx + 2, top + 68, accent(), false);
+        round(g, cx, top + 86, cw, panelHeight - 139, 11, 0xFF171E2B);
+
+        List<Module> visible = new ArrayList<>();
+        String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
+        for (Module m : modules) {
+            if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
+        }
+
+        int rowY = top + 98, rowH = 43;
+        int maxRows = Math.max(1, (panelHeight - 165) / rowH);
+        int maxScroll = Math.max(0, visible.size() - maxRows);
+        scroll = Math.min(scroll, maxScroll);
+        hoveredDescription = visible.isEmpty() ? "В этом разделе пока нет готовых функций." : "Наведите на функцию, чтобы увидеть описание.";
+        for (int i = scroll; i < visible.size() && i < scroll + maxRows; i++) {
+            Module m = visible.get(i);
+            int y = rowY + (i - scroll) * rowH;
+            boolean hover = mouseX >= cx + 8 && mouseX <= cx + cw - 8 && mouseY >= y && mouseY <= y + 36;
+            round(g, cx + 8, y, cw - 16, 36, 9, hover ? 0xFF2A3448 : 0xFF202939);
+            g.drawString(font, m.name, cx + 20, y + 7, 0xFFF0F1F7, false);
+            String state = m.id.equals("accent_color") ? MuhaModules.accentName().toUpperCase(Locale.ROOT) : (MuhaModules.enabled(m.id) ? "ВКЛ" : "ВЫКЛ");
+            int stateColor = m.id.equals("accent_color") ? accent() : (MuhaModules.enabled(m.id) ? 0xFF78D6A3 : 0xFF9BA7BB);
+            g.drawString(font, state, cx + cw - 72, y + 7, stateColor, false);
+            if (hover) hoveredDescription = m.description;
+        }
+
+        g.drawString(font, hoveredDescription, cx + 2, top + panelHeight - 43, 0xFFB2BBD0, false);
+        g.drawString(font, "ЛКМ — включить / выключить   •   Правый Shift — закрыть", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
+        super.render(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
+        double mx = event.x(), my = event.y();
         int button = event.button();
-        if(button==0) {
-            if(mouseX>=left+panelWidth-40 && mouseY>=top+6 && mouseY<=top+42) { onClose(); return true; }
-            if(mouseX>=left+12 && mouseX<=left+166) {
-                for(int i=0;i<CATEGORIES.length;i++) {
-                    int y=top+88+i*42;
-                    if(mouseY>=y && mouseY<=y+34) { category=CATEGORIES[i]; scroll=0; return true; }
+        if (button == 0) {
+            int colorX = left + panelWidth - 132;
+            if (mx >= left + panelWidth - 42 && mx <= left + panelWidth - 10 && my >= top + 10 && my <= top + 44) {
+                onClose(); return true;
+            }
+            if (mx >= colorX && mx <= colorX + 84 && my >= top + 10 && my <= top + 44) {
+                showColors = !showColors; return true;
+            }
+            if (showColors && my >= top + 46 && my <= top + 80 && mx >= colorX && mx <= colorX + 116) {
+                int index = (int)((mx - (colorX + 5)) / 18);
+                if (index >= 0 && index < COLORS.length) MuhaModules.setAccent(COLORS[index]);
+                showColors = false; return true;
+            }
+            if (mx >= left + 15 && mx <= left + 160) {
+                for (int i = 0; i < CATEGORIES.length; i++) {
+                    int y = top + 89 + i * 38;
+                    if (my >= y - 5 && my <= y + 24) { category = CATEGORIES[i]; scroll = 0; return true; }
                 }
             }
-            int cx=left+196, cy=top+110, cw=panelWidth-218;
-            if(mouseX>=cx+8 && mouseX<=cx+cw-8) {
-                List<Module> visible=new ArrayList<>();
-                String q=search.getValue().toLowerCase(Locale.ROOT).trim();
-                for(Module m:modules) if(m.category.equals(category) && (q.isEmpty() || (m.name+" "+m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-                int rowH=38, maxRows=Math.max(1,(panelHeight-174)/rowH);
-                int index=scroll+(int)((mouseY-(cy+10))/rowH);
-                if(mouseY>=cy+10 && index>=0 && index<visible.size() && index<scroll+maxRows) {
-                    Module m=visible.get(index);
-                    if(m.ready) MuhaModules.toggle(m.id);
+            int cx = left + 170, cw = panelWidth - 188;
+            if (mx >= cx + 8 && mx <= cx + cw - 8) {
+                List<Module> visible = new ArrayList<>();
+                String q = search.getValue().toLowerCase(Locale.ROOT).trim();
+                for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
+                int index = scroll + (int)((my - (top + 98)) / 43);
+                if (my >= top + 98 && index >= 0 && index < visible.size()) {
+                    Module m = visible.get(index);
+                    if (m.id.equals("accent_color")) showColors = !showColors;
+                    else MuhaModules.toggle(m.id);
                     return true;
                 }
             }
@@ -152,8 +171,8 @@ public final class MuhaMenuScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount) {
-        scroll=Math.max(0,scroll-(int)Math.signum(verticalAmount));
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        scroll = Math.max(0, scroll - (int)Math.signum(verticalAmount));
         return true;
     }
 
