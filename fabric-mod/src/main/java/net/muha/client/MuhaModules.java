@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /** Client-only visual options. Original game settings are restored when a module is disabled. */
+// Muha menu accent and visual settings
 public final class MuhaModules {
     private static final Properties SETTINGS = new Properties();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("muha-client.properties");
