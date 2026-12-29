@@ -8,6 +8,7 @@ let mainWindow;
 let updateState = "Проверяем обновления…";
 let account = null;
 let gameLauncher = null;
+let manualInstallerPath = null;
 
 function downloadJson(url, redirects = 0) {
   return new Promise((resolve, reject) => {
@@ -31,6 +32,66 @@ function downloadJson(url, redirects = 0) {
   });
 }
 
+function downloadText(url, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirects > 5) return reject(new Error("Слишком много перенаправлений."));
+    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 30000 }, response => {
+      if ([301, 302, 307, 308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        return resolve(downloadText(new URL(response.headers.location, url).toString(), redirects + 1));
+      }
+      if (response.statusCode !== 200) { response.resume(); return reject(new Error("HTTP " + response.statusCode)); }
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => { body += chunk; if (body.length > 1024 * 1024) request.destroy(new Error("Слишком большой файл обновления.")); });
+      response.on("end", () => resolve(body));
+    });
+    request.on("timeout", () => request.destroy(new Error("Тайм-аут загрузки метаданных обновления.")));
+    request.on("error", reject);
+  });
+}
+async function downloadManualInstaller(metadata) {
+  const name = path.basename(metadata.path || "");
+  if (!name.endsWith(".exe") || !/^[a-f0-9+/=]{40,100}$/i.test(metadata.sha512 || "")) throw new Error("Метаданные установщика некорректны.");
+  const url = "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/" + encodeURIComponent(name);
+  const buffer = await new Promise((resolve, reject) => {
+    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 120000 }, response => {
+      if ([301,302,307,308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        const redirected = new URL(response.headers.location, url).toString();
+        return https.get(redirected, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 120000 }, res => {
+          if (res.statusCode !== 200) { res.resume(); return reject(new Error("HTTP " + res.statusCode)); }
+          const chunks=[]; let size=0;
+          res.on("data", chunk => { chunks.push(chunk); size+=chunk.length; if(size>250*1024*1024) request.destroy(new Error("Установщик слишком большой.")); });
+          res.on("end",()=>resolve(Buffer.concat(chunks)));
+        }).on("error",reject);
+      }
+      if (response.statusCode !== 200) { response.resume(); return reject(new Error("HTTP " + response.statusCode)); }
+      const chunks=[]; let size=0;
+      response.on("data", chunk => { chunks.push(chunk); size+=chunk.length; if(size>250*1024*1024) request.destroy(new Error("Установщик слишком большой.")); });
+      response.on("end",()=>resolve(Buffer.concat(chunks)));
+    });
+    request.on("timeout",()=>request.destroy(new Error("Тайм-аут загрузки установщика.")));
+    request.on("error",reject);
+  });
+  const digest = crypto.createHash("sha512").update(buffer).digest("base64");
+  if (digest !== metadata.sha512) throw new Error("Контрольная сумма установщика не совпала.");
+  manualInstallerPath = path.join(app.getPath("temp"), name);
+  await fs.writeFile(manualInstallerPath, buffer);
+  return manualInstallerPath;
+}
+async function fallbackUpdateCheck() {
+  const body = await downloadText("https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/latest.yml");
+  const version = (body.match(/^version:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
+  const installer = (body.match(/^path:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
+  const sha512 = (body.match(/^sha512:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
+  if (!version || !installer || !sha512) throw new Error("Не удалось прочитать latest.yml.");
+  if (version === app.getVersion()) return "Установлена последняя версия Muha Client.";
+  sendUpdate("Найдена версия " + version + ". Загружаем установщик…");
+  await downloadManualInstaller({ path: installer, sha512 });
+  sendUpdate("Установщик " + version + " загружен и проверен. Нажми «Перезапустить и обновить».");
+  return updateState;
+}
 function sendStatus(channel, message) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, message);
 }
@@ -72,13 +133,25 @@ ipcMain.handle("updater:check", async () => {
     await autoUpdater.checkForUpdates();
     return updateState;
   } catch (error) {
-    sendUpdate("Ошибка проверки обновлений: " + String(error?.message || error).slice(0, 240));
-    return updateState;
+    console.error("[Muha updater check]", error);
+    try {
+      return await fallbackUpdateCheck();
+    } catch (fallbackError) {
+      sendUpdate("Не удалось проверить обновления: " + String(fallbackError?.message || error?.message || error).slice(0, 240));
+      return updateState;
+    }
   } finally {
     updateCheckRunning = false;
   }
 });
-ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(true, true); });
+ipcMain.handle("updater:install", async () => {
+  if (manualInstallerPath) {
+    await shell.openPath(manualInstallerPath);
+    setTimeout(() => app.quit(), 800);
+    return;
+  }
+  if (updateState.includes("загружено")) autoUpdater.quitAndInstall(true, true);
+});
 
 const profilesFile = () => path.join(app.getPath("userData"), "profiles.json");
 const instancesDir = () => path.join(app.getPath("userData"), "instances");
