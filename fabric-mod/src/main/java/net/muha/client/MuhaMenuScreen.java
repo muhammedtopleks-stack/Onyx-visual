@@ -48,7 +48,9 @@ public final class MuhaMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
+        // Do not call Screen.renderBackground(): on 1.21.11 it invokes the
+        // frame blur pipeline, which can conflict with other rendering mods.
+        graphics.fill(0, 0, this.width, this.height, 0xE6101018);
         graphics.drawCenteredString(this.font, "MUHA CLIENT", this.width / 2, 12, 0xC4A8FF);
         graphics.drawCenteredString(this.font, section, this.width / 2, 66, 0xFFFFFF);
         if (section.equals("Visuals")) {
