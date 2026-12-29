@@ -28,6 +28,11 @@ jobs:
       - name: Set release version
         shell: bash
         run: npm version "0.1.${GITHUB_RUN_NUMBER}" --no-git-tag-version
+      - name: Create and push release tag
+        shell: bash
+        run: |
+          git tag "v0.1.${GITHUB_RUN_NUMBER}"
+          git push origin "v0.1.${GITHUB_RUN_NUMBER}"
       - name: Build and publish installer plus update metadata
         run: npm run dist -- --publish always
         env:
