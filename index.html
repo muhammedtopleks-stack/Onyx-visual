@@ -51,12 +51,8 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <section class="page" id="utilities"><h2>Игровые утилиты</h2><p class="sub">Отдельный раздел полезных инструментов клиента.</p><div class="grid"><article class="card"><h3>Утилиты интерфейса</h3><p>Макет будущих вспомогательных функций.</p></article><article class="card"><h3>Управление профилем</h3><p>Настройки пользовательского профиля клиента.</p></article><article class="card"><h3>Быстрые настройки</h3><p>Быстрый доступ к часто используемым параметрам.</p></article></div></section>
 <section class="page" id="markers"><h2>Система меток</h2><p class="sub">Раздел для будущих пользовательских точек и сохранённых мест на карте.</p><div class="card"><h3>Мои метки</h3><p>Создание и синхронизация меток будут доступны после реализации игрового подключения.</p></div></section>
 
-<section class="page" id="configs"><h2>Конфиги</h2><p class="sub">Выбери оформление и скачай демонстрационный JSON-профиль. Игровая интеграция конфигов пока разрабатывается.</p>
-<div class="grid">
-<article class="card config"><h3>PvP — Balanced</h3><p>Сбалансированный профиль интерфейса для PvP.</p><button onclick="downloadConfig('Muha-PvP-Balanced.json',{name:'PvP Balanced',version:'1.16.5',uiScale:1,particles:'minimal',theme:'purple'})">Скачать конфиг</button></article>
-<article class="card config"><h3>Clean — Minimal</h3><p>Минималистичный внешний вид и спокойные эффекты.</p><button onclick="downloadConfig('Muha-Clean-Minimal.json',{name:'Clean Minimal',version:'1.20.1',uiScale:1,particles:'off',theme:'dark'})">Скачать конфиг</button></article>
-<article class="card config"><h3>Visual — Purple</h3><p>Фиолетовая тема оформления Muha Client.</p><button onclick="downloadConfig('Muha-Client-Purple.json',{name:'Visual Purple',version:'latest',uiScale:1.1,particles:'default',theme:'purple'})">Скачать конфиг</button></article>
-</div></section>
+<section class="page" id="configs"><h2>Конфиги Muha Client</h2><p class="sub">Здесь будут опубликованы проверенные конфиги Muha Client. Сейчас каталог пуст — демонстрационные PvP-профили удалены.</p>
+<div class="card"><h3>Публикация конфигов</h3><p>Добавлять, обновлять и удалять конфиги может только владелец проекта через GitHub. Посетители сайта смогут скачивать опубликованные файлы, но не смогут загружать свои конфиги на сайт.</p><p class="small">Новые конфиги появятся здесь после проверки и публикации владельцем.</p></div></section>
 
 <section class="page" id="cosmetics"><h2>Косметика и цвет сайта</h2><p class="sub">Настрой оформление сайта Muha Client. Выбранный цвет сохранится в этом браузере.</p><div class="card"><h3>Цвет лаунчера</h3><p>Выбери готовую тему или любой свой цвет акцента.</p><div class="grid"><label>Готовая тема<br><select id="siteTheme" style="margin-top:10px;padding:12px;border-radius:9px;background:#171426;color:white;border:1px solid #493b65;width:100%"><option value="violet">Фиолетовая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="red">Красная</option><option value="orange">Оранжевая</option></select></label><label>Свой цвет<br><input id="siteAccent" type="color" value="#a78bfa" style="display:block;margin-top:10px;width:100%;height:44px;background:#171426;border:1px solid #493b65;border-radius:9px"></label></div><button id="saveSiteTheme" style="margin-top:16px">Применить цвет</button><button id="resetSiteTheme" class="btn secondary">Сбросить</button><p id="themeStatus" class="small">Настройки хранятся только в этом браузере.</p></div><p class="sub" style="margin-top:28px">Каталог концептов будущих косметических предметов. Они пока не применяются в игре.</p>
 <div class="grid">
@@ -65,10 +61,7 @@ footer{padding:28px 7%;border-top:1px solid #252137;color:#777187;font-size:13px
 <article class="card"><div class="skin">✧</div><h3>Crystal Trail</h3><p>След частиц — концепт.</p></article>
 </div></section>
 
-<section class="page" id="reviews"><h2>Отзывы</h2><p class="sub">Отзывы появятся после открытого тестирования лаунчера. Сейчас мы не показываем выдуманные оценки или комментарии.</p><div class="grid">
-<article class="card review"><strong>Отзывы тестеров</strong><p>Раздел готовится. Когда выйдет тестовая версия, здесь будут опубликованы реальные отзывы.</p></article>
-<article class="card review"><strong>Хочешь стать тестером?</strong><p>Следи за обновлениями проекта на GitHub.</p><a class="btn" href="https://github.com/muhammedtopleks-stack/Onyx-visual">Открыть GitHub</a></article>
-</div></section>
+<section class="page" id="reviews"><h2>Отзывы</h2><p class="sub">Оставить отзыв можно через обсуждения GitHub. Для публикации понадобится бесплатный аккаунт GitHub; отзывы будут видны посетителям сайта.</p><div class="card"><h3>Отзывы сообщества</h3><p>Ниже откроется форма обсуждения. Пожалуйста, оставляйте уважительные отзывы о Muha Client.</p><script src="https://utteranc.es/client.js" repo="muhammedtopleks-stack/Onyx-visual" issue-term="Muha Client — отзывы" label="reviews" theme="github-dark" crossorigin="anonymous" async></script></div></section>
 
 
 <section class="page" id="download"><h2>Скачать визуалы Muha Client</h2><p class="sub">Выбери точную версию Minecraft Java. Для каждой версии будет отдельный Fabric-мод (.jar), который нужно поместить в папку mods.</p><div class="card">
@@ -120,7 +113,6 @@ const savedAccent=localStorage.getItem("muha-site-accent")||siteThemes.violet;ap
 themeSelect.addEventListener("change",()=>{accentInput.value=siteThemes[themeSelect.value]||siteThemes.violet;});
 document.getElementById("saveSiteTheme").addEventListener("click",()=>applySiteAccent(accentInput.value));
 document.getElementById("resetSiteTheme").addEventListener("click",()=>{themeSelect.value="violet";applySiteAccent(siteThemes.violet);});
-function downloadConfig(filename,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
 const initial=location.hash.slice(1);if(initial&&document.getElementById(initial)?.classList.contains('page'))showPage(initial);
 // Version-specific JAR downloads will be enabled only after each build is verified.
 
