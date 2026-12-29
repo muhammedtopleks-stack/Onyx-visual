@@ -34,6 +34,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path ../downloads | Out-Null
+          try {
+            Invoke-WebRequest -Uri "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json" -OutFile "../downloads/version-manifest.json" -TimeoutSec 30 -Headers @{"User-Agent"="MuhaClient-VersionCatalog/1.0"}
+            Write-Host "Minecraft version manifest refreshed."
+          } catch {
+            Write-Warning "Could not refresh Minecraft version manifest; keeping the previously published copy if present."
+          }
           Get-ChildItem dist -File | Copy-Item -Destination ../downloads -Force
           git -C .. config user.name "github-actions[bot]"
           git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
