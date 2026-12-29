@@ -50,7 +50,11 @@ jobs:
           Write-Host "Installer and updater metadata verified."
           git -C .. config user.name "github-actions[bot]"
           git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C .. add downloads/
-          git -C .. commit -m "Publish Muha Client installer and update metadata" || echo "No download changes"
-          git -C .. pull --rebase origin main
+          git -C .. add -A downloads/
+          git -C .. -c core.autocrlf=false commit -m "Publish Muha Client installer and update metadata" || echo "No download changes"
+          # The build may leave line-ending-only working-tree changes after packaging.
+          # The installer and metadata are already committed above, so clean those changes before rebasing.
+          git -C .. reset --hard HEAD
+          git -C .. fetch origin main
+          git -C .. rebase origin/main
           git -C .. push origin HEAD:main
