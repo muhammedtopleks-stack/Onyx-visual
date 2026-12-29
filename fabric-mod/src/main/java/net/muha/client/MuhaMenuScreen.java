@@ -98,6 +98,22 @@ public final class MuhaMenuScreen extends Screen {
                 .bounds(x, y, w, 34).build());
     }
 
+    private void filterModules(String value) {
+        String query = value.toLowerCase(Locale.ROOT).trim();
+        for (var child : children()) {
+            if (child instanceof Button button) {
+                String label = button.getMessage().getString();
+                if (label.equals("×")) continue;
+                boolean isModule = label.contains("●") || label.contains("○") || label.contains("(скоро)");
+                if (isModule) {
+                    boolean matches = query.isEmpty() || label.toLowerCase(Locale.ROOT).contains(query);
+                    button.visible = matches;
+                    button.active = matches && !label.contains("(скоро)");
+                }
+            }
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, this.width, this.height, 0xD9000000);
