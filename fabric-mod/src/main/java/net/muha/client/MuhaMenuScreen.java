@@ -2,6 +2,7 @@ package net.muha.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
@@ -122,7 +123,10 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font,"Закрыть",mouseX-48,mouseY+14,0xFFFFFFFF,false);
     }
 
-    @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if(button==0) {
             if(mouseX>=left+panelWidth-40 && mouseY>=top+6 && mouseY<=top+42) { onClose(); return true; }
             if(mouseX>=left+12 && mouseX<=left+166) {
@@ -145,7 +149,7 @@ public final class MuhaMenuScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX,mouseY,button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount) {
