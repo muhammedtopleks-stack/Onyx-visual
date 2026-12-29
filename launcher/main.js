@@ -8,90 +8,6 @@ let mainWindow;
 let updateState = "Проверяем обновления…";
 let account = null;
 let gameLauncher = null;
-let manualInstallerPath = null;
-
-function downloadJson(url, redirects = 0) {
-  return new Promise((resolve, reject) => {
-    if (redirects > 5) return reject(new Error("Слишком много перенаправлений."));
-    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" }, timeout: 20000 }, response => {
-      if ([301, 302, 307, 308].includes(response.statusCode) && response.headers.location) {
-        response.resume();
-        return resolve(downloadJson(new URL(response.headers.location, url).toString(), redirects + 1));
-      }
-      if (response.statusCode !== 200) {
-        response.resume();
-        return reject(new Error("HTTP " + response.statusCode));
-      }
-      let body = "";
-      response.setEncoding("utf8");
-      response.on("data", chunk => { body += chunk; if (body.length > 8 * 1024 * 1024) request.destroy(new Error("Слишком большой ответ сервера.")); });
-      response.on("end", () => { try { resolve(JSON.parse(body)); } catch { reject(new Error("Сервер прислал некорректный JSON.")); } });
-    });
-    request.on("timeout", () => request.destroy(new Error("Тайм-аут соединения с Mojang.")));
-    request.on("error", reject);
-  });
-}
-
-function downloadText(url, redirects = 0) {
-  return new Promise((resolve, reject) => {
-    if (redirects > 5) return reject(new Error("Слишком много перенаправлений."));
-    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 30000 }, response => {
-      if ([301, 302, 307, 308].includes(response.statusCode) && response.headers.location) {
-        response.resume();
-        return resolve(downloadText(new URL(response.headers.location, url).toString(), redirects + 1));
-      }
-      if (response.statusCode !== 200) { response.resume(); return reject(new Error("HTTP " + response.statusCode)); }
-      let body = "";
-      response.setEncoding("utf8");
-      response.on("data", chunk => { body += chunk; if (body.length > 1024 * 1024) request.destroy(new Error("Слишком большой файл обновления.")); });
-      response.on("end", () => resolve(body));
-    });
-    request.on("timeout", () => request.destroy(new Error("Тайм-аут загрузки метаданных обновления.")));
-    request.on("error", reject);
-  });
-}
-async function downloadManualInstaller(metadata) {
-  const name = path.basename(metadata.path || "");
-  if (!name.endsWith(".exe") || !/^[a-f0-9+/=]{40,100}$/i.test(metadata.sha512 || "")) throw new Error("Метаданные установщика некорректны.");
-  const url = "https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/" + encodeURIComponent(name);
-  const buffer = await new Promise((resolve, reject) => {
-    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 120000 }, response => {
-      if ([301,302,307,308].includes(response.statusCode) && response.headers.location) {
-        response.resume();
-        const redirected = new URL(response.headers.location, url).toString();
-        return https.get(redirected, { headers: { "User-Agent": "MuhaClient/1.0" }, timeout: 120000 }, res => {
-          if (res.statusCode !== 200) { res.resume(); return reject(new Error("HTTP " + res.statusCode)); }
-          const chunks=[]; let size=0;
-          res.on("data", chunk => { chunks.push(chunk); size+=chunk.length; if(size>250*1024*1024) request.destroy(new Error("Установщик слишком большой.")); });
-          res.on("end",()=>resolve(Buffer.concat(chunks)));
-        }).on("error",reject);
-      }
-      if (response.statusCode !== 200) { response.resume(); return reject(new Error("HTTP " + response.statusCode)); }
-      const chunks=[]; let size=0;
-      response.on("data", chunk => { chunks.push(chunk); size+=chunk.length; if(size>250*1024*1024) request.destroy(new Error("Установщик слишком большой.")); });
-      response.on("end",()=>resolve(Buffer.concat(chunks)));
-    });
-    request.on("timeout",()=>request.destroy(new Error("Тайм-аут загрузки установщика.")));
-    request.on("error",reject);
-  });
-  const digest = crypto.createHash("sha512").update(buffer).digest("base64");
-  if (digest !== metadata.sha512) throw new Error("Контрольная сумма установщика не совпала.");
-  manualInstallerPath = path.join(app.getPath("temp"), name);
-  await fs.writeFile(manualInstallerPath, buffer);
-  return manualInstallerPath;
-}
-async function fallbackUpdateCheck() {
-  const body = await downloadText("https://raw.githubusercontent.com/muhammedtopleks-stack/Onyx-visual/main/downloads/latest.yml");
-  const version = (body.match(/^version:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
-  const installer = (body.match(/^path:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
-  const sha512 = (body.match(/^sha512:\s*['"]?([^\r\n'"]+)/m) || [])[1]?.trim();
-  if (!version || !installer || !sha512) throw new Error("Не удалось прочитать latest.yml.");
-  if (version === app.getVersion()) return "Установлена последняя версия Muha Client.";
-  sendUpdate("Найдена версия " + version + ". Загружаем установщик…");
-  await downloadManualInstaller({ path: installer, sha512 });
-  sendUpdate("Установщик " + version + " загружен и проверен. Нажми «Перезапустить и обновить».");
-  return updateState;
-}
 function sendStatus(channel, message) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, message);
 }
@@ -120,8 +36,7 @@ autoUpdater.on("update-available", info => sendUpdate("Найдена верси
 autoUpdater.on("update-not-available", () => sendUpdate("Установлена последняя версия Muha Client."));
 autoUpdater.on("download-progress", p => sendUpdate("Загрузка обновления: " + Math.round(p.percent) + "%"));
 autoUpdater.on("update-downloaded", info => {
-  sendUpdate("Обновление " + info.version + " загружено. Muha Client перезапускается для установки…");
-  setTimeout(() => autoUpdater.quitAndInstall(true, true), 1200);
+  sendUpdate("Обновление " + info.version + " загружено. Нажми «Перезапустить и обновить» для установки.");
 });
 autoUpdater.on("error", error => { console.error("[Muha updater]", error); sendUpdate("Ошибка обновления: " + String(error?.message || error).slice(0, 240)); });
 let updateCheckRunning = false;
@@ -129,27 +44,27 @@ ipcMain.handle("updater:check", async () => {
   if (updateCheckRunning) return "Проверка обновлений уже выполняется…";
   updateCheckRunning = true;
   try {
-    if (!app.isPackaged) return "Обновления доступны только в установленной версии Muha Client.";
-    // Use our verified static metadata endpoint directly instead of relying on the updater service.
-    return await fallbackUpdateCheck();
-  } catch (error) {
-    console.error("[Muha updater check]", error);
-    try {
-      return await fallbackUpdateCheck();
-    } catch (fallbackError) {
-      sendUpdate("Не удалось проверить обновления: " + String(fallbackError?.message || error?.message || error).slice(0, 240));
+    if (!app.isPackaged) {
+      sendUpdate("Обновление доступно только в установленной версии Muha Client.");
       return updateState;
     }
+    sendUpdate("Проверяем обновления…");
+    // electron-updater reads downloads/latest.yml, downloads the installer itself,
+    // verifies its SHA-512 hash and stages the update for in-app installation.
+    const result = await autoUpdater.checkForUpdates();
+    if (result?.updateInfo?.version === app.getVersion()) {
+      sendUpdate("Установлена последняя версия Muha Client.");
+    }
+    return updateState;
+  } catch (error) {
+    console.error("[Muha updater check]", error);
+    sendUpdate("Не удалось проверить обновления: " + String(error?.message || error).slice(0, 240));
+    return updateState;
   } finally {
     updateCheckRunning = false;
   }
 });
-ipcMain.handle("updater:install", async () => {
-  if (manualInstallerPath) {
-    await shell.openPath(manualInstallerPath);
-    setTimeout(() => app.quit(), 800);
-    return;
-  }
+ipcMain.handle("updater:install", () => {
   if (updateState.includes("загружено")) autoUpdater.quitAndInstall(true, true);
 });
 
