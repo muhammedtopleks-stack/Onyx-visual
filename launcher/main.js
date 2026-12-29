@@ -2,11 +2,35 @@ const { app, BrowserWindow, ipcMain, Menu, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const crypto = require("node:crypto");
+const https = require("node:https");
 const { autoUpdater } = require("electron-updater");
 let mainWindow;
 let updateState = "Проверяем обновления…";
 let account = null;
 let gameLauncher = null;
+
+function downloadJson(url, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirects > 5) return reject(new Error("Слишком много перенаправлений."));
+    const request = https.get(url, { headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" }, timeout: 20000 }, response => {
+      if ([301, 302, 307, 308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        return resolve(downloadJson(new URL(response.headers.location, url).toString(), redirects + 1));
+      }
+      if (response.statusCode !== 200) {
+        response.resume();
+        return reject(new Error("HTTP " + response.statusCode));
+      }
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => { body += chunk; if (body.length > 8 * 1024 * 1024) request.destroy(new Error("Слишком большой ответ сервера.")); });
+      response.on("end", () => { try { resolve(JSON.parse(body)); } catch { reject(new Error("Сервер прислал некорректный JSON.")); } });
+    });
+    request.on("timeout", () => request.destroy(new Error("Тайм-аут соединения с Mojang.")));
+    request.on("error", reject);
+  });
+}
+
 function sendStatus(channel, message) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, message);
 }
@@ -87,21 +111,13 @@ ipcMain.handle("game:versions", async () => {
         sendStatus("game:status", attempt === 1
           ? "Подключаемся к серверам Minecraft…"
           : "Повторная попытка загрузки списка версий…");
-        const response = await fetch(url, {
-          signal: AbortSignal.timeout(45000),
-          headers: { "User-Agent": "MuhaClient/1.0", "Accept": "application/json" },
-          cache: "no-store"
-        });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const manifest = await response.json();
+        const manifest = await downloadJson(url);
         const result = formatManifest(manifest);
         try { await fs.writeFile(cacheFile, JSON.stringify(manifest), "utf8"); } catch {}
         sendStatus("game:status", "Список версий загружен. Доступно релизов: " + result.versions.length + ".");
         return result;
       } catch (error) {
-        lastError = error?.name === "TimeoutError"
-          ? "Сервер не ответил за 45 секунд."
-          : (error?.message || "Ошибка соединения.");
+        lastError = error?.message || "Ошибка соединения с серверами Minecraft.";
       }
     }
   }
