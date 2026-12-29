@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.HashMap;
+import java.util.Map;
+import org.lwjgl.glfw.GLFW;
 
 /** Client-only visual options. Original game settings are restored when a module is disabled. */
 // Muha menu accent and visual settings
@@ -19,6 +22,8 @@ public final class MuhaModules {
     private static double previousGamma = -1;
     private static int previousFov = -1;
     private static Boolean previousViewBobbing;
+    private static final Map<String, Integer> BINDS = new HashMap<>();
+    private static final Map<Integer, Boolean> KEY_STATES = new HashMap<>();
 
     private MuhaModules() {}
 
@@ -32,11 +37,24 @@ public final class MuhaModules {
         noViewBobbing = Boolean.parseBoolean(SETTINGS.getProperty("no_view_bobbing", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing"}) {
+            try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
+            catch (NumberFormatException ignored) { BINDS.put(id, -1); }
+        }
         apply(Minecraft.getInstance());
     }
 
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
+        long window = client.getWindow().getWindow();
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing"}) {
+            int key = bind(id);
+            if (key < 0) continue;
+            boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+            boolean wasDown = KEY_STATES.getOrDefault(key, false);
+            KEY_STATES.put(key, down);
+            if (down && !wasDown && client.screen == null) toggle(id);
+        }
         if (fullbright) {
             if (previousGamma < 0) previousGamma = client.options.gamma().get();
             client.options.gamma().set(16.0);
@@ -82,6 +100,28 @@ public final class MuhaModules {
         save();
         tick(Minecraft.getInstance());
         return true;
+    }
+
+    public static int bind(String id) { return BINDS.getOrDefault(id, -1); }
+
+    public static String bindName(String id) {
+        int key = bind(id);
+        if (key < 0) return "НЕТ";
+        String name = GLFW.glfwGetKeyName(key, 0);
+        if (key == GLFW.GLFW_KEY_SPACE) return "ПРОБЕЛ";
+        if (key == GLFW.GLFW_KEY_LEFT_SHIFT) return "ЛЕВ. SHIFT";
+        if (key == GLFW.GLFW_KEY_RIGHT_SHIFT) return "ПРАВ. SHIFT";
+        if (key == GLFW.GLFW_KEY_LEFT_CONTROL) return "ЛЕВ. CTRL";
+        if (key == GLFW.GLFW_KEY_RIGHT_CONTROL) return "ПРАВ. CTRL";
+        return name == null ? "КЛАВИША " + key : name.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public static void setBind(String id, int key) {
+        if (!enabled(id) && !java.util.Set.of("fullbright", "zoom", "no_view_bobbing").contains(id)) return;
+        BINDS.put(id, key);
+        SETTINGS.setProperty("bind." + id, Integer.toString(key));
+        KEY_STATES.remove(key);
+        save();
     }
 
     public static String accentName() { return accentName; }
