@@ -78,6 +78,44 @@ ipcMain.handle("builds:rename",async(_e,id,name)=>{if(!profileIdOk(id)||typeof n
 ipcMain.handle("builds:duplicate",async(_e,id,name)=>{const data=await loadProfiles();const p=data.profiles.find(x=>x.id===id);if(!p||typeof name!=="string"||!name.trim())return {ok:false,message:"Сборка не найдена."};const copy={...p,id:crypto.randomUUID(),name:name.trim()};await fs.cp(await profileDirs(id),await profileDirs(copy.id),{recursive:true});data.profiles.push(copy);await saveProfiles(data);return {ok:true,message:"Копия создана."};});
 ipcMain.handle("builds:remove",async(_e,id)=>{if(!profileIdOk(id))return {ok:false};const data=await loadProfiles();data.profiles=data.profiles.filter(x=>x.id!==id);await fs.rm(path.join(instancesDir(),id),{recursive:true,force:true});await saveProfiles(data);return {ok:true};});
 ipcMain.handle("builds:openMods",async(_e,id)=>{try{const dir=await profileDirs(id);await shell.openPath(path.join(dir,"mods"));return {ok:true};}catch(e){return {ok:false,message:e.message};}});
+
+function validModId(id){return typeof id==="string"&&/^[a-zA-Z0-9_-]{2,64}$/.test(id);}
+function modrinthJson(url){return downloadJson(url);}
+function downloadModFile(url,destination,expectedHash){
+ return new Promise((resolve,reject)=>{
+  const parsed=new URL(url);if(parsed.protocol!=="https:"||parsed.hostname!=="cdn.modrinth.com")return reject(new Error("Недоверенный адрес загрузки."));
+  const req=https.get(parsed,{headers:{"User-Agent":"MuhaClient/1.0"},timeout:45000},res=>{
+   if(res.statusCode!==200){res.resume();return reject(new Error("Ошибка загрузки файла: HTTP "+res.statusCode));}
+   const chunks=[];let bytes=0;res.on("data",c=>{chunks.push(c);bytes+=c.length;if(bytes>150*1024*1024)req.destroy(new Error("Файл слишком большой."));});
+   res.on("end",async()=>{try{const data=Buffer.concat(chunks);const hash=crypto.createHash("sha512").update(data).digest("hex");if(hash!==expectedHash)throw new Error("Проверка целостности файла не пройдена.");await fs.writeFile(destination,data,{flag:"wx"});resolve(bytes);}catch(e){reject(e);}});
+  });req.on("timeout",()=>req.destroy(new Error("Тайм-аут загрузки.")));req.on("error",reject);
+ });
+}
+ipcMain.handle("builds:listMods",async(_e,id)=>{try{const dir=await profileDirs(id),files=await fs.readdir(path.join(dir,"mods"));const mods=[];for(const name of files.filter(x=>x.toLowerCase().endsWith(".jar"))){const st=await fs.stat(path.join(dir,"mods",name));mods.push({name,sizeText:(st.size/1024/1024).toFixed(1)+" МБ"});}return {ok:true,mods};}catch(e){return {ok:false,message:e.message};}});
+ipcMain.handle("builds:removeMod",async(_e,id,name)=>{try{if(!profileIdOk(id)||typeof name!=="string"||!name.toLowerCase().endsWith(".jar")||path.basename(name)!==name)throw new Error("Некорректное имя файла.");const dir=await profileDirs(id);await fs.rm(path.join(dir,"mods",name),{force:true});return {ok:true,message:"Мод удалён из сборки."};}catch(e){return {ok:false,message:e.message};}});
+ipcMain.handle("builds:searchMods",async(_e,query,gameVersion,loader)=>{
+ try{
+  if(typeof query!=="string"||query.trim().length<2||query.length>100)throw new Error("Введи не менее двух символов.");
+  if(typeof gameVersion!=="string"||!/^[0-9]+(\.[0-9]+){1,2}$/.test(gameVersion)||!["fabric","forge","neoforge"].includes(loader))throw new Error("Проверь версию и загрузчик.");
+  const facets=encodeURIComponent(JSON.stringify([["project_type:mod"],["versions:"+gameVersion],["categories:"+loader]]));
+  const data=await modrinthJson("https://api.modrinth.com/v2/search?query="+encodeURIComponent(query.trim())+"&facets="+facets+"&limit=12");
+  return {ok:true,mods:(data.hits||[]).map(x=>({projectId:x.project_id,title:x.title,description:x.description}))};
+ }catch(e){return {ok:false,message:"Не удалось найти моды: "+e.message};}
+});
+ipcMain.handle("builds:installMod",async(_e,id,projectId,loader)=>{
+ try{
+  if(!profileIdOk(id)||!validModId(projectId)||!["fabric","forge","neoforge"].includes(loader))throw new Error("Некорректные параметры.");
+  const data=await loadProfiles(),profile=data.profiles.find(x=>x.id===id);if(!profile)throw new Error("Сборка не найдена.");
+  const url="https://api.modrinth.com/v2/project/"+encodeURIComponent(projectId)+"/version?game_versions="+encodeURIComponent(JSON.stringify([profile.version]))+"&loaders="+encodeURIComponent(JSON.stringify([loader]));
+  const versions=await modrinthJson(url);if(!Array.isArray(versions)||!versions.length)throw new Error("Для этой версии Minecraft и загрузчика совместимая версия мода не найдена.");
+  const file=versions[0].files?.find(f=>f.primary)||versions[0].files?.[0];if(!file||!file.filename?.toLowerCase().endsWith(".jar")||!file.hashes?.sha512)throw new Error("У мода нет подходящего проверяемого .jar-файла.");
+  const dir=await profileDirs(id),target=path.join(dir,"mods",path.basename(file.filename));
+  try{await fs.access(target);return {ok:false,message:"Этот мод уже установлен."};}catch{}
+  await downloadModFile(file.url,target,file.hashes.sha512);
+  return {ok:true,message:"Мод установлен в сборку «"+profile.name+"»."};
+ }catch(e){return {ok:false,message:"Не удалось установить мод: "+e.message};}
+});
+
 ipcMain.handle("game:versions", async () => {
   const fs = require("node:fs/promises");
   const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
