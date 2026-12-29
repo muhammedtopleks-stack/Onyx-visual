@@ -1,5 +1,7 @@
-const { app, BrowserWindow, ipcMain, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, shell } = require("electron");
 const path = require("node:path");
+const fs = require("node:fs/promises");
+const crypto = require("node:crypto");
 const { autoUpdater } = require("electron-updater");
 let mainWindow;
 let updateState = "Проверяем обновления…";
@@ -40,6 +42,18 @@ ipcMain.handle("updater:check", async () => {
 });
 ipcMain.handle("updater:install", () => { if (updateState.includes("загружено")) autoUpdater.quitAndInstall(); });
 
+const profilesFile = () => path.join(app.getPath("userData"), "profiles.json");
+const instancesDir = () => path.join(app.getPath("userData"), "instances");
+async function loadProfiles(){try{return JSON.parse(await fs.readFile(profilesFile(),"utf8"));}catch{return {profiles:[]};}}
+async function saveProfiles(data){await fs.mkdir(app.getPath("userData"),{recursive:true});await fs.writeFile(profilesFile(),JSON.stringify(data,null,2));}
+function profileIdOk(id){return typeof id==="string" && /^[a-f0-9-]{36}$/.test(id);}
+async function profileDirs(id){if(!profileIdOk(id))throw new Error("Некорректный профиль");const dir=path.join(instancesDir(),id);await fs.mkdir(path.join(dir,"mods"),{recursive:true});await fs.mkdir(path.join(dir,"config"),{recursive:true});return dir;}
+ipcMain.handle("builds:list",async()=>{const data=await loadProfiles();for(const p of data.profiles){try{p.modCount=(await fs.readdir(path.join(instancesDir(),p.id,"mods"))).filter(x=>x.endsWith(".jar")).length;}catch{p.modCount=0;}}return {ok:true,profiles:data.profiles};});
+ipcMain.handle("builds:create",async(_e,name,version)=>{if(typeof name!=="string"||!name.trim()||name.length>48||typeof version!=="string"||!/^[0-9]+(\.[0-9]+){1,2}$/.test(version))return {ok:false,message:"Укажи название и версию."};const data=await loadProfiles();const p={id:crypto.randomUUID(),name:name.trim(),version};data.profiles.push(p);await profileDirs(p.id);await saveProfiles(data);return {ok:true,message:"Сборка создана."};});
+ipcMain.handle("builds:rename",async(_e,id,name)=>{if(!profileIdOk(id)||typeof name!=="string"||!name.trim()||name.length>48)return {ok:false};const data=await loadProfiles();const p=data.profiles.find(x=>x.id===id);if(!p)return {ok:false};p.name=name.trim();await saveProfiles(data);return {ok:true};});
+ipcMain.handle("builds:duplicate",async(_e,id,name)=>{const data=await loadProfiles();const p=data.profiles.find(x=>x.id===id);if(!p||typeof name!=="string"||!name.trim())return {ok:false,message:"Сборка не найдена."};const copy={...p,id:crypto.randomUUID(),name:name.trim()};await fs.cp(await profileDirs(id),await profileDirs(copy.id),{recursive:true});data.profiles.push(copy);await saveProfiles(data);return {ok:true,message:"Копия создана."};});
+ipcMain.handle("builds:remove",async(_e,id)=>{if(!profileIdOk(id))return {ok:false};const data=await loadProfiles();data.profiles=data.profiles.filter(x=>x.id!==id);await fs.rm(path.join(instancesDir(),id),{recursive:true,force:true});await saveProfiles(data);return {ok:true};});
+ipcMain.handle("builds:openMods",async(_e,id)=>{try{const dir=await profileDirs(id);await shell.openPath(path.join(dir,"mods"));return {ok:true};}catch(e){return {ok:false,message:e.message};}});
 ipcMain.handle("game:versions", async () => {
   const fs = require("node:fs/promises");
   const cacheFile = path.join(app.getPath("userData"), "version-manifest-cache.json");
