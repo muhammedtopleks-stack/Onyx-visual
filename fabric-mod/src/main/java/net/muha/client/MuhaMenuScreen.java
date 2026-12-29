@@ -7,16 +7,22 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class MuhaMenuScreen extends Screen {
     private EditBox search;
     private int left, top, width, height;
+    private final List<ModuleEntry> moduleEntries = new ArrayList<>();
+
+    private record ModuleEntry(Button button, String searchableText) {}
 
     public MuhaMenuScreen() { super(Component.literal("Muha Client")); }
 
     @Override
     protected void init() {
         clearWidgets();
+        moduleEntries.clear();
         width = Math.min(960, this.width - 24);
         height = Math.min(570, this.height - 24);
         left = (this.width - width) / 2;
@@ -66,6 +72,7 @@ public final class MuhaMenuScreen extends Screen {
         search = new EditBox(this.font, left + 20, top + height - 54, width - 40, 30,
                 Component.literal("Поиск модулей"));
         search.setHint(Component.literal("Поиск модулей..."));
+        search.setResponder(this::filterModules);
         addRenderableWidget(search);
         addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
                 .bounds(left + width - 42, top + 12, 28, 26).build());
