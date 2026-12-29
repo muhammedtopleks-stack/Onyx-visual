@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "muha_client",
+  "version": "${version}",
+  "name": "Muha Client",
+  "description": "Client-side visual settings and HUD for Minecraft Java Edition.",
+  "authors": ["Muha Client"],
+  "environment": "client",
+  "entrypoints": { "client": ["net.muha.client.MuhaClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
