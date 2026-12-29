@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class MuhaMenuScreen extends Screen {
-    private static final String[] CATEGORIES = {"Visuals", "HUD", "Utils", "Markers", "Friends", "Configs"};
+    private static final String[] CATEGORIES = {"Визуалы", "HUD", "Утилиты", "Метки", "Друзья", "Конфиги"};
     private static final String[] COLORS = {"purple", "blue", "cyan", "pink", "red", "green"};
     private static final int[] COLOR_VALUES = {0xFF9B5CFF, 0xFF579BFF, 0xFF43D6D0, 0xFFFF70B7, 0xFFFF6868, 0xFF71D69A};
     private final List<Module> modules = new ArrayList<>();
@@ -24,10 +24,10 @@ public final class MuhaMenuScreen extends Screen {
 
     public MuhaMenuScreen() {
         super(Component.literal("Muha Client"));
-        add("fullbright", "Fullbright", "Повышенная яркость игрового мира.", "Visuals");
-        add("zoom", "Zoom", "Плавное приближение камеры.", "Visuals");
-        add("no_view_bobbing", "No View Bobbing", "Отключает покачивание камеры при ходьбе.", "Visuals");
-        add("accent_color", "Цвет клиента", "Выберите цвет подсветки меню Muha Client.", "Visuals");
+        add("fullbright", "Полная яркость", "Повышает яркость мира. Переключатель сохраняет настройку между запусками.", "Визуалы");
+        add("zoom", "Приближение", "Приближает изображение, временно сужая поле зрения.", "Визуалы");
+        add("no_view_bobbing", "Без покачивания камеры", "Отключает покачивание камеры во время движения.", "Визуалы");
+        add("accent_color", "Цвет интерфейса", "Выберите цвет акцента меню: фиолетовый, синий, бирюзовый и другие.", "Визуалы");
     }
 
     private void add(String id, String name, String description, String category) {
@@ -35,11 +35,11 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(760, width - 28);
-        panelHeight = Math.min(470, height - 28);
+        panelWidth = Math.min(650, width - 36);
+        panelHeight = Math.min(400, height - 36);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        search = new EditBox(font, left + 174, top + 17, Math.max(110, panelWidth - 330), 22, Component.literal("Поиск"));
+        search = new EditBox(font, left + 154, top + 17, Math.max(90, panelWidth - 300), 22, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск функций"));
         addRenderableWidget(search);
         scroll = 0;
@@ -70,7 +70,7 @@ public final class MuhaMenuScreen extends Screen {
         g.fill(left + 1, top + 43, left + panelWidth - 1, top + 49, 0xFF171D2B);
         round(g, left + 12, top + 12, 4, 27, 2, accent());
         g.drawString(font, "MUHA CLIENT", left + 25, top + 13, 0xFFF5F1FF, false);
-        g.drawString(font, "VISUAL CLIENT", left + 25, top + 27, 0xFF9BA7BD, false);
+        g.drawString(font, "ВИЗУАЛЬНЫЙ КЛИЕНТ", left + 25, top + 27, 0xFF9BA7BD, false);
 
         int colorX = left + panelWidth - 132;
         round(g, colorX, top + 14, 82, 26, 8, 0xFF252D3E);
@@ -89,9 +89,9 @@ public final class MuhaMenuScreen extends Screen {
             }
         }
 
-        int sideW = 145;
+        int sideW = 126;
         round(g, left + 12, top + 58, sideW, panelHeight - 108, 11, 0xFF171E2C);
-        g.drawString(font, "РАЗДЕЛЫ", left + 24, top + 72, accent(), false);
+        g.drawString(font, "РАЗДЕЛЫ", left + 22, top + 72, accent(), false);
         for (int i = 0; i < CATEGORIES.length; i++) {
             int y = top + 94 + i * 38;
             boolean selected = category.equals(CATEGORIES[i]);
@@ -100,7 +100,7 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, CATEGORIES[i], left + 31, y + 4, selected ? 0xFFFFFFFF : 0xFF9DA8BB, false);
         }
 
-        int cx = left + 170, cy = top + 65, cw = panelWidth - 188;
+        int cx = left + 148, cy = top + 65, cw = panelWidth - 166;
         g.drawString(font, category, cx + 2, top + 68, accent(), false);
         round(g, cx, top + 86, cw, panelHeight - 139, 11, 0xFF171E2B);
 
@@ -128,7 +128,7 @@ public final class MuhaMenuScreen extends Screen {
         }
 
         g.drawString(font, hoveredDescription, cx + 2, top + panelHeight - 43, 0xFFB2BBD0, false);
-        g.drawString(font, "ЛКМ — включить / выключить   •   Правый Shift — закрыть", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
+        g.drawString(font, "ЛКМ — переключить   •   Правый Shift — закрыть", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -148,13 +148,13 @@ public final class MuhaMenuScreen extends Screen {
                 if (index >= 0 && index < COLORS.length) MuhaModules.setAccent(COLORS[index]);
                 showColors = false; return true;
             }
-            if (mx >= left + 15 && mx <= left + 160) {
+            if (mx >= left + 15 && mx <= left + 140) {
                 for (int i = 0; i < CATEGORIES.length; i++) {
                     int y = top + 89 + i * 38;
                     if (my >= y - 5 && my <= y + 24) { category = CATEGORIES[i]; scroll = 0; return true; }
                 }
             }
-            int cx = left + 170, cw = panelWidth - 188;
+            int cx = left + 148, cw = panelWidth - 166;
             if (mx >= cx + 8 && mx <= cx + cw - 8) {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
