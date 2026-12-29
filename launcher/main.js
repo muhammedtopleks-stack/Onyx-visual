@@ -130,8 +130,8 @@ ipcMain.handle("updater:check", async () => {
   updateCheckRunning = true;
   try {
     if (!app.isPackaged) return "Обновления доступны только в установленной версии Muha Client.";
-    await autoUpdater.checkForUpdates();
-    return updateState;
+    // Use our verified static metadata endpoint directly instead of relying on the updater service.
+    return await fallbackUpdateCheck();
   } catch (error) {
     console.error("[Muha updater check]", error);
     try {
@@ -233,6 +233,17 @@ ipcMain.handle("game:versions", async () => {
     return { ok: true, versions, latest: manifest.latest?.release || versions[0].id };
   };
   let lastError = "Нет ответа от серверов Minecraft.";
+  // Load the catalog bundled with the installer first; startup must not depend on network access.
+  try {
+    const bundledPath = path.join(__dirname, "version-manifest.json");
+    const bundled = JSON.parse(await fs.readFile(bundledPath, "utf8"));
+    const bundledResult = formatManifest(bundled);
+    try { await fs.writeFile(cacheFile, JSON.stringify(bundled), "utf8"); } catch {}
+    sendStatus("game:status", "Список версий загружен из встроенного каталога. Доступно релизов: " + bundledResult.versions.length + ".");
+    return bundledResult;
+  } catch (error) {
+    console.warn("[Muha versions] Bundled catalog unavailable:", error?.message || error);
+  }
   for (const url of sources) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
