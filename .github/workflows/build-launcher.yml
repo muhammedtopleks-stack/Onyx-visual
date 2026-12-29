@@ -26,8 +26,13 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Set release version
-        shell: bash
-        run: npm version "0.1.${GITHUB_RUN_NUMBER}" --no-git-tag-version
+        shell: pwsh
+        run: |
+          $version = "0.1.$env:GITHUB_RUN_NUMBER"
+          npm version $version --no-git-tag-version
+          $actual = node -p "require('./package.json').version"
+          if ($actual -ne $version) { throw "Package version mismatch: expected $version, got $actual" }
+          Write-Host "Building Muha Client version $actual"
       - name: Build installer and update metadata
         run: npm run dist -- --publish never
       - name: Publish installer and updater files to GitHub Pages
@@ -47,7 +52,23 @@ jobs:
           if (-not (Test-Path ../downloads/latest.yml)) {
             throw "Updater metadata latest.yml was not created; automatic updates would not work."
           }
-          Write-Host "Installer and updater metadata verified."
+          $expectedVersion = "0.1.$env:GITHUB_RUN_NUMBER"
+          $publishedVersion = (Select-String -Path ../downloads/latest.yml -Pattern '^version:\s*(.+)
+          git -C .. config user.name "github-actions[bot]"
+          git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C .. add -A downloads/
+          git -C .. -c core.autocrlf=false commit -m "Publish Muha Client installer and update metadata" || echo "No download changes"
+          # The build may leave line-ending-only working-tree changes after packaging.
+          # The installer and metadata are already committed above, so clean those changes before rebasing.
+          git -C .. reset --hard HEAD
+          git -C .. fetch origin main
+          git -C .. rebase origin/main
+          git -C .. push origin HEAD:main
+).Matches.Groups[1].Value.Trim().Trim("'").Trim('"')
+          if ($publishedVersion -ne $expectedVersion) {
+            throw "Wrong installer metadata version: expected $expectedVersion, got $publishedVersion. Refusing to publish."
+          }
+          Write-Host "Installer and updater metadata verified for version $publishedVersion."
           git -C .. config user.name "github-actions[bot]"
           git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C .. add -A downloads/
