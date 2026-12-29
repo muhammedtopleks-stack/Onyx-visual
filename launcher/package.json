@@ -20,7 +20,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "index.html"
+      "index.html",
+      "version-manifest.json"
     ],
     "publish": [
       {
