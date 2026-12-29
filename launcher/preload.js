@@ -4,6 +4,14 @@ contextBridge.exposeInMainWorld("muhaUpdater", {
   install: () => ipcRenderer.invoke("updater:install"),
   onStatus: callback => { if (typeof callback === "function") ipcRenderer.on("updater:status", (_event, message) => callback(message)); }
 });
+contextBridge.exposeInMainWorld("muhaBuilds", {
+  list: () => ipcRenderer.invoke("builds:list"),
+  create: (name, version) => ipcRenderer.invoke("builds:create", name, version),
+  rename: (id, name) => ipcRenderer.invoke("builds:rename", id, name),
+  duplicate: (id, name) => ipcRenderer.invoke("builds:duplicate", id, name),
+  remove: id => ipcRenderer.invoke("builds:remove", id),
+  openMods: id => ipcRenderer.invoke("builds:openMods", id)
+});
 contextBridge.exposeInMainWorld("muhaGame", {
   getVersions: () => ipcRenderer.invoke("game:versions"),
   login: () => ipcRenderer.invoke("game:login"),
