@@ -160,6 +160,21 @@ ipcMain.handle("game:versions", async () => {
     }
   }
   try {
+    const tags = await downloadJson("https://api.modrinth.com/v2/tag/game_version");
+    const versions = tags
+      .filter(v => v.version_type === "release" && /^\\d+(?:\\.\\d+){1,2}$/.test(v.version) && compare(v.version, minimum) >= 0)
+      .sort((a,b) => new Date(b.date) - new Date(a.date))
+      .map(v => ({ id: v.version, releaseTime: v.date }));
+    if (versions.length) {
+      const result = { ok: true, versions, latest: versions[0].id };
+      try { await fs.writeFile(cacheFile, JSON.stringify({ versions: versions.map(v => ({ id:v.id, type:"release", releaseTime:v.releaseTime })), latest:{ release: result.latest } }), "utf8"); } catch {}
+      sendStatus("game:status", "Список релизов загружен через резервный каталог. Доступно: " + versions.length + ".");
+      return result;
+    }
+  } catch (error) {
+    lastError += " Резервный каталог: " + (error?.message || "недоступен");
+  }
+  try {
     const cached = JSON.parse(await fs.readFile(cacheFile, "utf8"));
     const result = formatManifest(cached);
     sendStatus("game:status", "Нет соединения с Mojang. Загружен сохранённый список версий.");
