@@ -3,19 +3,21 @@ package net.muha.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class MuhaMenuScreen extends Screen {
     private EditBox search;
     private int left, top, panelWidth, panelHeight;
+    private String selectedCategory = "Визуалы";
     private final List<ModuleEntry> moduleEntries = new ArrayList<>();
 
-    private record ModuleEntry(Button button, String searchableText) {}
+    private record ModuleEntry(Button button, String searchText, String category) {}
 
     public MuhaMenuScreen() { super(Component.literal("Muha Client")); }
 
@@ -23,119 +25,120 @@ public final class MuhaMenuScreen extends Screen {
     protected void init() {
         clearWidgets();
         moduleEntries.clear();
-        panelWidth = Math.min(960, super.width - 24);
-        panelHeight = Math.min(570, super.height - 24);
+
+        panelWidth = Math.min(940, super.width - 24);
+        panelHeight = Math.min(540, super.height - 24);
         left = (super.width - panelWidth) / 2;
         top = (super.height - panelHeight) / 2;
 
-        int gap = 12;
-        int columnWidth = (panelWidth - 40 - gap * 3) / 4;
-        int x1 = left + 20;
-        int x2 = x1 + columnWidth + gap;
-        int x3 = x2 + columnWidth + gap;
-        int x4 = x3 + columnWidth + gap;
-        int cardTop = top + 94;
+        int sidebarWidth = 174;
+        int contentLeft = left + sidebarWidth + 22;
+        int contentWidth = panelWidth - sidebarWidth - 42;
 
-        // RealVisual-inspired ClickGUI: compact category columns, module rows and bottom search.
-        addColumnHeader("VISUALS", x1, cardTop, columnWidth);
-        addColumnHeader("HUD", x2, cardTop, columnWidth);
-        addColumnHeader("COSMETICS", x3, cardTop, columnWidth);
-        addColumnHeader("UTILITIES", x4, cardTop, columnWidth);
+        addRenderableWidget(Button.builder(Component.literal("◈  Визуалы"), b -> selectCategory("Визуалы"))
+                .bounds(left + 14, top + 104, sidebarWidth - 28, 34)
+                .tooltip(Tooltip.create(Component.literal("Графика, камера и визуальные эффекты"))).build());
+        addRenderableWidget(Button.builder(Component.literal("▤  HUD"), b -> selectCategory("HUD"))
+                .bounds(left + 14, top + 146, sidebarWidth - 28, 34)
+                .tooltip(Tooltip.create(Component.literal("Информация и элементы интерфейса на экране"))).build());
+        addRenderableWidget(Button.builder(Component.literal("⚙  Утилиты"), b -> selectCategory("Утилиты"))
+                .bounds(left + 14, top + 188, sidebarWidth - 28, 34)
+                .tooltip(Tooltip.create(Component.literal("Удобные локальные инструменты клиента"))).build());
 
-        addWorkingModule("Fullbright", "fullbright", "Яркость мира", x1, cardTop + 38, columnWidth);
-        addWorkingModule("Zoom", "zoom", "Приближение камеры", x1, cardTop + 78, columnWidth);
-        addWorkingModule("No View Bobbing", "no_view_bobbing", "Без покачивания камеры", x1, cardTop + 118, columnWidth);
-        addPlannedModule("Block Overlay", "Обводка выбранного блока", x1, cardTop + 158, columnWidth);
-        addPlannedModule("Chunk Animator", "Анимация загрузки чанков", x1, cardTop + 198, columnWidth);
-        addPlannedModule("Item Physics", "Физика выпавших предметов", x1, cardTop + 238, columnWidth);
-        addPlannedModule("Freelook", "Свободный обзор камеры", x1, cardTop + 278, columnWidth);
-        addPlannedModule("Custom Sky", "Время суток и небо", x1, cardTop + 318, columnWidth);
-
-        addPlannedModule("FPS", "Счётчик кадров", x2, cardTop + 38, columnWidth);
-        addPlannedModule("Ping", "Задержка соединения", x2, cardTop + 78, columnWidth);
-        addPlannedModule("Coordinates", "Координаты игрока", x2, cardTop + 118, columnWidth);
-        addPlannedModule("Keystrokes", "Отображение нажатий", x2, cardTop + 158, columnWidth);
-        addPlannedModule("Crosshair", "Настраиваемый прицел", x2, cardTop + 198, columnWidth);
-        addPlannedModule("Inventory HUD", "Слоты инвентаря на экране", x2, cardTop + 238, columnWidth);
-
-        addPlannedModule("Trails", "Декоративные шлейфы", x3, cardTop + 38, columnWidth);
-        addPlannedModule("Jump Circles", "Круги при прыжке", x3, cardTop + 78, columnWidth);
-        addPlannedModule("World Particles", "Декоративные частицы", x3, cardTop + 118, columnWidth);
-        addPlannedModule("China Hat", "Косметический аксессуар", x3, cardTop + 158, columnWidth);
-        addPlannedModule("Visual Studio", "Темы и палитры клиента", x3, cardTop + 198, columnWidth);
-
-        addPlannedModule("Shulker Preview", "Просмотр содержимого шалкера", x4, cardTop + 38, columnWidth);
-        addPlannedModule("Streamer Mode", "Скрытие личных данных на HUD", x4, cardTop + 78, columnWidth);
-        addPlannedModule("Configs", "Локальные профили настроек", x4, cardTop + 118, columnWidth);
-        addPlannedModule("Mention Alert", "Звук при упоминании ника", x4, cardTop + 158, columnWidth);
-
-        search = new EditBox(this.font, left + 20, top + panelHeight - 54, panelWidth - 40, 30,
-                Component.literal("Поиск модулей"));
-        search.setHint(Component.literal("Поиск модулей..."));
+        search = new EditBox(this.font, contentLeft, top + 58, contentWidth, 30,
+                Component.literal("Поиск функций"));
+        search.setHint(Component.literal("Поиск функций..."));
         search.setResponder(this::filterModules);
         addRenderableWidget(search);
+
+        int gap = 10;
+        int cardWidth = (contentWidth - gap) / 2;
+        int y = top + 112;
+        int rowHeight = 46;
+        addModule("fullbright", "Полная яркость", "Делает игровой мир ярче. Изменяет настройку яркости клиента.", "Визуалы", contentLeft, y, cardWidth, true);
+        addModule("zoom", "Приближение", "Приближает изображение камеры для удобного обзора.", "Визуалы", contentLeft + cardWidth + gap, y, cardWidth, true);
+        addModule("no_view_bobbing", "Без покачивания", "Отключает покачивание камеры при ходьбе.", "Визуалы", contentLeft, y + rowHeight + 8, cardWidth, true);
+        addModule("block_overlay", "Подсветка блока", "Выделяет блок, на который сейчас направлен прицел. Пока не реализовано.", "Визуалы", contentLeft + cardWidth + gap, y + rowHeight + 8, cardWidth, false);
+        addModule("chunk_animator", "Анимация чанков", "Добавляет плавную анимацию появления загружаемых чанков. Пока не реализовано.", "Визуалы", contentLeft, y + (rowHeight + 8) * 2, cardWidth, false);
+        addModule("item_physics", "Физика предметов", "Меняет отображение выпавших предметов. Пока не реализовано.", "Визуалы", contentLeft + cardWidth + gap, y + (rowHeight + 8) * 2, cardWidth, false);
+        addModule("fps", "Счётчик FPS", "Показывает частоту кадров на экране. Пока не реализовано.", "HUD", contentLeft, y, cardWidth, false);
+        addModule("ping", "Задержка", "Показывает задержку соединения с сервером. Пока не реализовано.", "HUD", contentLeft + cardWidth + gap, y, cardWidth, false);
+        addModule("coordinates", "Координаты", "Показывает текущие координаты игрока. Пока не реализовано.", "HUD", contentLeft, y + rowHeight + 8, cardWidth, false);
+        addModule("keystrokes", "Нажатия клавиш", "Показывает нажатые клавиши движения. Пока не реализовано.", "HUD", contentLeft + cardWidth + gap, y + rowHeight + 8, cardWidth, false);
+        addModule("crosshair", "Настройка прицела", "Позволяет настроить внешний вид прицела. Пока не реализовано.", "HUD", contentLeft, y + (rowHeight + 8) * 2, cardWidth, false);
+        addModule("inventory_hud", "Инвентарь на экране", "Показывает содержимое инвентаря в HUD. Пока не реализовано.", "HUD", contentLeft + cardWidth + gap, y + (rowHeight + 8) * 2, cardWidth, false);
+        addModule("shulker_preview", "Просмотр шалкера", "Предпросмотр содержимого шалкера. Пока не реализовано.", "Утилиты", contentLeft, y, cardWidth, false);
+        addModule("streamer_mode", "Режим стримера", "Скрывает выбранные личные данные из интерфейса. Пока не реализовано.", "Утилиты", contentLeft + cardWidth + gap, y, cardWidth, false);
+        addModule("local_configs", "Локальные профили", "Сохраняет и загружает локальные наборы настроек. Пока не реализовано.", "Утилиты", contentLeft, y + rowHeight + 8, cardWidth, false);
+        addModule("mention_alert", "Уведомление об упоминании", "Показывает уведомление, когда в чате упоминают ваш ник. Пока не реализовано.", "Утилиты", contentLeft + cardWidth + gap, y + rowHeight + 8, cardWidth, false);
+
         addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
-                .bounds(left + panelWidth - 42, top + 12, 28, 26).build());
+                .bounds(left + panelWidth - 42, top + 12, 28, 26)
+                .tooltip(Tooltip.create(Component.literal("Закрыть меню"))).build());
+        applyCategoryAndSearch();
     }
 
-    private void addColumnHeader(String title, int x, int y, int w) {
-        // Header is drawn in render; no widget needed.
+    private void selectCategory(String category) {
+        selectedCategory = category;
+        applyCategoryAndSearch();
     }
 
-    private void addWorkingModule(String title, String id, String subtitle, int x, int y, int w) {
-        addRenderableWidget(Button.builder(moduleText(title, id), b -> {
-            MuhaModules.toggle(id);
-            b.setMessage(moduleText(title, id));
-        }).bounds(x, y, w, 34).build());
+    private void addModule(String id, String title, String description, String category,
+                           int x, int y, int w, boolean implemented) {
+        Button button = Button.builder(moduleLabel(id, title, implemented), b -> {
+            if (implemented && MuhaModules.toggle(id)) b.setMessage(moduleLabel(id, title, true));
+        }).bounds(x, y, w, 38)
+          .tooltip(Tooltip.create(Component.literal(description)))
+          .build();
+        if (!implemented) {
+            button.active = false;
+            button.setMessage(Component.literal(title + "   ···"));
+        }
+        addRenderableWidget(button);
+        moduleEntries.add(new ModuleEntry(button, (title + " " + description).toLowerCase(Locale.ROOT), category));
     }
 
-    private Component moduleText(String title, String id) {
+    private Component moduleLabel(String id, String title, boolean implemented) {
+        if (!implemented) return Component.literal(title + "   ···");
         return Component.literal(title + "   " + (MuhaModules.enabled(id) ? "●" : "○"));
     }
 
-    private void addPlannedModule(String title, String subtitle, int x, int y, int w) {
-        addRenderableWidget(Button.builder(Component.literal(title + "   ···"), b -> {})
-                .bounds(x, y, w, 34).build());
-    }
-
-    private void filterModules(String value) {
-        String query = value.toLowerCase(Locale.ROOT).trim();
-        for (var child : children()) {
-            if (child instanceof Button button) {
-                String label = button.getMessage().getString();
-                if (label.equals("×")) continue;
-                boolean isModule = label.contains("●") || label.contains("○") || label.contains("(скоро)");
-                if (isModule) {
-                    boolean matches = query.isEmpty() || label.toLowerCase(Locale.ROOT).contains(query);
-                    button.visible = matches;
-                    button.active = matches && !label.contains("(скоро)");
-                }
-            }
+    private void applyCategoryAndSearch() {
+        String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
+        for (ModuleEntry entry : moduleEntries) {
+            boolean visible = entry.category().equals(selectedCategory)
+                    && (query.isEmpty() || entry.searchText().contains(query));
+            entry.button().visible = visible;
+            entry.button().active = visible && !entry.button().getMessage().getString().contains("···");
         }
     }
+
+    private void filterModules(String value) { applyCategoryAndSearch(); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, this.width, this.height, 0xD9000000);
-        g.fill(left, top, left + panelWidth, top + panelHeight, 0xFF10141E);
-        g.fill(left, top, left + panelWidth, top + 48, 0xFF191F2C);
-        g.drawString(this.font, "MUHA CLIENT", left + 20, top + 12, 0xFFF0F2FA, false);
-        g.drawString(this.font, "FABRIC  •  VISUAL CLIENT", left + 150, top + 16, 0xFF8F9BB1, false);
-        g.drawString(this.font, "RIGHT SHIFT", left + panelWidth - 112, top + 16, 0xFF8F9BB1, false);
+        g.fill(0, 0, this.width, this.height, 0xB8000000);
+        g.fill(left, top, left + panelWidth, top + panelHeight, 0xFF0D1018);
+        g.fill(left, top, left + 174, top + panelHeight, 0xFF111622);
+        g.fill(left, top, left + panelWidth, top + 46, 0xFF171D2A);
+        g.fill(left + 1, top + 45, left + panelWidth - 1, top + 47, 0xFF713BDB);
 
-        int gap = 12;
-        int cw = (panelWidth - 40 - gap * 3) / 4;
-        int[] xs = {left + 20, left + 20 + cw + gap, left + 20 + (cw + gap) * 2, left + 20 + (cw + gap) * 3};
-        String[] heads = {"VISUALS", "HUD", "COSMETICS", "UTILITIES"};
-        for (int i = 0; i < 4; i++) {
-            int x = xs[i];
-            g.fill(x, top + 82, x + cw, top + panelHeight - 66, 0xFF171D29);
-            g.fill(x, top + 82, x + cw, top + 113, 0xFF222B3B);
-            g.drawString(this.font, heads[i], x + 10, top + 94, 0xFFDDE3F0, false);
-        }
-        g.drawString(this.font, "Поиск по функциям", left + 20, top + panelHeight - 68, 0xFF8995AA, false);
-        g.drawString(this.font, "ЛКМ — переключить  •  дополнительные настройки появятся вместе с модулями",
-                left + 20, top + panelHeight - 16, 0xFF77849A, false);
+        g.drawString(this.font, "MUHA CLIENT", left + 18, top + 16, 0xFFF5F1FF, false);
+        g.drawString(this.font, "ВИЗУАЛЬНЫЙ КЛИЕНТ  •  FABRIC", left + 150, top + 18, 0xFF9A91B2, false);
+        g.drawString(this.font, "МЕНЮ ФУНКЦИЙ", left + 190, top + 98, 0xFFF0EAFE, false);
+        g.drawString(this.font, selectedCategory, left + 190, top + 82, 0xFFAA7BFF, false);
+
+        g.drawString(this.font, "MUHA", left + 18, top + 62, 0xFFB77CFF, false);
+        g.drawString(this.font, "Выбери раздел", left + 18, top + 82, 0xFF7F899D, false);
+        g.fill(left + 14, top + 100, left + 160, top + 138, selectedCategory.equals("Визуалы") ? 0xFF34205D : 0xFF1A2231);
+        g.fill(left + 14, top + 142, left + 160, top + 180, selectedCategory.equals("HUD") ? 0xFF34205D : 0xFF1A2231);
+        g.fill(left + 14, top + 184, left + 160, top + 222, selectedCategory.equals("Утилиты") ? 0xFF34205D : 0xFF1A2231);
+
+        int contentLeft = left + 196;
+        int contentWidth = panelWidth - 218;
+        g.fill(contentLeft, top + 104, contentLeft + contentWidth, top + panelHeight - 22, 0xFF121824);
+        g.drawString(this.font, "ЛКМ — включить / выключить   •   Наведи курсор — описание", contentLeft + 10,
+                top + panelHeight - 16, 0xFF7F899D, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
