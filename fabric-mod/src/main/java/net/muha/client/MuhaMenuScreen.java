@@ -6,24 +6,60 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class MuhaMenuScreen extends Screen {
+    private String section = "Visuals";
+
     public MuhaMenuScreen() { super(Component.literal("Muha Client")); }
 
     @Override
     protected void init() {
-        int left = this.width / 2 - 150;
-        int top = this.height / 2 - 105;
-        this.addRenderableWidget(Button.builder(Component.literal("Visuals"), b -> {}).bounds(left, top, 145, 28).build());
-        this.addRenderableWidget(Button.builder(Component.literal("HUD"), b -> {}).bounds(left + 155, top, 145, 28).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Cosmetics"), b -> {}).bounds(left, top + 36, 145, 28).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b -> {}).bounds(left + 155, top + 36, 145, 28).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose()).bounds(left, top + 76, 300, 28).build());
+        int left = this.width / 2 - 190;
+        int top = Math.max(34, this.height / 2 - 125);
+        addTab("Visuals", left, top);
+        addTab("HUD", left + 96, top);
+        addTab("Cosmetics", left + 192, top);
+        addTab("Settings", left + 288, top);
+        if (section.equals("Visuals")) {
+            addModule("Fullbright", "fullbright", left + 5, top + 55);
+            addModule("Zoom", "zoom", left + 195, top + 55);
+        }
+        this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
+                .bounds(this.width / 2 - 65, this.height - 42, 130, 24).build());
+    }
+
+    private void addTab(String name, int x, int y) {
+        this.addRenderableWidget(Button.builder(Component.literal(name), b -> {
+            section = name;
+            clearWidgets();
+            init();
+        }).bounds(x, y, 88, 26).build());
+    }
+
+    private void addModule(String label, String id, int x, int y) {
+        this.addRenderableWidget(Button.builder(moduleLabel(label, id), b -> {
+            MuhaModules.toggle(id);
+            b.setMessage(moduleLabel(label, id));
+        }).bounds(x, y, 180, 28).build());
+    }
+
+    private Component moduleLabel(String label, String id) {
+        return Component.literal(label + ": " + (MuhaModules.enabled(id) ? "ВКЛ" : "ВЫКЛ"));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, "MUHA CLIENT", this.width / 2, this.height / 2 - 92, 0xC4A8FF);
-        graphics.drawCenteredString(this.font, "Меню открывается клавишей RIGHT SHIFT", this.width / 2, this.height / 2 + 83, 0xA0A0B0);
+        graphics.drawCenteredString(this.font, "MUHA CLIENT", this.width / 2, 12, 0xC4A8FF);
+        graphics.drawCenteredString(this.font, section, this.width / 2, 66, 0xFFFFFF);
+        if (section.equals("Visuals")) {
+            graphics.drawCenteredString(this.font, "Клиентские визуальные настройки", this.width / 2, 112, 0xA0A0B0);
+        } else if (section.equals("HUD")) {
+            graphics.drawCenteredString(this.font, "HUD-модули будут добавляться после проверки API каждой версии.", this.width / 2, 112, 0xA0A0B0);
+        } else if (section.equals("Cosmetics")) {
+            graphics.drawCenteredString(this.font, "Локальная косметика; отображение другим игрокам зависит от сервера.", this.width / 2, 112, 0xA0A0B0);
+        } else {
+            graphics.drawCenteredString(this.font, "Настройки хранятся в config/muha-client.properties.", this.width / 2, 112, 0xA0A0B0);
+            graphics.drawCenteredString(this.font, "Открыть меню: Right Shift", this.width / 2, 130, 0xA0A0B0);
+        }
         super.render(graphics, mouseX, mouseY, delta);
     }
 
