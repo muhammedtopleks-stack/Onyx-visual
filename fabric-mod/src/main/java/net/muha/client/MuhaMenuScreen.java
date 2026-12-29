@@ -7,64 +7,94 @@ import net.minecraft.network.chat.Component;
 
 public final class MuhaMenuScreen extends Screen {
     private String section = "Visuals";
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private int panelHeight;
 
     public MuhaMenuScreen() { super(Component.literal("Muha Client")); }
 
     @Override
     protected void init() {
-        int left = this.width / 2 - 190;
-        int top = Math.max(34, this.height / 2 - 125);
-        addTab("Visuals", left, top);
-        addTab("HUD", left + 96, top);
-        addTab("Cosmetics", left + 192, top);
-        addTab("Settings", left + 288, top);
-        if (section.equals("Visuals")) {
-            addModule("Fullbright", "fullbright", left + 5, top + 55);
-            addModule("Zoom", "zoom", left + 195, top + 55);
-            addModule("No View Bobbing", "no_view_bobbing", left + 5, top + 92);
+        clearWidgets();
+        panelWidth = Math.min(900, this.width - 32);
+        panelHeight = Math.min(560, this.height - 32);
+        panelLeft = (this.width - panelWidth) / 2;
+        panelTop = (this.height - panelHeight) / 2;
+
+        String[] sections = {"Visuals", "HUD", "PvP", "Utilities", "Cosmetics", "Configs", "Settings"};
+        for (int i = 0; i < sections.length; i++) {
+            final String name = sections[i];
+            int y = panelTop + 86 + i * 38;
+            this.addRenderableWidget(Button.builder(Component.literal(name), b -> {
+                section = name;
+                init();
+            }).bounds(panelLeft + 16, y, 142, 28).build());
         }
+
+        int contentX = panelLeft + 184;
+        int contentW = panelWidth - 208;
+        if (section.equals("Visuals")) {
+            addModule("Fullbright", "fullbright", contentX, panelTop + 154, contentW);
+            addModule("Zoom", "zoom", contentX, panelTop + 222, contentW);
+            addModule("No View Bobbing", "no_view_bobbing", contentX, panelTop + 290, contentW);
+        }
+
         this.addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(this.width / 2 - 65, this.height - 42, 130, 24).build());
+                .bounds(panelLeft + panelWidth - 116, panelTop + panelHeight - 42, 96, 26).build());
     }
 
-    private void addTab(String name, int x, int y) {
-        this.addRenderableWidget(Button.builder(Component.literal(name), b -> {
-            section = name;
-            clearWidgets();
-            init();
-        }).bounds(x, y, 88, 26).build());
-    }
-
-    private void addModule(String label, String id, int x, int y) {
+    private void addModule(String label, String id, int x, int y, int width) {
         this.addRenderableWidget(Button.builder(moduleLabel(label, id), b -> {
             MuhaModules.toggle(id);
             b.setMessage(moduleLabel(label, id));
-        }).bounds(x, y, 180, 28).build());
+        }).bounds(x + 12, y + 30, Math.min(230, width - 24), 28).build());
     }
 
     private Component moduleLabel(String label, String id) {
-        return Component.literal(label + ": " + (MuhaModules.enabled(id) ? "ВКЛ" : "ВЫКЛ"));
+        return Component.literal(label + "  •  " + (MuhaModules.enabled(id) ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО"));
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        // Do not call Screen.renderBackground(): on 1.21.11 it invokes the
-        // frame blur pipeline, which can conflict with other rendering mods.
-        graphics.fill(0, 0, this.width, this.height, 0xE6101018);
-        graphics.drawCenteredString(this.font, "MUHA CLIENT", this.width / 2, 12, 0xC4A8FF);
-        graphics.drawCenteredString(this.font, section, this.width / 2, 66, 0xFFFFFF);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        // Avoid the vanilla blur pipeline: it conflicts with some rendering mods.
+        g.fill(0, 0, this.width, this.height, 0xC9000000);
+        g.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF0141722);
+        g.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 58, 0xFF1D2230);
+        g.fill(panelLeft, panelTop + 58, panelLeft + 168, panelTop + panelHeight, 0xFF11151E);
+        g.fill(panelLeft + 168, panelTop + 58, panelLeft + 170, panelTop + panelHeight, 0xFF343B4D);
+
+        g.drawString(this.font, "MUHA CLIENT", panelLeft + 20, panelTop + 16, 0xFFE5E9F2, false);
+        g.drawString(this.font, "FABRIC  •  1.21.11", panelLeft + 20, panelTop + 34, 0xFF929DB2, false);
+        g.drawString(this.font, section.toUpperCase(), panelLeft + 190, panelTop + 82, 0xFFFFFFFF, false);
+        g.drawString(this.font, "Клиентские настройки и визуальные модули", panelLeft + 190, panelTop + 101, 0xFF9AA5B8, false);
+
         if (section.equals("Visuals")) {
-            graphics.drawCenteredString(this.font, "Клиентские визуальные настройки", this.width / 2, 142, 0xA0A0B0);
-            graphics.drawCenteredString(this.font, "Меню открывается клавишей Right Shift", this.width / 2, 158, 0x808090);
-        } else if (section.equals("HUD")) {
-            graphics.drawCenteredString(this.font, "HUD-модули будут добавлены отдельными проверенными компонентами.", this.width / 2, 112, 0xA0A0B0);
-        } else if (section.equals("Cosmetics")) {
-            graphics.drawCenteredString(this.font, "Локальные эффекты; видимость для других зависит от сервера и клиента.", this.width / 2, 112, 0xA0A0B0);
+            drawModuleCard(g, panelLeft + 196, panelTop + 142, panelWidth - 220, "FULLBRIGHT", "Повышенная яркость мира");
+            drawModuleCard(g, panelLeft + 196, panelTop + 210, panelWidth - 220, "ZOOM", "Приближение камеры");
+            drawModuleCard(g, panelLeft + 196, panelTop + 278, panelWidth - 220, "NO VIEW BOBBING", "Отключение покачивания камеры");
+            g.drawString(this.font, "Изменения сохраняются в настройках клиента.", panelLeft + 208, panelTop + 350, 0xFF929DB2, false);
         } else {
-            graphics.drawCenteredString(this.font, "Настройки хранятся в config/muha-client.properties.", this.width / 2, 112, 0xA0A0B0);
-            graphics.drawCenteredString(this.font, "Клиентские эффекты не обходят серверные правила.", this.width / 2, 130, 0xA0A0B0);
+            String description = switch (section) {
+                case "HUD" -> "HUD-модули и редактор расположения ещё не реализованы.";
+                case "PvP" -> "Раздел предназначен только для разрешённых визуальных настроек интерфейса.";
+                case "Utilities" -> "Полезные клиентские инструменты находятся в разработке.";
+                case "Cosmetics" -> "Косметические эффекты пока не реализованы.";
+                case "Configs" -> "Менеджер конфигураций пока не реализован.";
+                case "Settings" -> "Дополнительные настройки, цвета и горячие клавиши ещё не реализованы.";
+                default -> "Раздел в разработке.";
+            };
+            g.fill(panelLeft + 196, panelTop + 142, panelLeft + panelWidth - 24, panelTop + 214, 0xFF202635);
+            g.drawString(this.font, description, panelLeft + 212, panelTop + 174, 0xFFD5DCE8, false);
         }
-        super.render(graphics, mouseX, mouseY, delta);
+        super.render(g, mouseX, mouseY, delta);
+    }
+
+    private void drawModuleCard(GuiGraphics g, int x, int y, int width, String title, String subtitle) {
+        g.fill(x, y, x + width, y + 62, 0xFF202635);
+        g.fill(x, y, x + 3, y + 62, 0xFF8C75E8);
+        g.drawString(this.font, title, x + 14, y + 12, 0xFFE5E9F2, false);
+        g.drawString(this.font, subtitle, x + 14, y + 31, 0xFF9AA5B8, false);
     }
 
     @Override
