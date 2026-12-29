@@ -15,7 +15,7 @@ public final class MuhaClient implements ClientModInitializer {
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.muha_client.open_menu",
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.muha_client"
+                KeyMapping.Category.MISC
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MuhaModules.tick(client);
