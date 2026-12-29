@@ -31,4 +31,4 @@ jobs:
           name: muha-client-fabric-1.21.11
           path: fabric-mod/build/libs/*.jar
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
