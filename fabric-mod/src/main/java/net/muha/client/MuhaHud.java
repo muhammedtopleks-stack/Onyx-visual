@@ -54,7 +54,9 @@ public final class MuhaHud {
                     if (MuhaModules.enabled("hud_biome") && client.level != null) {
                         String biome = client.level.getBiome(client.player.blockPosition())
                                 .unwrapKey()
-                                .map(key -> key.location().getPath().replace('_', ' ').toUpperCase(java.util.Locale.ROOT))
+                                .map(Object::toString)
+                                .map(key -> key.substring(key.lastIndexOf(" / ") + 3, key.length() - 1)
+                                        .replace("minecraft:", "").replace('_', ' ').toUpperCase(java.util.Locale.ROOT))
                                 .orElse("НЕИЗВЕСТНО");
                         graphics.drawString(client.font, "БИОМ: " + biome, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
