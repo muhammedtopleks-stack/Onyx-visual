@@ -17,6 +17,7 @@ public final class MuhaMenuScreen extends Screen {
     private final List<Module> modules = new ArrayList<>();
     private EditBox search;
     private int left, top, panelWidth, panelHeight, scroll;
+    private float smoothScroll, scrollTarget;
     private String category = "Визуалы";
     private Module settingsModule;
     private boolean listeningBind;
@@ -81,6 +82,8 @@ public final class MuhaMenuScreen extends Screen {
         search.setHint(Component.literal("Поиск функций"));
         addRenderableWidget(search);
         scroll = 0;
+        smoothScroll = 0;
+        scrollTarget = 0;
     }
 
     private static void round(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
@@ -150,13 +153,17 @@ public final class MuhaMenuScreen extends Screen {
         }
 
         int rowY = top + 101, rowH = 39;
+        int listBottom = top + panelHeight - 62;
+        g.enableScissor(cx + 2, rowY, cx + cw - 13, listBottom);
         int maxRows = Math.max(1, (panelHeight - 168) / rowH);
         int maxScroll = Math.max(0, visible.size() - maxRows);
-        scroll = Math.min(scroll, maxScroll);
+        scrollTarget = Math.max(0, Math.min(scrollTarget, maxScroll));
+        smoothScroll += (scrollTarget - smoothScroll) * Math.min(1.0F, Math.max(0.12F, delta * 0.28F));
+        scroll = Math.max(0, Math.min(maxScroll, (int)Math.floor(smoothScroll)));
         hoveredDescription = visible.isEmpty() ? "Раздел подготовлен. Функции будут добавляться после реализации." : "Наведите на функцию, чтобы увидеть описание.";
         for (int i = scroll; i < visible.size() && i < scroll + maxRows; i++) {
             Module m = visible.get(i);
-            int y = rowY + (i - scroll) * rowH;
+            int y = rowY + Math.round((i - smoothScroll) * rowH);
             boolean hover = mouseX >= cx + 8 && mouseX <= cx + cw - 8 && mouseY >= y && mouseY <= y + 33;
             round(g, cx + 8, y, cw - 16, 33, 10, hover ? 0xFF2A3448 : 0xFF202939);
             g.drawString(font, m.name, cx + 20, y + 7, 0xFFF0F1F7, false);
@@ -164,6 +171,20 @@ public final class MuhaMenuScreen extends Screen {
             int stateColor = m.id.equals("accent_color") ? accent() : (MuhaModules.enabled(m.id) ? 0xFF78D6A3 : 0xFF9BA7BB);
             g.drawString(font, state, cx + cw - 72, y + 7, stateColor, false);
             if (hover) hoveredDescription = m.description;
+        }
+        g.disableScissor();
+        if (visible.size() > maxRows) {
+            int trackX = cx + cw - 8;
+            int trackTop = rowY + 2;
+            int trackBottom = listBottom - 2;
+            int trackHeight = Math.max(1, trackBottom - trackTop);
+            round(g, trackX, trackTop, 3, trackHeight, 2, 0xFF30394B);
+            int thumbHeight = Math.max(24, (int)(trackHeight * (maxRows / (float)visible.size())));
+            int thumbTravel = Math.max(0, trackHeight - thumbHeight);
+            int thumbY = trackTop + (int)(thumbTravel * (smoothScroll / Math.max(1, visible.size() - maxRows)));
+            round(g, trackX - 1, thumbY, 5, thumbHeight, 3, accent());
+            if (scrollTarget > 0.01F) g.drawString(font, "⌃", trackX - 3, trackTop - 11, 0xFF9BA7BB, false);
+            if (scrollTarget < maxScroll - 0.01F) g.drawString(font, "⌄", trackX - 3, trackBottom + 1, 0xFF9BA7BB, false);
         }
 
         round(g, cx, top + 48, cw, 19, 7, 0xFF20283A);
@@ -272,7 +293,12 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        scroll = Math.max(0, scroll - (int)Math.signum(verticalAmount));
+        scrollTarget = Math.max(0, scrollTarget - (float)verticalAmount * 2.4F);
+        int maxRows = Math.max(1, (panelHeight - 168) / 39);
+        int count = 0;
+        String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
+        for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) count++;
+        scrollTarget = Math.min(scrollTarget, Math.max(0, count - maxRows));
         return true;
     }
 
