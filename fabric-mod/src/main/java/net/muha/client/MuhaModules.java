@@ -2,8 +2,6 @@ package net.muha.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,7 +56,7 @@ public final class MuhaModules {
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
-    private static boolean fullbrightEffectApplied;
+    private static Double previousGamma;
     private static int previousFov = -1;
     private static Boolean previousViewBobbing;
     private static final Map<String, Integer> BINDS = new HashMap<>();
@@ -138,17 +136,13 @@ public final class MuhaModules {
             client.level.setRainLevel(0.0F);
             client.level.setThunderLevel(0.0F);
         }
-        if (client.player != null && fullbright) {
-            if (!client.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                client.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, true, false, false));
-                fullbrightEffectApplied = true;
-            }
-        } else if (client.player != null && fullbrightEffectApplied) {
-            MobEffectInstance currentNightVision = client.player.getEffect(MobEffects.NIGHT_VISION);
-            if (currentNightVision != null && currentNightVision.getDuration() <= 220 && !currentNightVision.isVisible()) {
-                client.player.removeEffect(MobEffects.NIGHT_VISION);
-            }
-            fullbrightEffectApplied = false;
+        // Fullbright is applied through the client's brightness option, never through a potion effect.
+        if (fullbright) {
+            if (previousGamma == null) previousGamma = client.options.gamma().get();
+            client.options.gamma().set(100.0);
+        } else if (previousGamma != null) {
+            client.options.gamma().set(previousGamma);
+            previousGamma = null;
         }
         if (zoom) {
             if (previousFov < 0) previousFov = client.options.fov().get();
@@ -158,7 +152,9 @@ public final class MuhaModules {
             previousFov = -1;
         }
         client.options.keySprint.setDown(autoSprint && client.player != null && client.screen == null);
-        client.options.keyShift.setDown(autoSneak && client.player != null && client.screen == null);
+        boolean physicalShift = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        client.options.keyShift.setDown(physicalShift || (autoSneak && client.player != null && client.screen == null));
         if (hideHud) {
             if (previousHideGui == null) previousHideGui = client.options.hideGui;
             client.options.hideGui = true;
