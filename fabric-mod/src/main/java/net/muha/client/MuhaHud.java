@@ -12,6 +12,17 @@ import org.lwjgl.glfw.GLFW;
 public final class MuhaHud {
     private MuhaHud() {}
 
+    private static int countItem(Minecraft client, net.minecraft.world.item.Item item) {
+        int count = 0;
+        for (int slot = 0; slot < client.player.getInventory().getContainerSize(); slot++) {
+            var stack = client.player.getInventory().getItem(slot);
+            if (stack.is(item)) count += stack.getCount();
+        }
+        var offhand = client.player.getOffhandItem();
+        if (offhand.is(item)) count += offhand.getCount();
+        return count;
+    }
+
     public static void register() {
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("muha_client", "info_hud"),
@@ -95,6 +106,21 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("totem_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
+                        graphics.drawString(client.font, "ТОТЕМЫ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    if (MuhaModules.enabled("pearl_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.ENDER_PEARL);
+                        graphics.drawString(client.font, "ЭНДЕР-ЖЕМЧУГ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    if (MuhaModules.enabled("arrow_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.ARROW);
+                        graphics.drawString(client.font, "СТРЕЛЫ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
                     if (MuhaModules.enabled("hud_health")) {
                         float health = client.player.getHealth();
                         float maxHealth = client.player.getMaxHealth();
