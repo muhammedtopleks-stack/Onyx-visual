@@ -46,6 +46,9 @@ public final class MuhaModules {
     private static boolean hudExperience;
     private static boolean hudAir;
     private static boolean hudSaturation;
+    private static boolean maceSmash;
+    private static boolean selfNametag;
+    private static boolean streamerMode;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -91,9 +94,12 @@ public final class MuhaModules {
         hudExperience = Boolean.parseBoolean(SETTINGS.getProperty("hud_experience", "false"));
         hudAir = Boolean.parseBoolean(SETTINGS.getProperty("hud_air", "false"));
         hudSaturation = Boolean.parseBoolean(SETTINGS.getProperty("hud_saturation", "false"));
+        maceSmash = Boolean.parseBoolean(SETTINGS.getProperty("mace_smash", "false"));
+        selfNametag = Boolean.parseBoolean(SETTINGS.getProperty("self_nametag", "false"));
+        streamerMode = Boolean.parseBoolean(SETTINGS.getProperty("streamer_mode", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "mace_smash", "self_nametag", "streamer_mode"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -192,6 +198,9 @@ public final class MuhaModules {
             case "hud_experience" -> hudExperience;
             case "hud_air" -> hudAir;
             case "hud_saturation" -> hudSaturation;
+            case "mace_smash" -> maceSmash;
+            case "self_nametag" -> selfNametag;
+            case "streamer_mode" -> streamerMode;
             default -> false;
         };
     }
@@ -227,6 +236,9 @@ public final class MuhaModules {
             case "hud_experience" -> hudExperience = !hudExperience;
             case "hud_air" -> hudAir = !hudAir;
             case "hud_saturation" -> hudSaturation = !hudSaturation;
+            case "mace_smash" -> maceSmash = !maceSmash;
+            case "self_nametag" -> selfNametag = !selfNametag;
+            case "streamer_mode" -> streamerMode = !streamerMode;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
