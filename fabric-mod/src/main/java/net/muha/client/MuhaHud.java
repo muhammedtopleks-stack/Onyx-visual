@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.lwjgl.glfw.GLFW;
 
 /** Small client HUD widgets: FPS, coordinates and server ping. */
 public final class MuhaHud {
@@ -43,7 +44,8 @@ public final class MuhaHud {
                         armorY += 12;
                         String[] slots = {"Ботинки", "Поножи", "Нагрудник", "Шлем"};
                         int slotIndex = 0;
-                        for (var stack : client.player.getArmorSlots()) {
+                        for (var slot : new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD}) {
+                            var stack = client.player.getItemBySlot(slot);
                             int i = slotIndex++;
                             if (stack.isEmpty()) continue;
                             int percent = stack.isDamageableItem()
@@ -89,6 +91,24 @@ public final class MuhaHud {
                         }
                         if (shown == 0) {
                             graphics.drawString(client.font, "Пусто", inventoryX, inventoryY + 12, 0xFF9BA7BB, true);
+                        }
+                    }
+
+                    if (MuhaModules.enabled("hud_keystrokes")) {
+                        long window = client.getWindow().handle();
+                        int baseX = 12;
+                        int baseY = client.getWindow().getGuiScaledHeight() - 70;
+                        String[] labels = {"W", "A", "S", "D", "SPACE"};
+                        int[] keys = {GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_S, GLFW.GLFW_KEY_D, GLFW.GLFW_KEY_SPACE};
+                        int[] xs = {baseX + 22, baseX, baseX + 22, baseX + 44, baseX + 66};
+                        int[] ys = {baseY, baseY + 22, baseY + 22, baseY + 22, baseY};
+                        int[] widths = {20, 20, 20, 20, 48};
+                        for (int i = 0; i < labels.length; i++) {
+                            boolean pressed = GLFW.glfwGetKey(window, keys[i]) == GLFW.GLFW_PRESS;
+                            int color = pressed ? 0xFF7654B8 : 0xCC171E2B;
+                            graphics.fill(xs[i], ys[i], xs[i] + widths[i], ys[i] + 19, color);
+                            int textX = xs[i] + (widths[i] - client.font.width(labels[i])) / 2;
+                            graphics.drawString(client.font, labels[i], textX, ys[i] + 5, 0xFFFFFFFF, false);
                         }
                     }
 
