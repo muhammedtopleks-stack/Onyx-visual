@@ -38,11 +38,11 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(650, width - 36);
-        panelHeight = Math.min(400, height - 36);
+        panelWidth = Math.min(590, width - 28);
+        panelHeight = Math.min(350, height - 28);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        search = new EditBox(font, left + 154, top + 17, Math.max(90, panelWidth - 300), 22, Component.literal("Поиск"));
+        search = new EditBox(font, left + 154, top + 17, Math.max(90, panelWidth - 300), 20, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск функций"));
         addRenderableWidget(search);
         scroll = 0;
@@ -68,8 +68,8 @@ public final class MuhaMenuScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x99060A12);
-        round(g, left, top, panelWidth, panelHeight, 15, 0xF5101420);
-        round(g, left + 1, top + 1, panelWidth - 2, 48, 14, 0xFF171D2B);
+        round(g, left, top, panelWidth, panelHeight, 18, 0xF5101420);
+        round(g, left + 1, top + 1, panelWidth - 2, 48, 17, 0xFF171D2B);
         g.fill(left + 1, top + 43, left + panelWidth - 1, top + 49, 0xFF171D2B);
         round(g, left + 12, top + 12, 4, 27, 2, accent());
         g.drawString(font, "MUHA CLIENT", left + 25, top + 13, 0xFFF5F1FF, false);
@@ -104,8 +104,8 @@ public final class MuhaMenuScreen extends Screen {
         }
 
         int cx = left + 148, cy = top + 65, cw = panelWidth - 166;
-        g.drawString(font, category, cx + 2, top + 68, accent(), false);
-        round(g, cx, top + 86, cw, panelHeight - 139, 11, 0xFF171E2B);
+        g.drawString(font, category, cx + 2, top + 70, accent(), false);
+        round(g, cx, top + 91, cw, panelHeight - 143, 12, 0xFF171E2B);
 
         List<Module> visible = new ArrayList<>();
         String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
@@ -113,16 +113,16 @@ public final class MuhaMenuScreen extends Screen {
             if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
         }
 
-        int rowY = top + 98, rowH = 43;
-        int maxRows = Math.max(1, (panelHeight - 165) / rowH);
+        int rowY = top + 101, rowH = 39;
+        int maxRows = Math.max(1, (panelHeight - 168) / rowH);
         int maxScroll = Math.max(0, visible.size() - maxRows);
         scroll = Math.min(scroll, maxScroll);
         hoveredDescription = visible.isEmpty() ? "В этом разделе пока нет готовых функций." : "Наведите на функцию, чтобы увидеть описание.";
         for (int i = scroll; i < visible.size() && i < scroll + maxRows; i++) {
             Module m = visible.get(i);
             int y = rowY + (i - scroll) * rowH;
-            boolean hover = mouseX >= cx + 8 && mouseX <= cx + cw - 8 && mouseY >= y && mouseY <= y + 36;
-            round(g, cx + 8, y, cw - 16, 36, 9, hover ? 0xFF2A3448 : 0xFF202939);
+            boolean hover = mouseX >= cx + 8 && mouseX <= cx + cw - 8 && mouseY >= y && mouseY <= y + 33;
+            round(g, cx + 8, y, cw - 16, 33, 10, hover ? 0xFF2A3448 : 0xFF202939);
             g.drawString(font, m.name, cx + 20, y + 7, 0xFFF0F1F7, false);
             String state = m.id.equals("accent_color") ? MuhaModules.accentName().toUpperCase(Locale.ROOT) : (MuhaModules.enabled(m.id) ? "ВКЛ" : "ВЫКЛ");
             int stateColor = m.id.equals("accent_color") ? accent() : (MuhaModules.enabled(m.id) ? 0xFF78D6A3 : 0xFF9BA7BB);
@@ -130,7 +130,9 @@ public final class MuhaMenuScreen extends Screen {
             if (hover) hoveredDescription = m.description;
         }
 
-        g.drawString(font, hoveredDescription, cx + 2, top + panelHeight - 43, 0xFFB2BBD0, false);
+        round(g, cx, top + 48, cw, 19, 7, 0xFF20283A);
+        String tip = hoveredDescription.length() > 76 ? hoveredDescription.substring(0, 73) + "..." : hoveredDescription;
+        g.drawString(font, tip, cx + 8, top + 54, 0xFFB9C5D9, false);
         if (settingsModule != null) {
             round(g, left + 170, top + 105, panelWidth - 190, 150, 12, 0xFF252D40);
             g.drawString(font, "НАСТРОЙКИ: " + settingsModule.name, left + 188, top + 122, accent(), false);
@@ -139,7 +141,7 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, listeningBind ? "НАЖМИТЕ КЛАВИШУ..." : "БИНД: " + MuhaModules.bindName(settingsModule.id), left + 198, top + 182, 0xFFFFFFFF, false);
             g.drawString(font, "ПКМ по функции — настройки. ESC — закрыть окно.", left + 188, top + 220, 0xFFB2BBD0, false);
         }
-        g.drawString(font, "ЛКМ — вкл/выкл   •   ПКМ — настройки и бинды", cx + 2, top + panelHeight - 25, 0xFF77849B, false);
+        g.drawString(font, "ЛКМ — вкл/выкл   •   ПКМ — настройки и бинды", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -148,12 +150,12 @@ public final class MuhaMenuScreen extends Screen {
         int button = event.button();
         if (button == 1) {
             int cx = left + 148, cw = panelWidth - 166;
-            if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 98) {
+            if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 101) {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
                 for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-                int index = scroll + (int)((my - (top + 98)) / 43);
-                if (index >= 0 && index < visible.size() && my <= top + panelHeight - 55) {
+                int index = scroll + (int)((my - (top + 101)) / 39);
+                if (index >= 0 && index < visible.size() && my <= top + panelHeight - 40) {
                     Module m = visible.get(index);
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
@@ -191,7 +193,7 @@ public final class MuhaMenuScreen extends Screen {
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
                 for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
                 int index = scroll + (int)((my - (top + 98)) / 43);
-                if (my >= top + 98 && index >= 0 && index < visible.size()) {
+                if (my >= top + 101 && index >= 0 && index < visible.size()) {
                     Module m = visible.get(index);
                     if (m.id.equals("accent_color")) showColors = !showColors;
                     else MuhaModules.toggle(m.id);
@@ -200,6 +202,20 @@ public final class MuhaMenuScreen extends Screen {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
+        if (listeningBind && settingsModule != null) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                listeningBind = false;
+                return true;
+            }
+            MuhaModules.setBind(settingsModule.id, key);
+            listeningBind = false;
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
