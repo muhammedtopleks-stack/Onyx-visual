@@ -23,7 +23,7 @@ public final class MuhaModules {
     private static int previousFov = -1;
     private static Boolean previousViewBobbing;
     private static final Map<String, Integer> BINDS = new HashMap<>();
-    private static final Map<Integer, Boolean> KEY_STATES = new HashMap<>();
+    private static final Map<String, Boolean> KEY_STATES = new HashMap<>();
 
     private MuhaModules() {}
 
@@ -51,8 +51,8 @@ public final class MuhaModules {
             int key = bind(id);
             if (key < 0) continue;
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
-            boolean wasDown = KEY_STATES.getOrDefault(key, false);
-            KEY_STATES.put(key, down);
+            boolean wasDown = KEY_STATES.getOrDefault(id, false);
+            KEY_STATES.put(id, down);
             if (down && !wasDown && client.screen == null) toggle(id);
         }
         if (fullbright) {
@@ -120,7 +120,7 @@ public final class MuhaModules {
         if (!enabled(id) && !java.util.Set.of("fullbright", "zoom", "no_view_bobbing").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
-        KEY_STATES.remove(key);
+        KEY_STATES.remove(id);
         save();
     }
 
