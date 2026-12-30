@@ -12,50 +12,93 @@ import org.lwjgl.glfw.GLFW;
 public final class MuhaHud {
     private static final java.nio.file.Path POSITION_FILE =
             net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("muha-hud-position.properties");
-    private static int dragOffsetX;
-    private static int dragOffsetY;
-    private static boolean dragging;
+    private static final java.util.Map<String, int[]> WIDGET_OFFSETS = new java.util.LinkedHashMap<>();
+    private static String draggingWidget;
+    private static double lastMouseX, lastMouseY;
+    private static final java.util.Map<String, int[]> WIDGET_ANCHORS = createAnchors();
+
+    private static java.util.Map<String, int[]> createAnchors() {
+        java.util.Map<String, int[]> map = new java.util.LinkedHashMap<>();
+        String[] left = {"self_nametag","mace_smash","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_fps","hud_ping","hud_coordinates"};
+        for (int i = 0; i < left.length; i++) map.put(left[i], new int[]{8, 26 + i * 12, 190, 13});
+        map.put("hud_armor", new int[]{8, 8, 90, 80});
+        map.put("hud_cooldowns", new int[]{8, 250, 190, 60});
+        map.put("hud_inventory", new int[]{250, 250, 150, 90});
+        map.put("hud_keystrokes", new int[]{12, 170, 120, 50});
+        map.put("hud_effects", new int[]{8, 8, 180, 100});
+        map.put("hud_keybinds", new int[]{250, 200, 140, 100});
+        map.put("better_near", new int[]{250, 8, 150, 90});
+        return map;
+    }
+
+    private static void beginWidget(net.minecraft.client.gui.GuiGraphics graphics, String id) {
+        int[] offset = WIDGET_OFFSETS.computeIfAbsent(id, ignored -> new int[]{0, 0});
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(offset[0], offset[1]);
+    }
+
+    private static void endWidget(net.minecraft.client.gui.GuiGraphics graphics) {
+        graphics.pose().popMatrix();
+    }
 
     private MuhaHud() {}
 
     public static void loadPosition() {
         java.util.Properties properties = new java.util.Properties();
-        if (java.nio.file.Files.exists(POSITION_FILE)) {
-            try (var in = java.nio.file.Files.newInputStream(POSITION_FILE)) {
-                properties.load(in);
-                dragOffsetX = Integer.parseInt(properties.getProperty("x", "0"));
-                dragOffsetY = Integer.parseInt(properties.getProperty("y", "0"));
-            } catch (Exception ignored) {
-                dragOffsetX = 0;
-                dragOffsetY = 0;
+        if (!java.nio.file.Files.exists(POSITION_FILE)) return;
+        try (var in = java.nio.file.Files.newInputStream(POSITION_FILE)) {
+            properties.load(in);
+            for (String id : WIDGET_ANCHORS.keySet()) {
+                WIDGET_OFFSETS.put(id, new int[]{
+                        Integer.parseInt(properties.getProperty(id + ".x", "0")),
+                        Integer.parseInt(properties.getProperty(id + ".y", "0"))
+                });
             }
-        }
+        } catch (Exception ignored) { WIDGET_OFFSETS.clear(); }
     }
 
     public static void beginDrag(double mouseX, double mouseY, int button) {
         if (button != GLFW.GLFW_MOUSE_BUTTON_1) return;
-        if (mouseX >= dragOffsetX + 5 && mouseX <= dragOffsetX + 132
-                && mouseY >= dragOffsetY + 4 && mouseY <= dragOffsetY + 19) {
-            dragging = true;
+        Minecraft client = Minecraft.getInstance();
+        int width = client.getWindow().getGuiScaledWidth();
+        int height = client.getWindow().getGuiScaledHeight();
+        String selected = null;
+        double best = Double.MAX_VALUE;
+        for (var entry : WIDGET_ANCHORS.entrySet()) {
+            int[] a = entry.getValue();
+            int[] o = WIDGET_OFFSETS.getOrDefault(entry.getKey(), new int[]{0, 0});
+            int x = a[0], y = a[1];
+            if (a[0] > 200) x = width - a[2] - 8;
+            if (a[1] > 160) y = height - a[3] - 8;
+            x += o[0]; y += o[1];
+            if (mouseX >= x - 3 && mouseX <= x + a[2] && mouseY >= y - 3 && mouseY <= y + a[3]) {
+                double distance = Math.pow(mouseX - x, 2) + Math.pow(mouseY - y, 2);
+                if (distance < best) { best = distance; selected = entry.getKey(); }
+            }
         }
+        if (selected != null) { draggingWidget = selected; lastMouseX = mouseX; lastMouseY = mouseY; }
     }
 
     public static void drag(double deltaX, double deltaY, int button) {
-        if (!dragging || button != GLFW.GLFW_MOUSE_BUTTON_1) return;
-        dragOffsetX += (int) Math.round(deltaX);
-        dragOffsetY += (int) Math.round(deltaY);
+        if (draggingWidget == null || button != GLFW.GLFW_MOUSE_BUTTON_1) return;
+        int[] offset = WIDGET_OFFSETS.computeIfAbsent(draggingWidget, ignored -> new int[]{0, 0});
+        offset[0] += (int)Math.round(deltaX);
+        offset[1] += (int)Math.round(deltaY);
+        lastMouseX += deltaX; lastMouseY += deltaY;
     }
 
     public static void endDrag() {
-        if (!dragging) return;
-        dragging = false;
+        if (draggingWidget == null) return;
+        draggingWidget = null;
         java.util.Properties properties = new java.util.Properties();
-        properties.setProperty("x", Integer.toString(dragOffsetX));
-        properties.setProperty("y", Integer.toString(dragOffsetY));
+        for (var entry : WIDGET_OFFSETS.entrySet()) {
+            properties.setProperty(entry.getKey() + ".x", Integer.toString(entry.getValue()[0]));
+            properties.setProperty(entry.getKey() + ".y", Integer.toString(entry.getValue()[1]));
+        }
         try {
             java.nio.file.Files.createDirectories(POSITION_FILE.getParent());
             try (var out = java.nio.file.Files.newOutputStream(POSITION_FILE)) {
-                properties.store(out, "Muha Client HUD position");
+                properties.store(out, "Muha Client individual HUD positions");
             }
         } catch (java.io.IOException ignored) { }
     }
@@ -101,18 +144,14 @@ public final class MuhaHud {
                     if (client.player == null || client.options.hideGui
                             || (client.screen != null && !(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen))) return;
 
-                    graphics.pose().pushMatrix();
-                    graphics.pose().translate((float) dragOffsetX, (float) dragOffsetY);
-                    if (client.screen instanceof net.minecraft.client.gui.screens.ChatScreen) {
-                        graphics.fill(5, 4, 132, 19, 0xCC171E2B);
-                        graphics.drawString(client.font, "HUD — ПЕРЕТАЩИ", 9, 8, 0xFFFFFFFF, false);
-                    }
                     int y = 26;
+                    beginWidget(graphics, "self_nametag");
                     if (MuhaModules.enabled("self_nametag")) {
                         String name = client.player.getName().getString();
                         int x = (client.getWindow().getGuiScaledWidth() - client.font.width(name)) / 2;
                         graphics.drawString(client.font, name, x, 8, MuhaModules.accentColor(), true);
                     }
+                    endWidget(graphics);
                     if (MuhaModules.enabled("mace_smash")
                             && (client.player.getMainHandItem().is(net.minecraft.world.item.Items.MACE)
                             || client.player.getOffhandItem().is(net.minecraft.world.item.Items.MACE))) {
@@ -120,12 +159,15 @@ public final class MuhaHud {
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    beginWidget(graphics, "hud_clock");
                     if (MuhaModules.enabled("hud_clock")) {
                         String clock = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
                         graphics.drawString(client.font, "TIME: " + clock, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_direction");
                     if (MuhaModules.enabled("hud_direction")) {
                         String direction = switch (client.player.getDirection()) {
                             case NORTH -> "СЕВЕР";
@@ -139,7 +181,9 @@ public final class MuhaHud {
                                 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_biome");
                     if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_biome") && client.level != null) {
                         String biome = client.level.getBiome(client.player.blockPosition())
                                 .unwrapKey()
@@ -150,13 +194,17 @@ public final class MuhaHud {
                         graphics.drawString(client.font, "БИОМ: " + biome, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_experience");
                     if (MuhaModules.enabled("hud_experience")) {
                         String line = "ОПЫТ: " + client.player.experienceLevel + " ур.  " + Math.round(client.player.experienceProgress * 100) + "%";
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_air");
                     if (MuhaModules.enabled("hud_air")) {
                         int air = Math.max(0, client.player.getAirSupply());
                         int maxAir = Math.max(1, client.player.getMaxAirSupply());
@@ -164,29 +212,39 @@ public final class MuhaHud {
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_saturation");
                     if (MuhaModules.enabled("hud_saturation")) {
                         float saturation = client.player.getFoodData().getSaturationLevel();
                         String line = String.format(java.util.Locale.ROOT, "НАСЫЩЕНИЕ: %.1f", saturation);
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "totem_counter");
                     if (MuhaModules.enabled("totem_counter")) {
                         int count = countItem(client, net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
                         graphics.drawString(client.font, "ТОТЕМЫ: " + count, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "pearl_counter");
                     if (MuhaModules.enabled("pearl_counter")) {
                         int count = countItem(client, net.minecraft.world.item.Items.ENDER_PEARL);
                         graphics.drawString(client.font, "ЭНДЕР-ЖЕМЧУГ: " + count, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "arrow_counter");
                     if (MuhaModules.enabled("arrow_counter")) {
                         int count = countItem(client, net.minecraft.world.item.Items.ARROW);
                         graphics.drawString(client.font, "СТРЕЛЫ: " + count, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_health");
                     if (MuhaModules.enabled("hud_health")) {
                         float health = client.player.getHealth();
                         float maxHealth = client.player.getMaxHealth();
@@ -195,12 +253,16 @@ public final class MuhaHud {
                         graphics.drawString(client.font, line, 8, y, color, true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_hunger");
                     if (MuhaModules.enabled("hud_hunger")) {
                         int food = client.player.getFoodData().getFoodLevel();
                         graphics.drawString(client.font, "ГОЛОД: " + food + " / 20", 8, y,
                                 food <= 6 ? 0xFFFFC46B : 0xFFFFFFFF, true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_speed");
                     if (MuhaModules.enabled("hud_speed")) {
                         var velocity = client.player.getDeltaMovement();
                         double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
@@ -208,7 +270,9 @@ public final class MuhaHud {
                                 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_world_time");
                     if (MuhaModules.enabled("hud_world_time") && client.level != null) {
                         long ticks = Math.floorMod(client.level.getDayTime(), 24000L);
                         int hours = (int)((ticks / 1000L + 6L) % 24L);
@@ -217,11 +281,15 @@ public final class MuhaHud {
                         graphics.drawString(client.font, worldTime, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_fps");
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_ping");
                     if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_ping")) {
                         var connection = client.getConnection();
                         var info = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
@@ -229,13 +297,17 @@ public final class MuhaHud {
                         graphics.drawString(client.font, ping, 8, y, 0xFFFFFFFF, true);
                         y += 12;
                     }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_coordinates");
                     if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_coordinates")) {
                         var pos = client.player.position();
                         String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
                                 pos.x, pos.y, pos.z);
                         graphics.drawString(client.font, coords, 8, y, 0xFFFFFFFF, true);
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_armor");
                     if (MuhaModules.enabled("hud_armor")) {
                         int armorX = 8;
                         int armorY = 8;
@@ -257,7 +329,9 @@ public final class MuhaHud {
                             armorY += 20;
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_cooldowns");
                     if (MuhaModules.enabled("hud_cooldowns")) {
                         int cooldownY = client.getWindow().getGuiScaledHeight() - 22;
                         int cooldownX = 8;
@@ -277,7 +351,9 @@ public final class MuhaHud {
                                     0xFFB98BFF, true);
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_inventory");
                     if (MuhaModules.enabled("hud_inventory")) {
                         int inventoryX = client.getWindow().getGuiScaledWidth() - 150;
                         int inventoryY = client.getWindow().getGuiScaledHeight() - 92;
@@ -294,7 +370,9 @@ public final class MuhaHud {
                             graphics.drawString(client.font, "Пусто", inventoryX, inventoryY + 12, 0xFF9BA7BB, true);
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_keystrokes");
                     if (MuhaModules.enabled("hud_keystrokes")) {
                         long window = client.getWindow().handle();
                         int baseX = 12;
@@ -312,7 +390,9 @@ public final class MuhaHud {
                             graphics.drawString(client.font, labels[i], textX, ys[i] + 5, 0xFFFFFFFF, false);
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_effects");
                     if (MuhaModules.enabled("hud_effects")) {
                         int effectsY = 8;
                         var effects = client.player.getActiveEffects();
@@ -329,7 +409,9 @@ public final class MuhaHud {
                             }
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "hud_keybinds");
                     if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_keybinds")) {
                         var binds = MuhaModules.activeBindLabels();
                         int bx = client.getWindow().getGuiScaledWidth() - 120;
@@ -345,7 +427,9 @@ public final class MuhaHud {
                             }
                         }
                     }
+                    endWidget(graphics);
 
+                    beginWidget(graphics, "better_near");
                     if (MuhaModules.enabled("better_near") && client.level != null) {
                         List<net.minecraft.client.player.AbstractClientPlayer> nearby = new ArrayList<>();
                         for (var other : client.level.players()) {
@@ -374,7 +458,7 @@ public final class MuhaHud {
                                     nearY, 0xFF9BA7BB, true);
                         }
                     }
-                    graphics.pose().popMatrix();
+                    endWidget(graphics);
                 }
         );
     }
