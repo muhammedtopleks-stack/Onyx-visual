@@ -20,6 +20,17 @@ public final class MuhaHud {
                     if (client.player == null || client.options.hideGui || client.screen != null) return;
 
                     int y = 8;
+                    if (MuhaModules.enabled("custom_crosshair")) {
+                        int centerX = client.getWindow().getGuiScaledWidth() / 2;
+                        int centerY = client.getWindow().getGuiScaledHeight() / 2;
+                        int color = MuhaModules.accentColor();
+                        graphics.fill(centerX - 1, centerY - 7, centerX + 1, centerY - 3, color);
+                        graphics.fill(centerX - 1, centerY + 3, centerX + 1, centerY + 7, color);
+                        graphics.fill(centerX - 7, centerY - 1, centerX - 3, centerY + 1, color);
+                        graphics.fill(centerX + 3, centerY - 1, centerX + 7, centerY + 1, color);
+                        graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFFFFFFFF);
+                    }
+
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
