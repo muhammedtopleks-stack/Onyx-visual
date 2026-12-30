@@ -31,6 +31,12 @@ public final class MuhaHud {
                         graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFFFFFFFF);
                     }
 
+                    if (MuhaModules.enabled("hud_clock")) {
+                        String clock = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+                        graphics.drawString(client.font, "TIME: " + clock, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
