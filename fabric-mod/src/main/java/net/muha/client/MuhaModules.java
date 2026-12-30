@@ -83,7 +83,7 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction"}) {
             int key = bind(id);
             if (key < 0) continue;
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
