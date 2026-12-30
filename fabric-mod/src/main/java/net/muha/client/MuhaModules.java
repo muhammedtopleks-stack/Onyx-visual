@@ -2,6 +2,8 @@ package net.muha.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +33,7 @@ public final class MuhaModules {
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
-    private static double previousGamma = -1;
+    private static boolean fullbrightEffectApplied;
     private static int previousFov = -1;
     private static Boolean previousViewBobbing;
     private static final Map<String, Integer> BINDS = new HashMap<>();
@@ -77,12 +79,17 @@ public final class MuhaModules {
             KEY_STATES.put(id, down);
             if (down && !wasDown && client.screen == null) toggle(id);
         }
-        if (fullbright) {
-            if (previousGamma < 0) previousGamma = client.options.gamma().get();
-            client.options.gamma().set(16.0);
-        } else if (previousGamma >= 0) {
-            client.options.gamma().set(previousGamma);
-            previousGamma = -1;
+        if (client.player != null && fullbright) {
+            if (!client.player.hasEffect(MobEffects.NIGHT_VISION)) {
+                client.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, true, false, false));
+                fullbrightEffectApplied = true;
+            }
+        } else if (client.player != null && fullbrightEffectApplied) {
+            MobEffectInstance currentNightVision = client.player.getEffect(MobEffects.NIGHT_VISION);
+            if (currentNightVision != null && currentNightVision.getDuration() <= 220 && !currentNightVision.isVisible()) {
+                client.player.removeEffect(MobEffects.NIGHT_VISION);
+            }
+            fullbrightEffectApplied = false;
         }
         if (zoom) {
             if (previousFov < 0) previousFov = client.options.fov().get();
