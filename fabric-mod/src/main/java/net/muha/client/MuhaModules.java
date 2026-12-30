@@ -36,6 +36,7 @@ public final class MuhaModules {
     private static boolean hudClock;
     private static boolean clearSky;
     private static boolean hudDirection;
+    private static boolean hudBiome;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -71,9 +72,10 @@ public final class MuhaModules {
         hudClock = Boolean.parseBoolean(SETTINGS.getProperty("hud_clock", "false"));
         clearSky = Boolean.parseBoolean(SETTINGS.getProperty("clear_sky", "false"));
         hudDirection = Boolean.parseBoolean(SETTINGS.getProperty("hud_direction", "false"));
+        hudBiome = Boolean.parseBoolean(SETTINGS.getProperty("hud_biome", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -162,6 +164,7 @@ public final class MuhaModules {
             case "hud_clock" -> hudClock;
             case "clear_sky" -> clearSky;
             case "hud_direction" -> hudDirection;
+            case "hud_biome" -> hudBiome;
             default -> false;
         };
     }
@@ -187,6 +190,7 @@ public final class MuhaModules {
             case "hud_clock" -> hudClock = !hudClock;
             case "clear_sky" -> clearSky = !clearSky;
             case "hud_direction" -> hudDirection = !hudDirection;
+            case "hud_biome" -> hudBiome = !hudBiome;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
