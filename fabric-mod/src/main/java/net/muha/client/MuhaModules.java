@@ -48,6 +48,9 @@ public final class MuhaModules {
     private static boolean hudSaturation;
     private static boolean maceSmash;
     private static boolean selfNametag;
+    private static boolean arrowSwap;
+    private static boolean pearlSwap;
+    private static boolean goldenAppleSwap;
     private static boolean streamerMode;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
@@ -96,10 +99,13 @@ public final class MuhaModules {
         hudSaturation = Boolean.parseBoolean(SETTINGS.getProperty("hud_saturation", "false"));
         maceSmash = Boolean.parseBoolean(SETTINGS.getProperty("mace_smash", "false"));
         selfNametag = Boolean.parseBoolean(SETTINGS.getProperty("self_nametag", "false"));
+        arrowSwap = Boolean.parseBoolean(SETTINGS.getProperty("arrow_swap", "false"));
+        pearlSwap = Boolean.parseBoolean(SETTINGS.getProperty("pearl_swap", "false"));
+        goldenAppleSwap = Boolean.parseBoolean(SETTINGS.getProperty("golden_apple_swap", "false"));
         streamerMode = Boolean.parseBoolean(SETTINGS.getProperty("streamer_mode", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "mace_smash", "self_nametag", "streamer_mode"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "mace_smash", "self_nametag", "streamer_mode", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -109,13 +115,18 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
             int key = bind(id);
             if (key < 0) continue;
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
             boolean wasDown = KEY_STATES.getOrDefault(id, false);
             KEY_STATES.put(id, down);
-            if (down && !wasDown && client.screen == null) toggle(id);
+            if (down && !wasDown && client.screen == null) {
+                if (id.equals("arrow_swap")) selectHotbarItem(client, net.minecraft.world.item.Items.ARROW);
+                else if (id.equals("pearl_swap")) selectHotbarItem(client, net.minecraft.world.item.Items.ENDER_PEARL);
+                else if (id.equals("golden_apple_swap")) selectHotbarItem(client, net.minecraft.world.item.Items.GOLDEN_APPLE);
+                else toggle(id);
+            }
         }
         if (clearSky && client.level != null) {
             client.level.setRainLevel(0.0F);
@@ -200,6 +211,9 @@ public final class MuhaModules {
             case "hud_saturation" -> hudSaturation;
             case "mace_smash" -> maceSmash;
             case "self_nametag" -> selfNametag;
+            case "arrow_swap" -> arrowSwap;
+            case "pearl_swap" -> pearlSwap;
+            case "golden_apple_swap" -> goldenAppleSwap;
             case "streamer_mode" -> streamerMode;
             default -> false;
         };
@@ -238,6 +252,9 @@ public final class MuhaModules {
             case "hud_saturation" -> hudSaturation = !hudSaturation;
             case "mace_smash" -> maceSmash = !maceSmash;
             case "self_nametag" -> selfNametag = !selfNametag;
+            case "arrow_swap" -> arrowSwap = !arrowSwap;
+            case "pearl_swap" -> pearlSwap = !pearlSwap;
+            case "golden_apple_swap" -> goldenAppleSwap = !goldenAppleSwap;
             case "streamer_mode" -> streamerMode = !streamerMode;
             default -> { return false; }
         }
@@ -247,11 +264,21 @@ public final class MuhaModules {
         return true;
     }
 
+    private static void selectHotbarItem(Minecraft client, net.minecraft.world.item.Item item) {
+        if (client.player == null || client.screen != null) return;
+        for (int slot = 0; slot < 9; slot++) {
+            if (client.player.getInventory().getItem(slot).is(item)) {
+                client.player.getInventory().setSelectedSlot(slot);
+                return;
+            }
+        }
+    }
+
     public static int bind(String id) { return BINDS.getOrDefault(id, -1); }
 
     public static String bindName(String id) {
         int key = bind(id);
-        if (key < 0) return "НЕТ";
+        if (key <= 0) return "НЕТ";
         String name = GLFW.glfwGetKeyName(key, 0);
         if (key == GLFW.GLFW_KEY_SPACE) return "ПРОБЕЛ";
         if (key == GLFW.GLFW_KEY_LEFT_SHIFT) return "ЛЕВ. SHIFT";
@@ -262,7 +289,8 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap").contains(id)) return;
+        if (key == 0) key = -1;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
