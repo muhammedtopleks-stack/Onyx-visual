@@ -62,6 +62,27 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("hud_experience")) {
+                        String line = "ОПЫТ: " + client.player.experienceLevel + " ур.  " + Math.round(client.player.experienceProgress * 100) + "%";
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
+                    if (MuhaModules.enabled("hud_air")) {
+                        int air = Math.max(0, client.player.getAirSupply());
+                        int maxAir = Math.max(1, client.player.getMaxAirSupply());
+                        String line = "ВОЗДУХ: " + Math.round(air * 100.0 / maxAir) + "%";
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
+                    if (MuhaModules.enabled("hud_saturation")) {
+                        float saturation = client.player.getFoodData().getSaturationLevel();
+                        String line = String.format(java.util.Locale.ROOT, "НАСЫЩЕНИЕ: %.1f", saturation);
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_health")) {
                         float health = client.player.getHealth();
                         float maxHealth = client.player.getMaxHealth();
