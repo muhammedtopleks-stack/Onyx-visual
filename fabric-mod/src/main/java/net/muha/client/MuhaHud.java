@@ -72,6 +72,28 @@ public final class MuhaHud {
     }
 
     public static void register() {
+        HudElementRegistry.replaceElement(
+                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR,
+                original -> (graphics, deltaTracker) -> {
+                    if (!MuhaModules.enabled("custom_crosshair")) original.render(graphics, deltaTracker);
+                }
+        );
+        HudElementRegistry.attachElementAfter(
+                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR,
+                Identifier.fromNamespaceAndPath("muha_client", "custom_crosshair"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!MuhaModules.enabled("custom_crosshair") || client.player == null || client.options.hideGui) return;
+                    int centerX = client.getWindow().getGuiScaledWidth() / 2;
+                    int centerY = client.getWindow().getGuiScaledHeight() / 2;
+                    int color = MuhaModules.accentColor();
+                    graphics.fill(centerX - 1, centerY - 7, centerX + 1, centerY - 3, color);
+                    graphics.fill(centerX - 1, centerY + 3, centerX + 1, centerY + 7, color);
+                    graphics.fill(centerX - 7, centerY - 1, centerX - 3, centerY + 1, color);
+                    graphics.fill(centerX + 3, centerY - 1, centerX + 7, centerY + 1, color);
+                    graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFFFFFFFF);
+                }
+        );
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("muha_client", "info_hud"),
                 (graphics, deltaTracker) -> {
@@ -98,17 +120,6 @@ public final class MuhaHud {
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
-                    if (MuhaModules.enabled("custom_crosshair")) {
-                        int centerX = client.getWindow().getGuiScaledWidth() / 2;
-                        int centerY = client.getWindow().getGuiScaledHeight() / 2;
-                        int color = MuhaModules.accentColor();
-                        graphics.fill(centerX - 1, centerY - 7, centerX + 1, centerY - 3, color);
-                        graphics.fill(centerX - 1, centerY + 3, centerX + 1, centerY + 7, color);
-                        graphics.fill(centerX - 7, centerY - 1, centerX - 3, centerY + 1, color);
-                        graphics.fill(centerX + 3, centerY - 1, centerX + 7, centerY + 1, color);
-                        graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFFFFFFFF);
-                    }
-
                     if (MuhaModules.enabled("hud_clock")) {
                         String clock = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
                         graphics.drawString(client.font, "TIME: " + clock, 8, y, MuhaModules.accentColor(), true);
@@ -226,21 +237,24 @@ public final class MuhaHud {
                     }
 
                     if (MuhaModules.enabled("hud_armor")) {
+                        int armorX = 8;
                         int armorY = 8;
-                        graphics.drawString(client.font, "ARMOR", 8, armorY, 0xFFB98BFF, true);
-                        armorY += 12;
-                        String[] slots = {"Ботинки", "Поножи", "Нагрудник", "Шлем"};
-                        int slotIndex = 0;
-                        for (var slot : new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD}) {
+                        net.minecraft.world.entity.EquipmentSlot[] slots = {
+                                net.minecraft.world.entity.EquipmentSlot.FEET,
+                                net.minecraft.world.entity.EquipmentSlot.LEGS,
+                                net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                net.minecraft.world.entity.EquipmentSlot.HEAD
+                        };
+                        for (var slot : slots) {
                             var stack = client.player.getItemBySlot(slot);
-                            int i = slotIndex++;
                             if (stack.isEmpty()) continue;
                             int percent = stack.isDamageableItem()
                                     ? Math.max(0, 100 - (int)Math.round(100.0 * stack.getDamageValue() / stack.getMaxDamage()))
                                     : 100;
-                            String line = slots[i] + ": " + percent + "%";
-                            graphics.drawString(client.font, line, 8, armorY, percent <= 20 ? 0xFFFF7777 : 0xFFFFFFFF, true);
-                            armorY += 11;
+                            graphics.renderItem(stack, armorX, armorY - 2);
+                            int textColor = percent <= 20 ? 0xFFFF7777 : (percent <= 50 ? 0xFFFFC46B : 0xFFFFFFFF);
+                            graphics.drawString(client.font, percent + "%", armorX + 20, armorY + 3, textColor, true);
+                            armorY += 20;
                         }
                     }
 
