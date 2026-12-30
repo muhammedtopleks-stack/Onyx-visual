@@ -18,6 +18,8 @@ public final class MuhaModules {
     private static boolean fullbright;
     private static boolean zoom;
     private static boolean noViewBobbing;
+    private static boolean autoSprint;
+    private static boolean autoSneak;
     private static String accentName = "purple";
     private static double previousGamma = -1;
     private static int previousFov = -1;
@@ -35,9 +37,11 @@ public final class MuhaModules {
         fullbright = Boolean.parseBoolean(SETTINGS.getProperty("fullbright", "false"));
         zoom = Boolean.parseBoolean(SETTINGS.getProperty("zoom", "false"));
         noViewBobbing = Boolean.parseBoolean(SETTINGS.getProperty("no_view_bobbing", "false"));
+        autoSprint = Boolean.parseBoolean(SETTINGS.getProperty("auto_sprint", "false"));
+        autoSneak = Boolean.parseBoolean(SETTINGS.getProperty("auto_sneak", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -69,6 +73,8 @@ public final class MuhaModules {
             client.options.fov().set(previousFov);
             previousFov = -1;
         }
+        client.options.keySprint().setDown(autoSprint);
+        client.options.keyShift().setDown(autoSneak);
         if (noViewBobbing) {
             if (previousViewBobbing == null) previousViewBobbing = client.options.bobView().get();
             client.options.bobView().set(false);
@@ -85,6 +91,8 @@ public final class MuhaModules {
             case "fullbright" -> fullbright;
             case "zoom" -> zoom;
             case "no_view_bobbing" -> noViewBobbing;
+            case "auto_sprint" -> autoSprint;
+            case "auto_sneak" -> autoSneak;
             default -> false;
         };
     }
@@ -94,6 +102,8 @@ public final class MuhaModules {
             case "fullbright" -> fullbright = !fullbright;
             case "zoom" -> zoom = !zoom;
             case "no_view_bobbing" -> noViewBobbing = !noViewBobbing;
+            case "auto_sprint" -> autoSprint = !autoSprint;
+            case "auto_sneak" -> autoSneak = !autoSneak;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -117,7 +127,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!enabled(id) && !java.util.Set.of("fullbright", "zoom", "no_view_bobbing").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
