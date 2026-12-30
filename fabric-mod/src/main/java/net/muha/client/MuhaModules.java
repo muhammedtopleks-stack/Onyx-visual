@@ -32,6 +32,7 @@ public final class MuhaModules {
     private static boolean hudCooldowns;
     private static boolean hudInventory;
     private static boolean hudKeystrokes;
+    private static boolean customCrosshair;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -63,9 +64,10 @@ public final class MuhaModules {
         hudCooldowns = Boolean.parseBoolean(SETTINGS.getProperty("hud_cooldowns", "false"));
         hudInventory = Boolean.parseBoolean(SETTINGS.getProperty("hud_inventory", "false"));
         hudKeystrokes = Boolean.parseBoolean(SETTINGS.getProperty("hud_keystrokes", "false"));
+        customCrosshair = Boolean.parseBoolean(SETTINGS.getProperty("custom_crosshair", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -75,7 +77,7 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_inventory"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_inventory", "custom_crosshair"}) {
             int key = bind(id);
             if (key < 0) continue;
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
@@ -146,6 +148,7 @@ public final class MuhaModules {
             case "hud_cooldowns" -> hudCooldowns;
             case "hud_inventory" -> hudInventory;
             case "hud_keystrokes" -> hudKeystrokes;
+            case "custom_crosshair" -> customCrosshair;
             default -> false;
         };
     }
@@ -167,6 +170,7 @@ public final class MuhaModules {
             case "hud_cooldowns" -> hudCooldowns = !hudCooldowns;
             case "hud_inventory" -> hudInventory = !hudInventory;
             case "hud_keystrokes" -> hudKeystrokes = !hudKeystrokes;
+            case "custom_crosshair" -> customCrosshair = !customCrosshair;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -190,7 +194,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
