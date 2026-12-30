@@ -51,6 +51,15 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("hud_biome") && client.level != null) {
+                        String biome = client.level.getBiome(client.player.blockPosition())
+                                .unwrapKey()
+                                .map(key -> key.location().getPath().replace('_', ' ').toUpperCase(java.util.Locale.ROOT))
+                                .orElse("НЕИЗВЕСТНО");
+                        graphics.drawString(client.font, "БИОМ: " + biome, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
