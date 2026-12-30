@@ -32,6 +32,8 @@ public final class MuhaMenuScreen extends Screen {
         add("no_view_bobbing", "Без покачивания камеры", "Отключает покачивание камеры во время движения.", "Визуалы");
         add("auto_sprint", "Авто-бег", "Удерживает клавишу бега, пока функция включена. Работает в обычном игровом управлении.", "Утилиты");
         add("auto_sneak", "Авто-шифт", "Удерживает клавишу приседания, пока функция включена.", "Утилиты");
+        add("hide_hud", "Скрыть интерфейс", "Скрывает стандартный HUD Minecraft. Отключите функцию, чтобы вернуть интерфейс.", "HUD");
+        add("disable_auto_jump", "Отключить авто-прыжок", "Отключает автоматический прыжок при столкновении с блоком и возвращает исходную настройку после выключения.", "Утилиты");
         add("accent_color", "Цвет интерфейса", "Выберите цвет акцента меню: фиолетовый, синий, бирюзовый и другие.", "Визуалы");
     }
 
@@ -195,7 +197,7 @@ public final class MuhaMenuScreen extends Screen {
                     if (my >= y - 6 && my <= y + 24) { category = CATEGORIES[i]; scroll = 0; return true; }
                 }
             }
-            int cx = left + 148, cw = panelWidth - 166;
+            int cx = left + 167, cw = panelWidth - 185;
             if (mx >= cx + 8 && mx <= cx + cw - 8) {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
