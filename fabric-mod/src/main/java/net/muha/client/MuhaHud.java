@@ -62,6 +62,28 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("hud_health")) {
+                        float health = client.player.getHealth();
+                        float maxHealth = client.player.getMaxHealth();
+                        String line = String.format(java.util.Locale.ROOT, "ЗДОРОВЬЕ: %.1f / %.1f", health, maxHealth);
+                        int color = health <= 6.0F ? 0xFFFF7777 : 0xFFFFFFFF;
+                        graphics.drawString(client.font, line, 8, y, color, true);
+                        y += 12;
+                    }
+                    if (MuhaModules.enabled("hud_hunger")) {
+                        int food = client.player.getFoodData().getFoodLevel();
+                        graphics.drawString(client.font, "ГОЛОД: " + food + " / 20", 8, y,
+                                food <= 6 ? 0xFFFFC46B : 0xFFFFFFFF, true);
+                        y += 12;
+                    }
+                    if (MuhaModules.enabled("hud_speed")) {
+                        var velocity = client.player.getDeltaMovement();
+                        double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
+                        graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "СКОРОСТЬ: %.2f м/с", speed),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_world_time") && client.level != null) {
                         long ticks = Math.floorMod(client.level.getDayTime(), 24000L);
                         int hours = (int)((ticks / 1000L + 6L) % 24L);
