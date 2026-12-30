@@ -324,8 +324,7 @@ public final class MuhaHud {
                                     ? Math.max(0, 100 - (int)Math.round(100.0 * stack.getDamageValue() / stack.getMaxDamage()))
                                     : 100;
                             graphics.renderItem(stack, armorX, armorY - 2);
-                            int textColor = percent <= 20 ? 0xFFFF7777 : (percent <= 50 ? 0xFFFFC46B : 0xFFFFFFFF);
-                            graphics.drawString(client.font, percent + "%", armorX + 20, armorY + 3, textColor, true);
+                            graphics.drawString(client.font, percent + "%", armorX + 20, armorY + 3, 0xFFFFFFFF, true);
                             armorY += 20;
                         }
                     }
