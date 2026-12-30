@@ -40,11 +40,11 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(590, width - 28);
-        panelHeight = Math.min(350, height - 28);
+        panelWidth = Math.min(650, width - 28);
+        panelHeight = Math.min(390, height - 28);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        search = new EditBox(font, left + 154, top + 17, Math.max(90, panelWidth - 300), 20, Component.literal("Поиск"));
+        search = new EditBox(font, left + 178, top + 17, Math.max(100, panelWidth - 430), 20, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск функций"));
         addRenderableWidget(search);
         scroll = 0;
@@ -75,7 +75,8 @@ public final class MuhaMenuScreen extends Screen {
         g.fill(left + 1, top + 43, left + panelWidth - 1, top + 49, 0xFF171D2B);
         round(g, left + 12, top + 12, 4, 27, 2, accent());
         g.drawString(font, "MUHA CLIENT", left + 25, top + 13, 0xFFF5F1FF, false);
-        g.drawString(font, "ВИЗУАЛЬНЫЙ КЛИЕНТ", left + 25, top + 27, 0xFF9BA7BD, false);
+        g.drawString(font, "v0.1  •  FABRIC", left + panelWidth - 222, top + 27, 0xFF78869D, false);
+        g.drawString(font, "CLIENT EDITION  •  FABRIC", left + 25, top + 27, 0xFF9BA7BD, false);
 
         int colorX = left + panelWidth - 132;
         round(g, colorX, top + 14, 82, 26, 8, 0xFF252D3E);
@@ -94,20 +95,20 @@ public final class MuhaMenuScreen extends Screen {
             }
         }
 
-        int sideW = 126;
-        round(g, left + 12, top + 58, sideW, panelHeight - 108, 11, 0xFF171E2C);
-        g.drawString(font, "РАЗДЕЛЫ", left + 22, top + 72, accent(), false);
+        int sideW = 145;
+        round(g, left + 12, top + 58, sideW, panelHeight - 108, 13, 0xFF171E2C);
+        g.drawString(font, "НАВИГАЦИЯ", left + 22, top + 72, accent(), false);
         for (int i = 0; i < CATEGORIES.length; i++) {
-            int y = top + 94 + i * 38;
+            int y = top + 96 + i * 39;
             boolean selected = category.equals(CATEGORIES[i]);
-            if (selected) round(g, left + 19, y - 5, sideW - 14, 29, 8, 0xFF303047);
+            if (selected) round(g, left + 19, y - 6, sideW - 14, 30, 9, 0xFF303047);
             if (selected) round(g, left + 19, y + 1, 3, 17, 2, accent());
             g.drawString(font, CATEGORIES[i], left + 31, y + 4, selected ? 0xFFFFFFFF : 0xFF9DA8BB, false);
         }
 
-        int cx = left + 148, cy = top + 65, cw = panelWidth - 166;
-        g.drawString(font, category, cx + 2, top + 70, accent(), false);
-        round(g, cx, top + 91, cw, panelHeight - 143, 12, 0xFF171E2B);
+        int cx = left + 167, cy = top + 65, cw = panelWidth - 185;
+        g.drawString(font, category.toUpperCase(Locale.ROOT), cx + 2, top + 70, accent(), false);
+        round(g, cx, top + 91, cw, panelHeight - 143, 14, 0xFF171E2B);
 
         List<Module> visible = new ArrayList<>();
         String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
@@ -119,7 +120,7 @@ public final class MuhaMenuScreen extends Screen {
         int maxRows = Math.max(1, (panelHeight - 168) / rowH);
         int maxScroll = Math.max(0, visible.size() - maxRows);
         scroll = Math.min(scroll, maxScroll);
-        hoveredDescription = visible.isEmpty() ? "В этом разделе пока нет готовых функций." : "Наведите на функцию, чтобы увидеть описание.";
+        hoveredDescription = visible.isEmpty() ? "Раздел подготовлен. Функции будут добавляться после реализации." : "Наведите на функцию, чтобы увидеть описание.";
         for (int i = scroll; i < visible.size() && i < scroll + maxRows; i++) {
             Module m = visible.get(i);
             int y = rowY + (i - scroll) * rowH;
@@ -143,7 +144,7 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, listeningBind ? "НАЖМИТЕ КЛАВИШУ..." : "БИНД: " + MuhaModules.bindName(settingsModule.id), left + 198, top + 182, 0xFFFFFFFF, false);
             g.drawString(font, "ПКМ по функции — настройки. ESC — закрыть окно.", left + 188, top + 220, 0xFFB2BBD0, false);
         }
-        g.drawString(font, "ЛКМ — вкл/выкл   •   ПКМ — настройки и бинды", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
+        g.drawString(font, "ЛКМ — переключить     ПКМ — настройки и бинд     RIGHT SHIFT — меню", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -151,7 +152,7 @@ public final class MuhaMenuScreen extends Screen {
         double mx = event.x(), my = event.y();
         int button = event.button();
         if (button == 1) {
-            int cx = left + 148, cw = panelWidth - 166;
+            int cx = left + 167, cw = panelWidth - 185;
             if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 101) {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
@@ -190,8 +191,8 @@ public final class MuhaMenuScreen extends Screen {
             }
             if (mx >= left + 15 && mx <= left + 140) {
                 for (int i = 0; i < CATEGORIES.length; i++) {
-                    int y = top + 89 + i * 38;
-                    if (my >= y - 5 && my <= y + 24) { category = CATEGORIES[i]; scroll = 0; return true; }
+                    int y = top + 91 + i * 39;
+                    if (my >= y - 6 && my <= y + 24) { category = CATEGORIES[i]; scroll = 0; return true; }
                 }
             }
             int cx = left + 148, cw = panelWidth - 166;
