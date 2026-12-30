@@ -12,6 +12,7 @@ public final class MuhaClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MuhaModules.load();
+        MuhaHud.register();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.muha_client.open_menu",
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
