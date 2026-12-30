@@ -54,6 +54,26 @@ public final class MuhaHud {
                         }
                     }
 
+                    if (MuhaModules.enabled("hud_cooldowns")) {
+                        int cooldownY = client.getWindow().getGuiScaledHeight() - 22;
+                        int cooldownX = 8;
+                        int shown = 0;
+                        for (int slot = 0; slot < 9; slot++) {
+                            var stack = client.player.getInventory().getItem(slot);
+                            if (stack.isEmpty()) continue;
+                            float remaining = client.player.getCooldowns().getCooldownPercent(stack.getItem(), 0.0F);
+                            if (remaining <= 0.001F) continue;
+                            String label = stack.getHoverName().getString() + "  " + Math.round(remaining * 100.0F) + "%";
+                            graphics.drawString(client.font, label, cooldownX, cooldownY - shown * 12,
+                                    0xFFFFC46B, true);
+                            shown++;
+                        }
+                        if (shown > 0) {
+                            graphics.drawString(client.font, "COOLDOWNS", cooldownX, cooldownY - shown * 12 - 13,
+                                    0xFFB98BFF, true);
+                        }
+                    }
+
                     if (MuhaModules.enabled("better_near") && client.level != null) {
                         List<net.minecraft.client.player.AbstractClientPlayer> nearby = new ArrayList<>();
                         for (var other : client.level.players()) {
