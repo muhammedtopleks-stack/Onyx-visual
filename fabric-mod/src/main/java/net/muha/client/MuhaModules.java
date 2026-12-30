@@ -73,8 +73,8 @@ public final class MuhaModules {
             client.options.fov().set(previousFov);
             previousFov = -1;
         }
-        client.options.keySprint().setDown(autoSprint);
-        client.options.keyShift().setDown(autoSneak);
+        client.options.keySprint().setDown(autoSprint && client.player != null && client.screen == null);
+        client.options.keyShift().setDown(autoSneak && client.player != null && client.screen == null);
         if (noViewBobbing) {
             if (previousViewBobbing == null) previousViewBobbing = client.options.bobView().get();
             client.options.bobView().set(false);
