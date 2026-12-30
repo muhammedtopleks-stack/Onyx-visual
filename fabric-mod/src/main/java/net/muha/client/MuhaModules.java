@@ -34,6 +34,7 @@ public final class MuhaModules {
     private static boolean hudKeystrokes;
     private static boolean customCrosshair;
     private static boolean hudClock;
+    private static boolean clearSky;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -67,6 +68,7 @@ public final class MuhaModules {
         hudKeystrokes = Boolean.parseBoolean(SETTINGS.getProperty("hud_keystrokes", "false"));
         customCrosshair = Boolean.parseBoolean(SETTINGS.getProperty("custom_crosshair", "false"));
         hudClock = Boolean.parseBoolean(SETTINGS.getProperty("hud_clock", "false"));
+        clearSky = Boolean.parseBoolean(SETTINGS.getProperty("clear_sky", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
         for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock"}) {
@@ -86,6 +88,10 @@ public final class MuhaModules {
             boolean wasDown = KEY_STATES.getOrDefault(id, false);
             KEY_STATES.put(id, down);
             if (down && !wasDown && client.screen == null) toggle(id);
+        }
+        if (clearSky && client.level != null) {
+            client.level.setRainLevel(0.0F);
+            client.level.setThunderLevel(0.0F);
         }
         if (client.player != null && fullbright) {
             if (!client.player.hasEffect(MobEffects.NIGHT_VISION)) {
@@ -152,6 +158,7 @@ public final class MuhaModules {
             case "hud_keystrokes" -> hudKeystrokes;
             case "custom_crosshair" -> customCrosshair;
             case "hud_clock" -> hudClock;
+            case "clear_sky" -> clearSky;
             default -> false;
         };
     }
@@ -175,6 +182,7 @@ public final class MuhaModules {
             case "hud_keystrokes" -> hudKeystrokes = !hudKeystrokes;
             case "custom_crosshair" -> customCrosshair = !customCrosshair;
             case "hud_clock" -> hudClock = !hudClock;
+            case "clear_sky" -> clearSky = !clearSky;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -198,7 +206,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
