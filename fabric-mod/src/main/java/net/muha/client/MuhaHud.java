@@ -62,6 +62,15 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("hud_world_time") && client.level != null) {
+                        long ticks = Math.floorMod(client.level.getDayTime(), 24000L);
+                        int hours = (int)((ticks / 1000L + 6L) % 24L);
+                        int minutes = (int)((ticks % 1000L) * 60L / 1000L);
+                        String worldTime = String.format(java.util.Locale.ROOT, "МИР: %02d:%02d", hours, minutes);
+                        graphics.drawString(client.font, worldTime, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
@@ -151,6 +160,39 @@ public final class MuhaHud {
                             graphics.fill(xs[i], ys[i], xs[i] + widths[i], ys[i] + 19, color);
                             int textX = xs[i] + (widths[i] - client.font.width(labels[i])) / 2;
                             graphics.drawString(client.font, labels[i], textX, ys[i] + 5, 0xFFFFFFFF, false);
+                        }
+                    }
+
+                    if (MuhaModules.enabled("hud_effects")) {
+                        int effectsY = 8;
+                        var effects = client.player.getActiveEffects();
+                        if (!effects.isEmpty()) {
+                            graphics.drawString(client.font, "ЭФФЕКТЫ", 8, effectsY, MuhaModules.accentColor(), true);
+                            effectsY += 12;
+                            for (var effect : effects) {
+                                String name = effect.getEffect().value().getDisplayName().getString();
+                                int duration = Math.max(0, effect.getDuration());
+                                String time = duration == 32767 ? "∞" : String.format(java.util.Locale.ROOT, "%d:%02d", duration / 1200, (duration / 20) % 60);
+                                graphics.drawString(client.font, name + "  " + time, 8, effectsY, 0xFFFFFFFF, true);
+                                effectsY += 11;
+                                if (effectsY > client.getWindow().getGuiScaledHeight() / 2) break;
+                            }
+                        }
+                    }
+
+                    if (MuhaModules.enabled("hud_keybinds")) {
+                        var binds = MuhaModules.activeBindLabels();
+                        int bx = client.getWindow().getGuiScaledWidth() - 120;
+                        int by = client.getWindow().getGuiScaledHeight() - 18 - binds.size() * 11;
+                        if (!binds.isEmpty()) {
+                            graphics.drawString(client.font, "KEYBINDS", bx, by - 13, MuhaModules.accentColor(), true);
+                            for (String bind : binds) {
+                                int split = bind.indexOf("|");
+                                String line = (split < 0 ? bind : bind.substring(0, split)) + "  [" + (split < 0 ? "" : bind.substring(split + 1)) + "]";
+                                if (client.font.width(line) > 116) line = line.substring(0, Math.min(line.length(), 18)) + "...";
+                                graphics.drawString(client.font, line, bx, by, 0xFFFFFFFF, true);
+                                by += 11;
+                            }
                         }
                     }
 
