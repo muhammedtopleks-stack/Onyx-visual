@@ -22,6 +22,9 @@ public final class MuhaModules {
     private static boolean autoSneak;
     private static boolean hideHud;
     private static boolean disableAutoJump;
+    private static boolean hudFps;
+    private static boolean hudCoordinates;
+    private static boolean hudPing;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -45,9 +48,12 @@ public final class MuhaModules {
         autoSneak = Boolean.parseBoolean(SETTINGS.getProperty("auto_sneak", "false"));
         hideHud = Boolean.parseBoolean(SETTINGS.getProperty("hide_hud", "false"));
         disableAutoJump = Boolean.parseBoolean(SETTINGS.getProperty("disable_auto_jump", "false"));
+        hudFps = Boolean.parseBoolean(SETTINGS.getProperty("hud_fps", "false"));
+        hudCoordinates = Boolean.parseBoolean(SETTINGS.getProperty("hud_coordinates", "false"));
+        hudPing = Boolean.parseBoolean(SETTINGS.getProperty("hud_ping", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -115,6 +121,9 @@ public final class MuhaModules {
             case "auto_sneak" -> autoSneak;
             case "hide_hud" -> hideHud;
             case "disable_auto_jump" -> disableAutoJump;
+            case "hud_fps" -> hudFps;
+            case "hud_coordinates" -> hudCoordinates;
+            case "hud_ping" -> hudPing;
             default -> false;
         };
     }
@@ -128,6 +137,9 @@ public final class MuhaModules {
             case "auto_sneak" -> autoSneak = !autoSneak;
             case "hide_hud" -> hideHud = !hideHud;
             case "disable_auto_jump" -> disableAutoJump = !disableAutoJump;
+            case "hud_fps" -> hudFps = !hudFps;
+            case "hud_coordinates" -> hudCoordinates = !hudCoordinates;
+            case "hud_ping" -> hudPing = !hudPing;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -151,7 +163,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
