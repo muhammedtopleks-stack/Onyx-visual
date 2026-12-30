@@ -75,6 +75,23 @@ public final class MuhaHud {
                         }
                     }
 
+                    if (MuhaModules.enabled("hud_inventory")) {
+                        int inventoryX = client.getWindow().getGuiScaledWidth() - 150;
+                        int inventoryY = client.getWindow().getGuiScaledHeight() - 92;
+                        graphics.drawString(client.font, "INVENTORY", inventoryX, inventoryY, 0xFFB98BFF, true);
+                        int shown = 0;
+                        for (int slot = 9; slot < 36 && shown < 6; slot++) {
+                            var stack = client.player.getInventory().getItem(slot);
+                            if (stack.isEmpty()) continue;
+                            String label = stack.getHoverName().getString() + " x" + stack.getCount();
+                            graphics.drawString(client.font, label, inventoryX, inventoryY + 12 + shown * 11, 0xFFFFFFFF, true);
+                            shown++;
+                        }
+                        if (shown == 0) {
+                            graphics.drawString(client.font, "Пусто", inventoryX, inventoryY + 12, 0xFF9BA7BB, true);
+                        }
+                    }
+
                     if (MuhaModules.enabled("better_near") && client.level != null) {
                         List<net.minecraft.client.player.AbstractClientPlayer> nearby = new ArrayList<>();
                         for (var other : client.level.players()) {
