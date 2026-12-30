@@ -150,8 +150,8 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, "Клавиша включения / выключения", left + 188, top + 151, 0xFFE9EAF2, false);
             round(g, left + 188, top + 171, 170, 30, 8, listeningBind ? accent() : 0xFF343F55);
             g.drawString(font, listeningBind ? "НАЖМИТЕ КЛАВИШУ..." : "БИНД: " + MuhaModules.bindName(settingsModule.id), left + 198, top + 182, 0xFFFFFFFF, false);
-            round(g, left + 367, top + 171, 92, 30, 8, 0xFF49313B);
-            g.drawString(font, "РАЗБИНД", left + 378, top + 182, 0xFFFFC1C8, false);
+            round(g, left + 367, top + 175, 66, 22, 6, 0xFF49313B);
+            g.drawString(font, "Разбинд", left + 374, top + 182, 0xFFFFC1C8, false);
             g.drawString(font, "Нажмите «Разбинд», чтобы убрать клавишу.", left + 188, top + 220, 0xFFB2BBD0, false);
         }
         g.drawString(font, "ЛКМ — переключить     ПКМ — настройки и бинд     RIGHT SHIFT — меню", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
@@ -184,7 +184,7 @@ public final class MuhaMenuScreen extends Screen {
             if (settingsModule != null) {
                 int bx = left + 188, by = top + 171;
                 if (mx >= bx && mx <= bx + 175 && my >= by && my <= by + 34) { listeningBind = true; return true; }
-                if (mx >= left + 367 && mx <= left + 459 && my >= by && my <= by + 34) {
+                if (mx >= left + 367 && mx <= left + 433 && my >= top + 175 && my <= top + 197) {
                     MuhaModules.setBind(settingsModule.id, 0);
                     listeningBind = false;
                     return true;
