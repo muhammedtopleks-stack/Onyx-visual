@@ -20,6 +20,18 @@ public final class MuhaHud {
                     if (client.player == null || client.options.hideGui || client.screen != null) return;
 
                     int y = 8;
+                    if (MuhaModules.enabled("self_nametag")) {
+                        String name = client.player.getName().getString();
+                        int x = (client.getWindow().getGuiScaledWidth() - client.font.width(name)) / 2;
+                        graphics.drawString(client.font, name, x, 8, MuhaModules.accentColor(), true);
+                    }
+                    if (MuhaModules.enabled("mace_smash")
+                            && (client.player.getMainHandItem().is(net.minecraft.world.item.Items.MACE)
+                            || client.player.getOffhandItem().is(net.minecraft.world.item.Items.MACE))) {
+                        String line = String.format(java.util.Locale.ROOT, "MACE DROP: %.1f", Math.max(0.0F, client.player.fallDistance));
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
                     if (MuhaModules.enabled("custom_crosshair")) {
                         int centerX = client.getWindow().getGuiScaledWidth() / 2;
                         int centerY = client.getWindow().getGuiScaledHeight() / 2;
@@ -51,7 +63,7 @@ public final class MuhaHud {
                         y += 12;
                     }
 
-                    if (MuhaModules.enabled("hud_biome") && client.level != null) {
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_biome") && client.level != null) {
                         String biome = client.level.getBiome(client.player.blockPosition())
                                 .unwrapKey()
                                 .map(Object::toString)
@@ -118,14 +130,14 @@ public final class MuhaHud {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
                     }
-                    if (MuhaModules.enabled("hud_ping")) {
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_ping")) {
                         var connection = client.getConnection();
                         var info = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
                         String ping = info == null ? "PING: --" : "PING: " + info.getLatency() + " ms";
                         graphics.drawString(client.font, ping, 8, y, 0xFFFFFFFF, true);
                         y += 12;
                     }
-                    if (MuhaModules.enabled("hud_coordinates")) {
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_coordinates")) {
                         var pos = client.player.position();
                         String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
                                 pos.x, pos.y, pos.z);
@@ -223,7 +235,7 @@ public final class MuhaHud {
                         }
                     }
 
-                    if (MuhaModules.enabled("hud_keybinds")) {
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_keybinds")) {
                         var binds = MuhaModules.activeBindLabels();
                         int bx = client.getWindow().getGuiScaledWidth() - 120;
                         int by = client.getWindow().getGuiScaledHeight() - 18 - binds.size() * 11;
