@@ -10,7 +10,55 @@ import org.lwjgl.glfw.GLFW;
 
 /** Small client HUD widgets: FPS, coordinates and server ping. */
 public final class MuhaHud {
+    private static final java.nio.file.Path POSITION_FILE =
+            net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("muha-hud-position.properties");
+    private static int dragOffsetX;
+    private static int dragOffsetY;
+    private static boolean dragging;
+
     private MuhaHud() {}
+
+    public static void loadPosition() {
+        java.util.Properties properties = new java.util.Properties();
+        if (java.nio.file.Files.exists(POSITION_FILE)) {
+            try (var in = java.nio.file.Files.newInputStream(POSITION_FILE)) {
+                properties.load(in);
+                dragOffsetX = Integer.parseInt(properties.getProperty("x", "0"));
+                dragOffsetY = Integer.parseInt(properties.getProperty("y", "0"));
+            } catch (Exception ignored) {
+                dragOffsetX = 0;
+                dragOffsetY = 0;
+            }
+        }
+    }
+
+    public static void beginDrag(double mouseX, double mouseY, int button) {
+        if (button != GLFW.GLFW_MOUSE_BUTTON_1) return;
+        if (mouseX >= dragOffsetX + 5 && mouseX <= dragOffsetX + 132
+                && mouseY >= dragOffsetY + 4 && mouseY <= dragOffsetY + 19) {
+            dragging = true;
+        }
+    }
+
+    public static void drag(double deltaX, double deltaY, int button) {
+        if (!dragging || button != GLFW.GLFW_MOUSE_BUTTON_1) return;
+        dragOffsetX += (int) Math.round(deltaX);
+        dragOffsetY += (int) Math.round(deltaY);
+    }
+
+    public static void endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        java.util.Properties properties = new java.util.Properties();
+        properties.setProperty("x", Integer.toString(dragOffsetX));
+        properties.setProperty("y", Integer.toString(dragOffsetY));
+        try {
+            java.nio.file.Files.createDirectories(POSITION_FILE.getParent());
+            try (var out = java.nio.file.Files.newOutputStream(POSITION_FILE)) {
+                properties.store(out, "Muha Client HUD position");
+            }
+        } catch (java.io.IOException ignored) { }
+    }
 
     private static int countItem(Minecraft client, net.minecraft.world.item.Item item) {
         int count = 0;
@@ -28,9 +76,16 @@ public final class MuhaHud {
                 Identifier.fromNamespaceAndPath("muha_client", "info_hud"),
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
-                    if (client.player == null || client.options.hideGui || client.screen != null) return;
+                    if (client.player == null || client.options.hideGui
+                            || (client.screen != null && !(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen))) return;
 
-                    int y = 8;
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(dragOffsetX, dragOffsetY, 0.0);
+                    if (client.screen instanceof net.minecraft.client.gui.screens.ChatScreen) {
+                        graphics.fill(5, 4, 132, 19, 0xCC171E2B);
+                        graphics.drawString(client.font, "HUD — ПЕРЕТАЩИ", 9, 8, 0xFFFFFFFF, false);
+                    }
+                    int y = 26;
                     if (MuhaModules.enabled("self_nametag")) {
                         String name = client.player.getName().getString();
                         int x = (client.getWindow().getGuiScaledWidth() - client.font.width(name)) / 2;
@@ -305,6 +360,7 @@ public final class MuhaHud {
                                     nearY, 0xFF9BA7BB, true);
                         }
                     }
+                    graphics.pose().popPose();
                 }
         );
     }
