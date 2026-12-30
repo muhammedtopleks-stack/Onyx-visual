@@ -37,6 +37,20 @@ public final class MuhaHud {
                         y += 12;
                     }
 
+                    if (MuhaModules.enabled("hud_direction")) {
+                        String direction = switch (client.player.getDirection()) {
+                            case NORTH -> "СЕВЕР";
+                            case SOUTH -> "ЮГ";
+                            case EAST -> "ВОСТОК";
+                            case WEST -> "ЗАПАД";
+                            default -> "—";
+                        };
+                        int degrees = Math.floorMod(Math.round(client.player.getYRot()), 360);
+                        graphics.drawString(client.font, "НАПРАВЛЕНИЕ: " + direction + "  " + degrees + "°",
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+
                     if (MuhaModules.enabled("hud_fps")) {
                         graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
                         y += 12;
