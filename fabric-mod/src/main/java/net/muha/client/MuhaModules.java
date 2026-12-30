@@ -25,6 +25,7 @@ public final class MuhaModules {
     private static boolean hudFps;
     private static boolean hudCoordinates;
     private static boolean hudPing;
+    private static boolean betterNear;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -51,9 +52,10 @@ public final class MuhaModules {
         hudFps = Boolean.parseBoolean(SETTINGS.getProperty("hud_fps", "false"));
         hudCoordinates = Boolean.parseBoolean(SETTINGS.getProperty("hud_coordinates", "false"));
         hudPing = Boolean.parseBoolean(SETTINGS.getProperty("hud_ping", "false"));
+        betterNear = Boolean.parseBoolean(SETTINGS.getProperty("better_near", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -124,6 +126,7 @@ public final class MuhaModules {
             case "hud_fps" -> hudFps;
             case "hud_coordinates" -> hudCoordinates;
             case "hud_ping" -> hudPing;
+            case "better_near" -> betterNear;
             default -> false;
         };
     }
@@ -140,6 +143,7 @@ public final class MuhaModules {
             case "hud_fps" -> hudFps = !hudFps;
             case "hud_coordinates" -> hudCoordinates = !hudCoordinates;
             case "hud_ping" -> hudPing = !hudPing;
+            case "better_near" -> betterNear = !betterNear;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
