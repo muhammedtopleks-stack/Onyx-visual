@@ -154,8 +154,13 @@ public final class MuhaMenuScreen extends Screen {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
                 for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-                int index = scroll + (int)((my - (top + 101)) / 39);
-                if (index >= 0 && index < visible.size() && my <= top + panelHeight - 40) {
+                int rowY = top + 101;
+                int relativeY = (int) my - rowY;
+                int index = scroll + relativeY / 39;
+                int withinRow = relativeY % 39;
+                int maxRows = Math.max(1, (panelHeight - 168) / 39);
+                if (relativeY >= 0 && withinRow <= 33 && index >= 0 && index < visible.size()
+                        && index < scroll + maxRows) {
                     Module m = visible.get(index);
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
@@ -192,8 +197,13 @@ public final class MuhaMenuScreen extends Screen {
                 List<Module> visible = new ArrayList<>();
                 String q = search.getValue().toLowerCase(Locale.ROOT).trim();
                 for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-                int index = scroll + (int)((my - (top + 98)) / 43);
-                if (my >= top + 101 && index >= 0 && index < visible.size()) {
+                int rowY = top + 101;
+                int relativeY = (int) my - rowY;
+                int index = scroll + relativeY / 39;
+                int withinRow = relativeY % 39;
+                int maxRows = Math.max(1, (panelHeight - 168) / 39);
+                if (relativeY >= 0 && withinRow <= 33 && index >= 0 && index < visible.size()
+                        && index < scroll + maxRows) {
                     Module m = visible.get(index);
                     if (m.id.equals("accent_color")) showColors = !showColors;
                     else MuhaModules.toggle(m.id);
