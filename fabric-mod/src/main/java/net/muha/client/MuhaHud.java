@@ -42,8 +42,9 @@ public final class MuhaHud {
                         graphics.drawString(client.font, "ARMOR", 8, armorY, 0xFFB98BFF, true);
                         armorY += 12;
                         String[] slots = {"Ботинки", "Поножи", "Нагрудник", "Шлем"};
-                        for (int i = 0; i < client.player.getInventory().armor.size(); i++) {
-                            var stack = client.player.getInventory().armor.get(i);
+                        int slotIndex = 0;
+                        for (var stack : client.player.getArmorSlots()) {
+                            int i = slotIndex++;
                             if (stack.isEmpty()) continue;
                             int percent = stack.isDamageableItem()
                                     ? Math.max(0, 100 - (int)Math.round(100.0 * stack.getDamageValue() / stack.getMaxDamage()))
@@ -61,7 +62,7 @@ public final class MuhaHud {
                         for (int slot = 0; slot < 9; slot++) {
                             var stack = client.player.getInventory().getItem(slot);
                             if (stack.isEmpty()) continue;
-                            float remaining = client.player.getCooldowns().getCooldownPercent(stack.getItem(), 0.0F);
+                            float remaining = client.player.getCooldowns().getCooldownPercent(stack, 0.0F);
                             if (remaining <= 0.001F) continue;
                             String label = stack.getHoverName().getString() + "  " + Math.round(remaining * 100.0F) + "%";
                             graphics.drawString(client.font, label, cooldownX, cooldownY - shown * 12,
