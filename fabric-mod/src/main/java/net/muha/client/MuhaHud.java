@@ -37,6 +37,23 @@ public final class MuhaHud {
                         graphics.drawString(client.font, coords, 8, y, 0xFFFFFFFF, true);
                     }
 
+                    if (MuhaModules.enabled("hud_armor")) {
+                        int armorY = 8;
+                        graphics.drawString(client.font, "ARMOR", 8, armorY, 0xFFB98BFF, true);
+                        armorY += 12;
+                        String[] slots = {"Ботинки", "Поножи", "Нагрудник", "Шлем"};
+                        for (int i = 0; i < client.player.getInventory().armor.size(); i++) {
+                            var stack = client.player.getInventory().armor.get(i);
+                            if (stack.isEmpty()) continue;
+                            int percent = stack.isDamageableItem()
+                                    ? Math.max(0, 100 - (int)Math.round(100.0 * stack.getDamageValue() / stack.getMaxDamage()))
+                                    : 100;
+                            String line = slots[i] + ": " + percent + "%";
+                            graphics.drawString(client.font, line, 8, armorY, percent <= 20 ? 0xFFFF7777 : 0xFFFFFFFF, true);
+                            armorY += 11;
+                        }
+                    }
+
                     if (MuhaModules.enabled("better_near") && client.level != null) {
                         List<net.minecraft.client.player.AbstractClientPlayer> nearby = new ArrayList<>();
                         for (var other : client.level.players()) {
