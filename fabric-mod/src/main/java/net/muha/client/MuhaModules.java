@@ -26,6 +26,7 @@ public final class MuhaModules {
     private static boolean hudCoordinates;
     private static boolean hudPing;
     private static boolean betterNear;
+    private static boolean hudArmor;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -53,9 +54,10 @@ public final class MuhaModules {
         hudCoordinates = Boolean.parseBoolean(SETTINGS.getProperty("hud_coordinates", "false"));
         hudPing = Boolean.parseBoolean(SETTINGS.getProperty("hud_ping", "false"));
         betterNear = Boolean.parseBoolean(SETTINGS.getProperty("better_near", "false"));
+        hudArmor = Boolean.parseBoolean(SETTINGS.getProperty("hud_armor", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -127,6 +129,7 @@ public final class MuhaModules {
             case "hud_coordinates" -> hudCoordinates;
             case "hud_ping" -> hudPing;
             case "better_near" -> betterNear;
+            case "hud_armor" -> hudArmor;
             default -> false;
         };
     }
@@ -144,6 +147,7 @@ public final class MuhaModules {
             case "hud_coordinates" -> hudCoordinates = !hudCoordinates;
             case "hud_ping" -> hudPing = !hudPing;
             case "better_near" -> betterNear = !betterNear;
+            case "hud_armor" -> hudArmor = !hudArmor;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -167,7 +171,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
