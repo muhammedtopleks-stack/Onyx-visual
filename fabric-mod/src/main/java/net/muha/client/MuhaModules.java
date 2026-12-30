@@ -37,6 +37,9 @@ public final class MuhaModules {
     private static boolean clearSky;
     private static boolean hudDirection;
     private static boolean hudBiome;
+    private static boolean hudWorldTime;
+    private static boolean hudEffects;
+    private static boolean hudKeybinds;
     private static Boolean previousHideGui;
     private static Boolean previousAutoJump;
     private static String accentName = "purple";
@@ -73,9 +76,12 @@ public final class MuhaModules {
         clearSky = Boolean.parseBoolean(SETTINGS.getProperty("clear_sky", "false"));
         hudDirection = Boolean.parseBoolean(SETTINGS.getProperty("hud_direction", "false"));
         hudBiome = Boolean.parseBoolean(SETTINGS.getProperty("hud_biome", "false"));
+        hudWorldTime = Boolean.parseBoolean(SETTINGS.getProperty("hud_world_time", "false"));
+        hudEffects = Boolean.parseBoolean(SETTINGS.getProperty("hud_effects", "false"));
+        hudKeybinds = Boolean.parseBoolean(SETTINGS.getProperty("hud_keybinds", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -85,7 +91,7 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds"}) {
             int key = bind(id);
             if (key < 0) continue;
             boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
@@ -165,6 +171,9 @@ public final class MuhaModules {
             case "clear_sky" -> clearSky;
             case "hud_direction" -> hudDirection;
             case "hud_biome" -> hudBiome;
+            case "hud_world_time" -> hudWorldTime;
+            case "hud_effects" -> hudEffects;
+            case "hud_keybinds" -> hudKeybinds;
             default -> false;
         };
     }
@@ -191,6 +200,9 @@ public final class MuhaModules {
             case "clear_sky" -> clearSky = !clearSky;
             case "hud_direction" -> hudDirection = !hudDirection;
             case "hud_biome" -> hudBiome = !hudBiome;
+            case "hud_world_time" -> hudWorldTime = !hudWorldTime;
+            case "hud_effects" -> hudEffects = !hudEffects;
+            case "hud_keybinds" -> hudKeybinds = !hudKeybinds;
             default -> { return false; }
         }
         SETTINGS.setProperty(id, Boolean.toString(enabled(id)));
@@ -214,11 +226,19 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction").contains(id)) return;
+        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds").contains(id)) return;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
         KEY_STATES.remove(id);
         save();
+    }
+
+    public static java.util.List<String> activeBindLabels() {
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds"}) {
+            if (enabled(id) && bind(id) > 0) labels.add(id + "|" + bindName(id));
+        }
+        return labels;
     }
 
     public static String accentName() { return accentName; }
