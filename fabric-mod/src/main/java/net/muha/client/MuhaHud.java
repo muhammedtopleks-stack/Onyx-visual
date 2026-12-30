@@ -3,6 +3,9 @@ package net.muha.client;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /** Small client HUD widgets: FPS, coordinates and server ping. */
 public final class MuhaHud {
@@ -32,6 +35,35 @@ public final class MuhaHud {
                         String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
                                 pos.x, pos.y, pos.z);
                         graphics.drawString(client.font, coords, 8, y, 0xFFFFFFFF, true);
+                    }
+
+                    if (MuhaModules.enabled("better_near") && client.level != null) {
+                        List<net.minecraft.client.player.AbstractClientPlayer> nearby = new ArrayList<>();
+                        for (var other : client.level.players()) {
+                            if (other == client.player || !other.isAlive() || other.isInvisible()) continue;
+                            if (client.player.distanceTo(other) > 64.0f) continue;
+                            if (client.player.hasLineOfSight(other)) nearby.add(other);
+                        }
+                        nearby.sort(Comparator.comparingDouble(client.player::distanceTo));
+                        int nearY = 8;
+                        graphics.drawString(client.font, "BETTER NEAR", client.getWindow().getGuiScaledWidth() - 112,
+                                nearY, 0xFFB98BFF, true);
+                        nearY += 12;
+                        int shown = 0;
+                        for (var other : nearby) {
+                            if (shown++ >= 5) break;
+                            int distance = Math.round(client.player.distanceTo(other));
+                            String line = other.getName().getString() + "  " + distance + "m";
+                            int x = client.getWindow().getGuiScaledWidth() - 8 - client.font.width(line);
+                            graphics.drawString(client.font, line, x, nearY, 0xFFFFFFFF, true);
+                            nearY += 11;
+                        }
+                        if (nearby.isEmpty()) {
+                            String empty = "Никого рядом";
+                            graphics.drawString(client.font, empty,
+                                    client.getWindow().getGuiScaledWidth() - 8 - client.font.width(empty),
+                                    nearY, 0xFF9BA7BB, true);
+                        }
                     }
                 }
         );
