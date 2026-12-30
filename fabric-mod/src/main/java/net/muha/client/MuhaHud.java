@@ -79,8 +79,8 @@ public final class MuhaHud {
                     if (client.player == null || client.options.hideGui
                             || (client.screen != null && !(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen))) return;
 
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(dragOffsetX, dragOffsetY, 0.0);
+                    graphics.pose().pushMatrix();
+                    graphics.pose().translate((float) dragOffsetX, (float) dragOffsetY);
                     if (client.screen instanceof net.minecraft.client.gui.screens.ChatScreen) {
                         graphics.fill(5, 4, 132, 19, 0xCC171E2B);
                         graphics.drawString(client.font, "HUD — ПЕРЕТАЩИ", 9, 8, 0xFFFFFFFF, false);
@@ -360,7 +360,7 @@ public final class MuhaHud {
                                     nearY, 0xFF9BA7BB, true);
                         }
                     }
-                    graphics.pose().popPose();
+                    graphics.pose().popMatrix();
                 }
         );
     }
