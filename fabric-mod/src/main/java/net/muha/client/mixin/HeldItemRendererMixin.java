@@ -44,7 +44,7 @@ public abstract class HeldItemRendererMixin {
         boolean active = net.muha.client.MuhaModules.enabled("animations")
                 || net.muha.client.MuhaModules.enabled("custom_hand")
                 || (net.muha.client.MuhaModules.enabled("custom_swords")
-                    && item.getItem() instanceof net.minecraft.world.item.SwordItem);
+                    && item.is(net.minecraft.tags.ItemTags.SWORDS));
         if (active) matrices.popPose();
     }
 }
