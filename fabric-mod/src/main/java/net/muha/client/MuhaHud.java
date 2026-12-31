@@ -29,6 +29,7 @@ public final class MuhaHud {
         map.put("hud_effects", new int[]{8, 8, 180, 100});
         map.put("hud_keybinds", new int[]{250, 200, 140, 100});
         map.put("better_near", new int[]{250, 8, 150, 90});
+        map.put("custom_crosshair", new int[]{0, 0, 16, 16});
         return map;
     }
 
@@ -69,8 +70,12 @@ public final class MuhaHud {
             int[] a = entry.getValue();
             int[] o = WIDGET_OFFSETS.getOrDefault(entry.getKey(), new int[]{0, 0});
             int x = a[0], y = a[1];
-            if (a[0] > 200) x = width - a[2] - 8;
-            if (a[1] > 160) y = height - a[3] - 8;
+            if (entry.getKey().equals("custom_crosshair")) { x = width / 2 - 8; y = height / 2 - 8; }
+            else {
+                if (a[0] > 200) x = width - a[2] - 8;
+                if (a[1] > 160) y = height - a[3] - 8;
+            }
+            if (!MuhaModules.enabled(entry.getKey())) continue;
             x += o[0]; y += o[1];
             if (mouseX >= x - 3 && mouseX <= x + a[2] && mouseY >= y - 3 && mouseY <= y + a[3]) {
                 double distance = Math.pow(mouseX - x, 2) + Math.pow(mouseY - y, 2);
@@ -128,6 +133,7 @@ public final class MuhaHud {
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
                     if (!MuhaModules.enabled("custom_crosshair") || client.player == null || client.options.hideGui) return;
+                    beginWidget(graphics, "custom_crosshair");
                     int centerX = client.getWindow().getGuiScaledWidth() / 2;
                     int centerY = client.getWindow().getGuiScaledHeight() / 2;
                     int color = MuhaModules.accentColor();
@@ -136,6 +142,7 @@ public final class MuhaHud {
                     graphics.fill(centerX - 7, centerY - 1, centerX - 3, centerY + 1, color);
                     graphics.fill(centerX + 3, centerY - 1, centerX + 7, centerY + 1, color);
                     graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFFFFFFFF);
+                    endWidget(graphics);
                 }
         );
         HudElementRegistry.addLast(
