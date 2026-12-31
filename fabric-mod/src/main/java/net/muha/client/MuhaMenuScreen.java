@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class MuhaMenuScreen extends Screen {
-    private static final String[] CATEGORIES = {"Визуалы", "HUD", "Утилиты", "Метки", "Друзья", "Конфиги"};
+    private static final String[] CATEGORIES = {"Визуалы", "HUD", "Метки", "Конфиги", "Друзья"};
     private static final String[] COLORS = {"purple", "blue", "cyan", "pink", "red", "green"};
     private static final int[] COLOR_VALUES = {0xFF9B5CFF, 0xFF579BFF, 0xFF43D6D0, 0xFFFF70B7, 0xFFFF6868, 0xFF71D69A};
     private final List<Module> modules = new ArrayList<>();
