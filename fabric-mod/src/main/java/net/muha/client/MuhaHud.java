@@ -19,8 +19,9 @@ public final class MuhaHud {
 
     private static java.util.Map<String, int[]> createAnchors() {
         java.util.Map<String, int[]> map = new java.util.LinkedHashMap<>();
-        String[] left = {"self_nametag","mace_smash","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_fps","hud_ping","hud_coordinates"};
+        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_fps","hud_ping","hud_coordinates"};
         for (int i = 0; i < left.length; i++) map.put(left[i], new int[]{8, 26 + i * 12, 190, 13});
+        map.put("mace_smash", new int[]{8, 38, 190, 13});
         map.put("hud_armor", new int[]{8, 8, 90, 80});
         map.put("hud_cooldowns", new int[]{8, 250, 190, 60});
         map.put("hud_inventory", new int[]{250, 250, 150, 90});
