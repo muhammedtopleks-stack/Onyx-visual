@@ -86,4 +86,47 @@ public final class MuhaHud {
     private static void drawHotkeys(class_310 c,class_332 g){int x=MuhaHudLayout.x("hotkeys"),y=MuhaHudLayout.y("hotkeys");long w=c.method_22683().method_4490();drawKey(g,c,w,"W",GLFW.GLFW_KEY_W,x+26,y);drawKey(g,c,w,"A",GLFW.GLFW_KEY_A,x,y+26);drawKey(g,c,w,"S",GLFW.GLFW_KEY_S,x+26,y+26);drawKey(g,c,w,"D",GLFW.GLFW_KEY_D,x+52,y+26);drawKey(g,c,w,"JUMP",GLFW.GLFW_KEY_SPACE,x,y+52);drawKey(g,c,w,"SHIFT",GLFW.GLFW_KEY_LEFT_SHIFT,x+40,y+52);drawKey(g,c,w,"CTRL",GLFW.GLFW_KEY_LEFT_CONTROL,x+80,y+52);MuhaHudLayout.bounds("hotkeys",126,74);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+128,y+76,0x995C3C91);}
     private static void drawKey(class_332 g,class_310 c,long w,String label,int key,int x,int y){boolean pressed=GLFW.glfwGetKey(w,key)==GLFW.GLFW_PRESS;int width=label.length()>2?label.length()*6+10:22;g.method_25294(x,y,x+width,y+20,pressed?0xFFE0C8FF:0xFF59657A);g.method_25294(x+1,y+1,x+width-1,y+19,pressed?0xFF7046B8:0xCC202939);int tw=c.field_1772.method_1727(label);g.method_51433(c.field_1772,label,x+(width-tw)/2,y+6,0xFFFFFFFF,true);}
     private static void drawNear(class_310 c,class_332 g){List<net.minecraft.class_742> near=new ArrayList<>();for(var p:c.field_1687.method_18456()){if(p==c.field_1724||!p.method_5805()||p.method_5767())continue;if(c.field_1724.method_5739(p)<=64.0f&&c.field_1724.method_6057(p))near.add(p);}near.sort(Comparator.comparingDouble(c.field_1724::method_5739));int x=MuhaHudLayout.x("near"),y=MuhaHudLayout.y("near"),width=c.field_1772.method_1727("BETTER NEAR");g.method_51433(c.field_1772,"BETTER NEAR",x,y,0xFFB98BFF,true);y+=12;int shown=0;for(var p:near){if(shown++>=5)break;String line=(MuhaFriends.isFriend(p.method_5667())?"★ ":"")+p.method_5477().getString()+"  "+Math.round(c.field_1724.method_5739(p))+"m";g.method_51433(c.field_1772,line,x,y,0xFFFFFFFF,true);width=Math.max(width,c.field_1772.method_1727(line));y+=11;}if(near.isEmpty()){String e="Никого рядом";g.method_51433(c.field_1772,e,x,y,0xFF9BA7BB,true);width=Math.max(width,c.field_1772.method_1727(e));y+=11;}MuhaHudLayout.bounds("near",width+4,y-MuhaHudLayout.y("near")+2);if(MuhaHudLayout.editing())g.method_25294(x-2,MuhaHudLayout.y("near")-2,x+width+2,y+2,0x995C3C91);}
+
+    private static void drawPotions(class_310 c,class_332 g){
+        int x=MuhaHudLayout.x("potions"),y=MuhaHudLayout.y("potions"),w=0;
+        g.method_51433(c.field_1772,"POTIONS",x,y,0xFFBFA0FF,true);y+=12;
+        int count=0;
+        for(var effect:c.field_1724.method_6026()){
+            if(count++>=8)break;
+            String name=effect.method_5579().method_55840().toString();
+            int ticks=effect.method_5584();
+            String time=String.format(java.util.Locale.ROOT,"%d:%02d",ticks/1200,(ticks/20)%60);
+            String line=name+"  "+time;
+            g.method_51433(c.field_1772,line,x,y,0xFFFFFFFF,true);
+            w=Math.max(w,c.field_1772.method_1727(line));y+=11;
+        }
+        if(count==0){g.method_51433(c.field_1772,"Нет эффектов",x,y,0xFF9BA7BB,true);y+=11;}
+        MuhaHudLayout.bounds("potions",Math.max(w,c.field_1772.method_1727("POTIONS"))+4,y-MuhaHudLayout.y("potions")+2);
+    }
+    private static void drawDirection(class_310 c,class_332 g){
+        float yaw=c.field_1724.method_36454();
+        float angle=(yaw%360+360)%360;
+        String dir=angle>=337.5||angle<22.5?"ЮГ":angle<67.5?"ЮЗ":angle<112.5?"ЗАПАД":angle<157.5?"СЗ":angle<202.5?"СЕВЕР":angle<247.5?"СВ":angle<292.5?"ВОСТОК":"ЮВ";
+        String line="DIRECTION: "+dir+" ("+Math.round(angle)+"°)";
+        draw(c,g,"direction",line,0xFFFFFFFF,c.field_1772.method_1727(line),10);
+    }
+    private static void drawBiome(class_310 c,class_332 g){
+        if(c.field_1687==null)return;
+        String biome=c.field_1687.method_23753(c.field_1724.method_24515()).method_55840().toString();
+        String line="BIOME: "+biome;
+        draw(c,g,"biome",line,0xFF9FE0B0,c.field_1772.method_1727(line),10);
+    }
+    private static void drawDurabilityAlert(class_310 c,class_332 g){
+        net.minecraft.class_1304[] slots={net.minecraft.class_1304.field_6166,net.minecraft.class_1304.field_6172,net.minecraft.class_1304.field_6174,net.minecraft.class_1304.field_6169};
+        List<String> low=new ArrayList<>();
+        for(var slot:slots){var stack=c.field_1724.method_6118(slot);int max=stack.method_7936();if(!stack.method_7960()&&max>0&&(max-stack.method_7919())*100/max<=20)low.add(stack.method_7909().method_7876().getString());}
+        if(!low.isEmpty()){String line="LOW DURABILITY: "+String.join(", ",low);draw(c,g,"durability_alert",line,0xFFFF7777,c.field_1772.method_1727(line),10);}
+    }
+    private static void drawTotems(class_310 c,class_332 g){
+        int count=0;var inventory=c.field_1724.method_31548();
+        for(int i=0;i<inventory.method_5439();i++){var stack=inventory.method_5438(i);if(stack.method_7909()==net.minecraft.class_1802.field_8288)count+=stack.method_7947();}
+        var offhand=c.field_1724.method_6079();if(offhand.method_7909()==net.minecraft.class_1802.field_8288)count+=offhand.method_7947();
+        String line="TOTEMS: "+count;
+        draw(c,g,"totem_counter",line,0xFFFFD66B,c.field_1772.method_1727(line),10);
+    }
 }
