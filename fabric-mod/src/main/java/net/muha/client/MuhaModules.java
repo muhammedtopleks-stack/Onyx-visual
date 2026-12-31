@@ -65,6 +65,7 @@ public final class MuhaModules {
     private MuhaModules() {}
 
     public static void load() {
+        SETTINGS.clear();
         if (Files.exists(FILE)) {
             try (var in = Files.newInputStream(FILE)) { SETTINGS.load(in); }
             catch (IOException ignored) { }
@@ -331,6 +332,30 @@ public final class MuhaModules {
         accentName = color;
         SETTINGS.setProperty("accent_color", color);
         save();
+    }
+
+
+    public static boolean saveProfile(String name) {
+        if (!name.matches("[A-Za-z0-9_ -]{1,24}")) return false;
+        try {
+            Path dir = FabricLoader.getInstance().getConfigDir().resolve("muha-profiles");
+            Files.createDirectories(dir);
+            try (var out = Files.newOutputStream(dir.resolve(name + ".properties"))) {
+                SETTINGS.store(out, "Muha Client profile");
+            }
+            return true;
+        } catch (IOException ignored) { return false; }
+    }
+
+    public static boolean loadProfile(String name) {
+        if (!name.matches("[A-Za-z0-9_ -]{1,24}")) return false;
+        Path profile = FabricLoader.getInstance().getConfigDir().resolve("muha-profiles").resolve(name + ".properties");
+        if (!Files.isRegularFile(profile)) return false;
+        try {
+            Files.copy(profile, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            load();
+            return true;
+        } catch (IOException ignored) { return false; }
     }
 
     private static void save() {
