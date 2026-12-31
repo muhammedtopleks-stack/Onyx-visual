@@ -57,7 +57,7 @@ public final class MuhaMenuScreen extends class_437 {
             if(MuhaModules.accentName().equals(COLOR_NAMES[i]))fill(g,x-1,top+44,11,1,0xFFFFFFFF);
         }
         fill(g,left+18,top+77,width-36,1,0xFF292A32);
-        if(settingsView)drawSettings(g,mx,my);
+        if(settingsView){if(tab<2)drawModules(g,mx,my);drawSettings(g,mx,my);}
         else if(tab<2)drawModules(g,mx,my);
         else drawUtilities(g,mx,my);
         fill(g,left+18,top+height-50,width-36,1,0xFF292A32);
@@ -103,26 +103,29 @@ public final class MuhaMenuScreen extends class_437 {
         action(g,x+w-108,y+176,94,"Сохранить",mx,my);
     }
     private void drawSettings(class_332 g,int mx,int my){
-        int i=indexOf(selectedId),x=left+24,w=width-48;
+        int i=indexOf(selectedId),x=left+width-286,w=264,y=top+88;
         if(i<0)return;
-        txt(g,NAMES[i].toUpperCase(Locale.ROOT),x,top+99,accent());
-        txt(g,DESC[i],x,top+119,0xFF92919B);
-        rounded(g,x,top+147,w,54,0xFF202127);
-        txt(g,"СОСТОЯНИЕ",x+14,top+158,0xFF85848F);
-        txt(g,MuhaModules.enabled(selectedId)?"ВКЛЮЧЕНО":"ВЫКЛЮЧЕНО",x+14,top+177,MuhaModules.enabled(selectedId)?accent():0xFFB2B0B9);
-        rounded(g,x,top+213,w,54,0xFF202127);
-        txt(g,"КЛАВИША",x+14,top+224,0xFF85848F);
-        txt(g,listening?"НАЖМИ КЛАВИШУ":MuhaModules.bindName(selectedId),x+14,top+243,listening?0xFFFFD16A:0xFFF0EFF4);
-        action(g,x,top+281,130,"Изменить бинд",mx,my);
-        action(g,x+140,top+281,120,"Сбросить бинд",mx,my);
+        rounded(g,x,y,w,Math.min(300,height-112),0xFF17191F);
+        rounded(g,x+1,y+1,w-2,38,0xFF25232D);
+        txt(g,"НАСТРОЙКИ",x+13,y+13,accent());
+        txt(g,NAMES[i],x+13,y+51,0xFFF3F1F6);
+        txt(g,DESC[i],x+13,y+69,0xFF92919B);
+        rounded(g,x+10,y+91,w-20,43,0xFF202127);
+        txt(g,"СОСТОЯНИЕ",x+21,y+99,0xFF85848F);
+        txt(g,MuhaModules.enabled(selectedId)?"ВКЛЮЧЕНО":"ВЫКЛЮЧЕНО",x+21,y+116,MuhaModules.enabled(selectedId)?accent():0xFFB2B0B9);
+        rounded(g,x+10,y+143,w-20,43,0xFF202127);
+        txt(g,"КЛАВИША",x+21,y+151,0xFF85848F);
+        txt(g,listening?"НАЖМИ КЛАВИШУ":MuhaModules.bindName(selectedId),x+21,y+168,listening?0xFFFFD16A:0xFFF0EFF4);
+        action(g,x+10,y+196,116,"Изменить бинд",mx,my);
+        action(g,x+134,y+196,120,"Сбросить бинд",mx,my);
         if(selectedId.equals("fullbright")){
-            rounded(g,x,top+312,w,50,0xFF202127);
-            txt(g,"ЯРКОСТЬ  "+MuhaModules.fullbrightLevel()+"%",x+14,top+320,0xFFF0EFF4);
-            int bx=x+14,by=top+344,bw=w-28;
+            rounded(g,x+10,y+229,w-20,43,0xFF202127);
+            txt(g,"ЯРКОСТЬ  "+MuhaModules.fullbrightLevel()+"%",x+21,y+237,0xFFF0EFF4);
+            int bx=x+21,by=y+257,bw=w-42;
             rounded(g,bx,by,bw,5,0xFF454650);
             rounded(g,bx,by,Math.max(3,bw*MuhaModules.fullbrightLevel()/100),5,accent());
         }
-        action(g,left+width-128,top+height-43,104,"← Назад",mx,my);
+        action(g,x+w-100,y+Math.min(276,height-143),90,"Назад",mx,my);
     }
     private void action(class_332 g,int x,int y,int w,String label,int mx,int my){
         rounded(g,x,y,w,25,mx>=x&&mx<=x+w&&my>=y&&my<=y+25?accent():0xFF34343D);
@@ -139,12 +142,13 @@ public final class MuhaMenuScreen extends class_437 {
         if(settingsView){
             if(button==1){settingsView=false;listening=false;return true;}
             if(button==0&&mx>=left+width-132&&my>=top+height-47&&my<=top+height-16){settingsView=false;listening=false;return true;}
-            if(button==0&&my>=top+281&&my<=top+309){
-                if(mx<x+135){listening=true;return true;}
+            if(button==0&&my>=top+284&&my<=top+310){
+                int sx=left+width-286+10;
+                if(mx<sx+120){listening=true;return true;}
                 MuhaModules.setBind(selectedId,-1);return true;
             }
-            if(button==0&&selectedId.equals("fullbright")&&my>=top+340&&my<=top+357){
-                int p=(int)Math.round((mx-(x+14))*100.0/Math.max(1,w-28));
+            if(button==0&&selectedId.equals("fullbright")&&my>=top+345&&my<=top+360){
+                int p=(int)Math.round((mx-(left+width-286+21))*100.0/Math.max(1,222));
                 MuhaModules.setFullbrightLevel(Math.max(1,Math.min(100,p)));return true;
             }
             return true;
@@ -153,7 +157,7 @@ public final class MuhaMenuScreen extends class_437 {
             int y=top+94;
             if(my>=y&&my<=y+70){if(mx>left+width-140)MuhaWaypoint.createAtPlayer();else MuhaWaypoint.clear();return true;}
             if(my>=y+78&&my<=y+148){if(mx>left+width-140)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
-            if(my>=y+156&&my<=y+226){if(mx>left+width-140)MuhaConfig.saveDefault();else MuhaConfig.loadDefault();return true;}
+            if(my>=y+156&&my<=y+226){MuhaConfig.saveDefault();return true;}
         }
         if(tab<2&&(button==0||button==1)){
             int x0=left+20,y0=top+91,gap=12,colW=(width-52)/2,rowH=47;
