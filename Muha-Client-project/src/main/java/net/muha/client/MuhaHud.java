@@ -22,10 +22,33 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_clock")){String t="TIME: "+java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));draw(c,g,"clock",t,0xFFBFA0FF,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("hud_armor"))drawArmor(c,g);
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
+            if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
         });
+    }
+    /** Compact target panel shown while the crosshair is on a living player or mob. */
+    private static void drawTargetHealth(class_310 c,class_332 g){
+        if(!(c.field_1765 instanceof net.minecraft.class_3966 hit))return;
+        if(!(hit.method_17782() instanceof net.minecraft.class_1309 target))return;
+        float health=Math.max(0.0F,target.method_6032());
+        float max=Math.max(1.0F,target.method_6063());
+        float ratio=Math.max(0.0F,Math.min(1.0F,health/max));
+        String name=target.method_5477().getString();
+        String hp=String.format(java.util.Locale.ROOT,"%.1f / %.1f HP",health,max);
+        int nameW=c.field_1772.method_1727(name),hpW=c.field_1772.method_1727(hp);
+        int width=Math.max(126,Math.max(nameW,hpW)+22),height=38;
+        int x=(c.method_22683().method_4486()-width)/2;
+        int y=c.method_22683().method_4502()/2+28;
+        g.method_25294(x,y,x+width,y+height,0xD9161922);
+        g.method_25294(x+1,y+1,x+width-1,y+height-1,0xB8202430);
+        g.method_51433(c.field_1772,name,x+9,y+6,0xFFF4F2F8,true);
+        g.method_51433(c.field_1772,hp,x+width-hpW-9,y+6,0xFFE5E1EC,true);
+        int bx=x+9,by=y+23,bw=width-18;
+        g.method_25294(bx,by,bx+bw,by+6,0xFF45434F);
+        int barColor=ratio>0.6F?0xFF72D69A:ratio>0.3F?0xFFFFC45C:0xFFFF6969;
+        if(ratio>0.0F)g.method_25294(bx,by,bx+Math.max(1,Math.round(bw*ratio)),by+6,barColor);
     }
     /** Pulse-style vertical armor list: helmet to boots, with durability percentage aligned on the right. */
     private static void drawArmor(class_310 c,class_332 g){
