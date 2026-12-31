@@ -10,9 +10,9 @@ import net.minecraft.class_437;
 /** Pulse-inspired compact two-column click GUI. */
 public final class MuhaMenuScreen extends class_437 {
     private static final String[] TABS={"Визуалы","HUD","Утилиты"};
-    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys"};
-    private static final String[] NAMES={"Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys"};
-    private static final String[] DESC={"Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш"};
+    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys","target_hud"};
+    private static final String[] NAMES={"Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys","Target HUD"};
+    private static final String[] DESC={"Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш","Здоровье цели под прицелом"};
     private static final int[] TAB={0,0,0,2,2,1,2,1,1,1,1,1,1,1};
     private static final String[] COLOR_NAMES={"purple","blue","cyan","pink","red","green"};
     private static final int[] COLORS={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
@@ -30,8 +30,9 @@ public final class MuhaMenuScreen extends class_437 {
     private void txt(class_332 g,String s,int x,int y,int c){g.method_51433(field_22793,s,x,y,c,false);}
     private void rounded(class_332 g,int x,int y,int w,int h,int c){
         if(w<4||h<4)return;
-        fill(g,x+4,y,w-8,h,c);fill(g,x,y+4,w,h-8,c);
-        fill(g,x+2,y+1,w-4,2,c);fill(g,x+2,y+h-3,w-4,2,c);
+        fill(g,x+9,y,w-18,h,c);fill(g,x,y+9,w,h-18,c);
+        fill(g,x+3,y+2,w-6,5,c);fill(g,x+3,y+h-7,w-6,5,c);
+        fill(g,x+6,y+1,w-12,1,c);fill(g,x+6,y+h-2,w-12,1,c);
     }
     @Override public void method_25394(class_332 g,int mx,int my,float delta){
         fill(g,0,0,field_22789,field_22790,0x99030810);
@@ -59,7 +60,7 @@ public final class MuhaMenuScreen extends class_437 {
         if(settingsView)drawSettings(g,mx,my);
         else if(tab<2)drawModules(g,mx,my);
         else drawUtilities(g,mx,my);
-        fill(g,left+18,top+height-34,width-36,1,0xFF292A32);
+        fill(g,left+18,top+height-50,width-36,1,0xFF292A32);
         txt(g,listening?"НАЖМИ КЛАВИШУ  ·  ESC ОТМЕНА":(settingsView?"НАСТРОЙКИ МОДУЛЯ  ·  ПКМ НАЗАД":"RIGHT SHIFT — ЗАКРЫТЬ  ·  ПКМ — НАСТРОЙКИ"),
             left+22,top+height-22,listening?0xFFFFD16A:0xFF777985);
     }
@@ -115,13 +116,13 @@ public final class MuhaMenuScreen extends class_437 {
         action(g,x,top+281,130,"Изменить бинд",mx,my);
         action(g,x+140,top+281,120,"Сбросить бинд",mx,my);
         if(selectedId.equals("fullbright")){
-            rounded(g,x,top+320,w,48,0xFF202127);
-            txt(g,"ЯРКОСТЬ  "+MuhaModules.fullbrightLevel()+"%",x+14,top+329,0xFFF0EFF4);
-            int bx=x+14,by=top+350,bw=w-28;
+            rounded(g,x,top+312,w,50,0xFF202127);
+            txt(g,"ЯРКОСТЬ  "+MuhaModules.fullbrightLevel()+"%",x+14,top+320,0xFFF0EFF4);
+            int bx=x+14,by=top+344,bw=w-28;
             rounded(g,bx,by,bw,5,0xFF454650);
             rounded(g,bx,by,Math.max(3,bw*MuhaModules.fullbrightLevel()/100),5,accent());
         }
-        action(g,x,top+height-72,104,"← Назад",mx,my);
+        action(g,left+width-128,top+height-43,104,"← Назад",mx,my);
     }
     private void action(class_332 g,int x,int y,int w,String label,int mx,int my){
         rounded(g,x,y,w,25,mx>=x&&mx<=x+w&&my>=y&&my<=y+25?accent():0xFF34343D);
@@ -137,12 +138,12 @@ public final class MuhaMenuScreen extends class_437 {
         int x=left+24,w=width-48;
         if(settingsView){
             if(button==1){settingsView=false;listening=false;return true;}
-            if(button==0&&my>=top+height-76&&my<=top+height-43){settingsView=false;listening=false;return true;}
+            if(button==0&&mx>=left+width-132&&my>=top+height-47&&my<=top+height-16){settingsView=false;listening=false;return true;}
             if(button==0&&my>=top+281&&my<=top+309){
                 if(mx<x+135){listening=true;return true;}
                 MuhaModules.setBind(selectedId,-1);return true;
             }
-            if(button==0&&selectedId.equals("fullbright")&&my>=top+346&&my<=top+360){
+            if(button==0&&selectedId.equals("fullbright")&&my>=top+340&&my<=top+357){
                 int p=(int)Math.round((mx-(x+14))*100.0/Math.max(1,w-28));
                 MuhaModules.setFullbrightLevel(Math.max(1,Math.min(100,p)));return true;
             }
@@ -177,6 +178,7 @@ public final class MuhaMenuScreen extends class_437 {
             if(MuhaModules.setBind(selectedId,key))listening=false;
             return true;
         }
+        if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE&&settingsView){settingsView=false;listening=false;return true;}
         return super.method_25404(event);
     }
     @Override public boolean method_25401(double mx,double my,double horizontal,double vertical){
