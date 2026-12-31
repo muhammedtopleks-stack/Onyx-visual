@@ -27,6 +27,8 @@ public final class MuhaMenuScreen extends Screen {
     private boolean listeningBind;
     private String hoveredDescription = "Выберите функцию.";
     private boolean showColors;
+    private boolean sortAlphabetically;
+    private boolean enabledOnly;
 
     private record Module(String id, String name, String description, String category) {}
 
@@ -126,10 +128,12 @@ public final class MuhaMenuScreen extends Screen {
             List<Module> result = new ArrayList<>();
             for (Module module : modules) {
                 if (module.category.equals(category)
+                        && (!enabledOnly || MuhaModules.enabled(module.id))
                         && (query.isEmpty() || searchIndex.getOrDefault(module.id, "").contains(query))) {
                     result.add(module);
                 }
             }
+            if (sortAlphabetically) result.sort(java.util.Comparator.comparing(Module::name, String.CASE_INSENSITIVE_ORDER));
             filteredCache = List.copyOf(result);
             cachedCategory = category;
             cachedQuery = query;
@@ -185,6 +189,10 @@ public final class MuhaMenuScreen extends Screen {
         g.drawString(font, category.toUpperCase(Locale.ROOT), cx + 2, top + 70, accent(), false);
         String activeLabel = "ВКЛЮЧЕНО: " + enabledCount();
         g.drawString(font, activeLabel, cx + cw - font.width(activeLabel) - 2, top + 70, 0xFF9BA7BB, false);
+        round(g, cx + cw - 186, top + 64, 38, 18, 6, sortAlphabetically ? accent() : 0xFF293346);
+        g.drawString(font, "A-Z", cx + cw - 179, top + 69, 0xFFFFFFFF, false);
+        round(g, cx + cw - 143, top + 64, 42, 18, 6, enabledOnly ? accent() : 0xFF293346);
+        g.drawString(font, "ВКЛ", cx + cw - 136, top + 69, 0xFFFFFFFF, false);
         round(g, cx, top + 91, cw, panelHeight - 143, 14, 0xFF171E2B);
 
         List<Module> visible = visibleModules();
@@ -320,6 +328,19 @@ public final class MuhaMenuScreen extends Screen {
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
                 }
+            }
+        }
+        if (button == 0 && mx >= left + 178 && mx <= left + 178 + Math.max(100, panelWidth - 430) && my >= top + 17 && my <= top + 37) {
+            int clearX = left + 178 + Math.max(100, panelWidth - 430) - 18;
+            if (mx >= clearX) { search.setValue(""); return true; }
+        }
+        if (button == 0) {
+            int cx = left + 167, cw = panelWidth - 185;
+            if (my >= top + 64 && my <= top + 84 && mx >= cx + cw - 188 && mx <= cx + cw - 145) {
+                sortAlphabetically = !sortAlphabetically; cachedQuery = null; return true;
+            }
+            if (my >= top + 64 && my <= top + 84 && mx >= cx + cw - 145 && mx <= cx + cw - 98) {
+                enabledOnly = !enabledOnly; cachedQuery = null; return true;
             }
         }
         if (button == 0 && category.equals("Конфиги")) {
