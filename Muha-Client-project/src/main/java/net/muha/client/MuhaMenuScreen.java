@@ -61,8 +61,8 @@ public final class MuhaMenuScreen extends class_437 {
         txt(g,"ЦВЕТ",left+width-144,top+77,0xFF78859A);
         for(int i=0;i<COLORS.length;i++){
             int cx=left+width-96+(i%3)*22,cy=top+69+(i/3)*18;
-            panel(g,cx,cy,cx+12,cy+12,COLOR_VALUES[i]);
-            if(MuhaModules.accentName().equals(COLORS[i])){panel(g,cx-3,cy-3,cx+15,cy-2,0xFFFFFFFF);panel(g,cx-3,cy+13,cx+15,cy+14,0xFFFFFFFF);}
+            panel(g,cx,cy,12,12,COLOR_VALUES[i]);
+            if(MuhaModules.accentName().equals(COLORS[i])){panel(g,cx-3,cy-3,18,1,0xFFFFFFFF);panel(g,cx-3,cy+14,18,1,0xFFFFFFFF);}
         }
         if(category==3){
             tile(g,x,top+126,contentW,94,"ТОЧКА МАРШРУТА",MuhaWaypoint.coordinates(),mx,my);
