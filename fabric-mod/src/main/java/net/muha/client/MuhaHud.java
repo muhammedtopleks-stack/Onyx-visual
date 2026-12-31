@@ -19,7 +19,7 @@ public final class MuhaHud {
 
     private static java.util.Map<String, int[]> createAnchors() {
         java.util.Map<String, int[]> map = new java.util.LinkedHashMap<>();
-        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_dimension","hud_chunk","hud_held_item","hud_durability","hud_day_counter","hud_fps","hud_ping","hud_coordinates"};
+        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_dimension","hud_chunk","hud_held_item","hud_durability","hud_day_counter","hud_absorption","hud_armor_points","hud_vertical_speed","hud_ground_status","hud_sprint_status","hud_fps","hud_ping","hud_coordinates"};
         for (int i = 0; i < left.length; i++) map.put(left[i], new int[]{8, 26 + i * 12, 190, 13});
         map.put("mace_smash", new int[]{8, 38, 190, 13});
         map.put("hud_armor", new int[]{8, 8, 90, 80});
@@ -333,6 +333,48 @@ public final class MuhaHud {
                         long day = Math.floorDiv(client.level.getDayTime(), 24000L) + 1L;
                         graphics.drawString(client.font, "ДЕНЬ МИРА: " + Math.max(1L, day), 8, y,
                                 MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_absorption");
+                    if (MuhaModules.enabled("hud_absorption")) {
+                        float absorption = client.player.getAbsorptionAmount();
+                        graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "ПОГЛОЩЕНИЕ: %.1f", absorption),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_armor_points");
+                    if (MuhaModules.enabled("hud_armor_points")) {
+                        graphics.drawString(client.font, "БРОНЯ: " + client.player.getArmorValue() + " очк.",
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_vertical_speed");
+                    if (MuhaModules.enabled("hud_vertical_speed")) {
+                        double verticalSpeed = client.player.getDeltaMovement().y * 20.0;
+                        graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "СКОРОСТЬ Y: %.2f м/с", verticalSpeed),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_ground_status");
+                    if (MuhaModules.enabled("hud_ground_status")) {
+                        String status = client.player.onGround() ? "НА ЗЕМЛЕ" : "В ВОЗДУХЕ";
+                        graphics.drawString(client.font, "СТАТУС: " + status, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_sprint_status");
+                    if (MuhaModules.enabled("hud_sprint_status")) {
+                        String status = client.player.isSprinting() ? "БЕГ: ВКЛ" : "БЕГ: ВЫКЛ";
+                        graphics.drawString(client.font, status, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
                     endWidget(graphics);
