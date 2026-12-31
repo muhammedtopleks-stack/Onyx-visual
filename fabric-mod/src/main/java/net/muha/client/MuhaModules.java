@@ -354,7 +354,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter").contains(id)) return;
+        if (!java.util.Set.of("animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "custom_world", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter").contains(id)) return;
         if (key == 0) key = -1;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
@@ -364,7 +364,7 @@ public final class MuhaModules {
 
     public static java.util.List<String> activeBindLabels() {
         java.util.List<String> labels = new java.util.ArrayList<>();
-        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter"}) {
+        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "custom_world", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter"}) {
             if (enabled(id) && bind(id) != -1 && bind(id) != 0) labels.add(id + "|" + bindName(id));
         }
         return labels;
