@@ -15,6 +15,10 @@ public final class MuhaMenuScreen extends Screen {
     private static final String[] COLORS = {"purple", "blue", "cyan", "pink", "red", "green"};
     private static final int[] COLOR_VALUES = {0xFF9B5CFF, 0xFF579BFF, 0xFF43D6D0, 0xFFFF70B7, 0xFFFF6868, 0xFF71D69A};
     private final List<Module> modules = new ArrayList<>();
+    private final java.util.Map<String, String> searchIndex = new java.util.HashMap<>();
+    private List<Module> filteredCache = List.of();
+    private String cachedCategory = "";
+    private String cachedQuery = null;
     private EditBox search;
     private int left, top, panelWidth, panelHeight, scroll;
     private float smoothScroll, scrollTarget;
@@ -70,7 +74,10 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     private void add(String id, String name, String description, String category) {
-        modules.add(new Module(id, name, description, category));
+        Module module = new Module(id, name, description, category);
+        modules.add(module);
+        searchIndex.put(id, (name + " " + description).toLowerCase(Locale.ROOT));
+        cachedQuery = null;
     }
 
     @Override protected void init() {
@@ -103,6 +110,26 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     private int accent() { return MuhaModules.accentColor(); }
+    private List<Module> visibleModules() {
+        String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
+        if (!category.equals(cachedCategory) || !query.equals(cachedQuery)) {
+            List<Module> result = new ArrayList<>();
+            for (Module module : modules) {
+                if (module.category.equals(category)
+                        && (query.isEmpty() || searchIndex.getOrDefault(module.id, "").contains(query))) {
+                    result.add(module);
+                }
+            }
+            filteredCache = List.copyOf(result);
+            cachedCategory = category;
+            cachedQuery = query;
+            scrollTarget = 0;
+            smoothScroll = 0;
+            scroll = 0;
+        }
+        return filteredCache;
+    }
+
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x99060A12);
@@ -146,11 +173,7 @@ public final class MuhaMenuScreen extends Screen {
         g.drawString(font, category.toUpperCase(Locale.ROOT), cx + 2, top + 70, accent(), false);
         round(g, cx, top + 91, cw, panelHeight - 143, 14, 0xFF171E2B);
 
-        List<Module> visible = new ArrayList<>();
-        String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
-        for (Module m : modules) {
-            if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
-        }
+        List<Module> visible = visibleModules();
 
         int rowY = top + 101, rowH = 39;
         int listBottom = top + panelHeight - 62;
@@ -259,9 +282,7 @@ public final class MuhaMenuScreen extends Screen {
         if (button == 1) {
             int cx = left + 167, cw = panelWidth - 185;
             if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 101) {
-                List<Module> visible = new ArrayList<>();
-                String q = search.getValue().toLowerCase(Locale.ROOT).trim();
-                for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) visible.add(m);
+                List<Module> visible = visibleModules();
                 int rowY = top + 101;
                 int relativeY = (int) my - rowY;
                 int index = scroll + relativeY / 39;
@@ -408,9 +429,7 @@ public final class MuhaMenuScreen extends Screen {
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         scrollTarget = Math.max(0, scrollTarget - (float)verticalAmount * 2.4F);
         int maxRows = Math.max(1, (panelHeight - 168) / 39);
-        int count = 0;
-        String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
-        for (Module m : modules) if (m.category.equals(category) && (q.isEmpty() || (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q))) count++;
+        int count = visibleModules().size();
         scrollTarget = Math.min(scrollTarget, Math.max(0, count - maxRows));
         return true;
     }
