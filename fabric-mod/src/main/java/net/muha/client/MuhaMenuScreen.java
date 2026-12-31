@@ -303,6 +303,10 @@ public final class MuhaMenuScreen extends Screen {
         }
         g.drawString(font, "ЛКМ — переключить     ПКМ — настройки и бинд     RIGHT SHIFT — меню", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
+        if (search != null && !search.getValue().isEmpty()) {
+            int clearX = left + 178 + Math.max(100, panelWidth - 430) - 16;
+            g.drawString(font, "×", clearX, top + 22, 0xFFB9C5D9, false);
+        }
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
