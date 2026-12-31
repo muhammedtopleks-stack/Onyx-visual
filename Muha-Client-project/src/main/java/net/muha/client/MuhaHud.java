@@ -24,15 +24,6 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
-            if(MuhaModules.enabled("hud_direction"))drawDirection(c,g);
-            if(MuhaModules.enabled("hud_biome"))drawBiome(c,g);
-            if(MuhaModules.enabled("hud_durability_alert"))drawDurabilityAlert(c,g);
-            if(MuhaModules.enabled("hud_totem_counter"))drawTotems(c,g);
-            if(MuhaModules.enabled("hud_health"))drawHealth(c,g);
-            if(MuhaModules.enabled("hud_speed"))drawSpeed(c,g);
-            if(MuhaModules.enabled("hud_mainhand"))drawItem(c,g,"mainhand",c.field_1724.method_6047(),"MAIN HAND");
-            if(MuhaModules.enabled("hud_offhand"))drawItem(c,g,"offhand",c.field_1724.method_6079(),"OFFHAND");
-            if(MuhaModules.enabled("hud_food"))drawFood(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
@@ -108,52 +99,13 @@ public final class MuhaHud {
         if(count==0){g.method_51433(c.field_1772,"Нет эффектов",x,y,0xFF9BA7BB,true);y+=11;}
         MuhaHudLayout.bounds("potions",Math.max(w,c.field_1772.method_1727("POTIONS"))+4,y-MuhaHudLayout.y("potions")+2);
     }
-    private static void drawDirection(class_310 c,class_332 g){
-        float yaw=c.field_1724.method_36454();
-        float angle=(yaw%360+360)%360;
-        String dir=angle>=337.5||angle<22.5?"ЮГ":angle<67.5?"ЮЗ":angle<112.5?"ЗАПАД":angle<157.5?"СЗ":angle<202.5?"СЕВЕР":angle<247.5?"СВ":angle<292.5?"ВОСТОК":"ЮВ";
-        String line="DIRECTION: "+dir+" ("+Math.round(angle)+"°)";
-        draw(c,g,"direction",line,0xFFFFFFFF,c.field_1772.method_1727(line),10);
-    }
-    private static void drawBiome(class_310 c,class_332 g){
-        if(c.field_1687==null)return;
-        String biome=c.field_1687.method_23753(c.field_1724.method_24515()).method_55840().toString();
-        String line="BIOME: "+biome;
-        draw(c,g,"biome",line,0xFF9FE0B0,c.field_1772.method_1727(line),10);
-    }
-    private static void drawDurabilityAlert(class_310 c,class_332 g){
-        net.minecraft.class_1304[] slots={net.minecraft.class_1304.field_6166,net.minecraft.class_1304.field_6172,net.minecraft.class_1304.field_6174,net.minecraft.class_1304.field_6169};
-        List<String> low=new ArrayList<>();
-        for(var slot:slots){var stack=c.field_1724.method_6118(slot);int max=stack.method_7936();if(!stack.method_7960()&&max>0&&(max-stack.method_7919())*100/max<=20)low.add(stack.method_7909().method_7876());}
-        if(!low.isEmpty()){String line="LOW DURABILITY: "+String.join(", ",low);draw(c,g,"durability_alert",line,0xFFFF7777,c.field_1772.method_1727(line),10);}
-    }
-    private static void drawTotems(class_310 c,class_332 g){
-        int count=0;var inventory=c.field_1724.method_31548();
-        for(int i=0;i<inventory.method_5439();i++){var stack=inventory.method_5438(i);if(stack.method_7909()==net.minecraft.class_1802.field_8288)count+=stack.method_7947();}
-        var offhand=c.field_1724.method_6079();if(offhand.method_7909()==net.minecraft.class_1802.field_8288)count+=offhand.method_7947();
-        String line="TOTEMS: "+count;
-        draw(c,g,"totem_counter",line,0xFFFFD66B,c.field_1772.method_1727(line),10);
-    }
 
-    private static void drawHealth(class_310 c,class_332 g){
-        float hp=c.field_1724.method_6032(),max=Math.max(1.0F,c.field_1724.method_6063());
-        String line=String.format(java.util.Locale.ROOT,"HEALTH: %.1f / %.1f",hp,max);
-        draw(c,g,"health",line,hp/max<=0.25F?0xFFFF7777:0xFFFF8C9B,c.field_1772.method_1727(line),10);
-    }
-    private static void drawSpeed(class_310 c,class_332 g){
-        var v=c.field_1724.method_18798();
-        double speed=Math.sqrt(v.field_1352*v.field_1352+v.field_1350*v.field_1350)*20.0;
-        String line=String.format(java.util.Locale.ROOT,"SPEED: %.2f m/s",speed);
-        draw(c,g,"speed",line,0xFF8BD8FF,c.field_1772.method_1727(line),10);
-    }
-    private static void drawItem(class_310 c,class_332 g,String id,net.minecraft.class_1799 stack,String label){
-        String name=stack.method_7960()?"Пусто":stack.method_7964().getString();
-        String line=label+": "+name+(stack.method_7960()?"":" x"+stack.method_7947());
-        draw(c,g,id,line,0xFFFFFFFF,c.field_1772.method_1727(line),10);
-    }
-    private static void drawFood(class_310 c,class_332 g){
-        var hunger=c.field_1724.method_7344();
-        String line="FOOD: "+hunger.method_7586()+"/20  SAT: "+String.format(java.util.Locale.ROOT,"%.1f",hunger.method_7589());
-        draw(c,g,"food",line,0xFFFFC66D,c.field_1772.method_1727(line),10);
-    }
+
+
+
+
+
+
+
+
 }
