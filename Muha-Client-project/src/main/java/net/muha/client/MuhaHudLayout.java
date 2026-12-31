@@ -24,7 +24,7 @@ public final class MuhaHudLayout {
     private record Point(int x,int y){} private record Size(int w,int h){}
     private MuhaHudLayout(){}
     public static void load(){DATA.clear();POINTS.clear();SIZES.clear();dragging=null;editMode=false;wasF8=false;wasLeft=false;if(Files.exists(FILE))try(var in=Files.newInputStream(FILE)){DATA.load(in);}catch(IOException ignored){DATA.clear();}
-        putDefault("fps",8,8);putDefault("ping",8,22);putDefault("coordinates",8,36);putDefault("clock",8,50);putDefault("armor",8,64);putDefault("hotkeys",8,90);putDefault("near",8,170);putDefault("waypoint",8,196);}
+        putDefault("fps",8,8);putDefault("ping",8,22);putDefault("coordinates",8,36);putDefault("clock",8,50);putDefault("armor",8,64);putDefault("hotkeys",8,90);putDefault("near",8,170);putDefault("waypoint",8,196);putDefault("potions",8,220);putDefault("direction",8,320);putDefault("biome",8,334);putDefault("durability",8,348);putDefault("totems",8,400);}
     private static void putDefault(String id,int x,int y){POINTS.put(id,new Point(parse(id+".x",x),parse(id+".y",y)));}
     private static int parse(String k,int d){try{return clamp(Integer.parseInt(DATA.getProperty(k,Integer.toString(d))),0,100000);}catch(NumberFormatException e){return d;}}
     public static int x(String id){return POINTS.getOrDefault(id,new Point(8,8)).x();}public static int y(String id){return POINTS.getOrDefault(id,new Point(8,8)).y();}public static boolean editing(){return editMode;}
@@ -46,7 +46,7 @@ public final class MuhaHudLayout {
         for(var e:new java.util.ArrayList<>(POINTS.entrySet())){Size s=SIZES.get(e.getKey());if(s==null)continue;Point p=e.getValue();int nx=clamp(p.x(),0,Math.max(0,sw-s.w())),ny=clamp(p.y(),0,Math.max(0,sh-s.h()));if(nx!=p.x()||ny!=p.y()){POINTS.put(e.getKey(),new Point(nx,ny));moved=true;}}
         if(moved)save();double sx=ww.get(0)<=0?1:(double)sw/ww.get(0),sy=wh.get(0)<=0?1:(double)sh/wh.get(0);double mx=mxBuf.get(0)*sx,my=myBuf.get(0)*sy;
         boolean left=GLFW.glfwGetMouseButton(window,GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
-        if(left&&!wasLeft){String[] ids={"waypoint","near","hotkeys","armor","clock","coordinates","ping","fps"};for(String id:ids){Point p=POINTS.get(id);Size s=SIZES.get(id);if(p!=null&&s!=null&&mx>=p.x()&&mx<=p.x()+s.w()&&my>=p.y()&&my<=p.y()+s.h()){dragging=id;dragX=mx-p.x();dragY=my-p.y();break;}}}
+        if(left&&!wasLeft){String[] ids={"potions","durability","totems","biome","direction","waypoint","near","hotkeys","armor","clock","coordinates","ping","fps"};for(String id:ids){Point p=POINTS.get(id);Size s=SIZES.get(id);if(p!=null&&s!=null&&mx>=p.x()&&mx<=p.x()+s.w()&&my>=p.y()&&my<=p.y()+s.h()){dragging=id;dragX=mx-p.x();dragY=my-p.y();break;}}}
         if(dragging!=null){Size s=SIZES.get(dragging);if(s==null)dragging=null;else if(left){int maxX=Math.max(0,c.method_22683().method_4486()-s.w()),maxY=Math.max(0,c.method_22683().method_4502()-s.h());POINTS.put(dragging,new Point(clamp((int)Math.round(mx-dragX),0,maxX),clamp((int)Math.round(my-dragY),0,maxY)));}}
         if(!left&&wasLeft&&dragging!=null){save();dragging=null;}wasLeft=left;
     }
