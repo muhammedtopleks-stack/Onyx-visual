@@ -23,6 +23,11 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_armor"))drawArmor(c,g);
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
+            if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
+            if(MuhaModules.enabled("hud_direction"))drawDirection(c,g);
+            if(MuhaModules.enabled("hud_biome"))drawBiome(c,g);
+            if(MuhaModules.enabled("hud_durability_alert"))drawDurabilityAlert(c,g);
+            if(MuhaModules.enabled("hud_totem_counter"))drawTotems(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
