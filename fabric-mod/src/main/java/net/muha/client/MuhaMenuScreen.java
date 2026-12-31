@@ -110,6 +110,16 @@ public final class MuhaMenuScreen extends Screen {
     }
 
     private int accent() { return MuhaModules.accentColor(); }
+    private int enabledCount() {
+        int count = 0;
+        for (Module module : modules) if (!module.id.equals("accent_color") && MuhaModules.enabled(module.id)) count++;
+        return count;
+    }
+    private int categoryCount(String name) {
+        int count = 0;
+        for (Module module : modules) if (module.category.equals(name)) count++;
+        return count;
+    }
     private List<Module> visibleModules() {
         String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
         if (!category.equals(cachedCategory) || !query.equals(cachedQuery)) {
@@ -167,10 +177,14 @@ public final class MuhaMenuScreen extends Screen {
             if (selected) round(g, left + 19, y - 6, sideW - 14, 30, 9, 0xFF303047);
             if (selected) round(g, left + 19, y + 1, 3, 17, 2, accent());
             g.drawString(font, CATEGORIES[i], left + 31, y + 4, selected ? 0xFFFFFFFF : 0xFF9DA8BB, false);
+            String categoryTotal = Integer.toString(categoryCount(CATEGORIES[i]));
+            g.drawString(font, categoryTotal, left + 19 + sideW - 34 - font.width(categoryTotal), y + 4, selected ? accent() : 0xFF68758B, false);
         }
 
         int cx = left + 167, cy = top + 65, cw = panelWidth - 185;
         g.drawString(font, category.toUpperCase(Locale.ROOT), cx + 2, top + 70, accent(), false);
+        String activeLabel = "ВКЛЮЧЕНО: " + enabledCount();
+        g.drawString(font, activeLabel, cx + cw - font.width(activeLabel) - 2, top + 70, 0xFF9BA7BB, false);
         round(g, cx, top + 91, cw, panelHeight - 143, 14, 0xFF171E2B);
 
         List<Module> visible = visibleModules();
@@ -234,7 +248,11 @@ public final class MuhaMenuScreen extends Screen {
         scrollTarget = Math.max(0, Math.min(scrollTarget, maxScroll));
         smoothScroll += (scrollTarget - smoothScroll) * Math.min(1.0F, Math.max(0.12F, delta * 0.28F));
         scroll = Math.max(0, Math.min(maxScroll, (int)Math.floor(smoothScroll)));
-        hoveredDescription = visible.isEmpty() ? "Раздел подготовлен. Функции будут добавляться после реализации." : "Наведите на функцию, чтобы увидеть описание.";
+        hoveredDescription = visible.isEmpty() ? "По запросу ничего не найдено. Измени поисковый запрос." : "Наведите на функцию, чтобы увидеть описание.";
+        if (visible.isEmpty()) {
+            String emptyText = "Ничего не найдено";
+            g.drawString(font, emptyText, cx + (cw - font.width(emptyText)) / 2, rowY + 44, 0xFF9BA7BB, false);
+        }
         for (int i = scroll; i < visible.size() && i < scroll + maxRows; i++) {
             Module m = visible.get(i);
             int y = rowY + Math.round((i - smoothScroll) * rowH);
