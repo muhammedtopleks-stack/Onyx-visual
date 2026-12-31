@@ -130,7 +130,7 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
+        for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
             int key = bind(id);
             if (key == -1) continue;
             boolean down = key <= -2
@@ -340,7 +340,7 @@ public final class MuhaModules {
     public static java.util.List<String> activeBindLabels() {
         java.util.List<String> labels = new java.util.ArrayList<>();
         for (String id : new String[] {"fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter"}) {
-            if (enabled(id) && bind(id) > 0) labels.add(id + "|" + bindName(id));
+            if (enabled(id) && bind(id) != -1 && bind(id) != 0) labels.add(id + "|" + bindName(id));
         }
         return labels;
     }
