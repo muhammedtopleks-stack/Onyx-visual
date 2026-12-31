@@ -269,7 +269,7 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, listeningBind ? "НАЖМИТЕ КЛАВИШУ..." : "БИНД: " + MuhaModules.bindName(settingsModule.id), left + 198, top + 182, 0xFFFFFFFF, false);
             round(g, left + 367, top + 175, 66, 22, 6, 0xFF49313B);
             g.drawString(font, "Разбинд", left + 374, top + 182, 0xFFFFC1C8, false);
-            g.drawString(font, "Нажмите «Разбинд», чтобы убрать клавишу.", left + 188, top + 220, 0xFFB2BBD0, false);
+            g.drawString(font, "Нажмите клавишу или кнопку мыши для бинда.", left + 188, top + 220, 0xFFB2BBD0, false);
         }
         }
         g.drawString(font, "ЛКМ — переключить     ПКМ — настройки и бинд     RIGHT SHIFT — меню", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
@@ -279,6 +279,11 @@ public final class MuhaMenuScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         int button = event.button();
+        if (listeningBind && settingsModule != null) {
+            MuhaModules.setBind(settingsModule.id, -(button + 2));
+            listeningBind = false;
+            return true;
+        }
         if (button == 1) {
             int cx = left + 167, cw = panelWidth - 185;
             if (mx >= cx + 8 && mx <= cx + cw - 8 && my >= top + 101) {
