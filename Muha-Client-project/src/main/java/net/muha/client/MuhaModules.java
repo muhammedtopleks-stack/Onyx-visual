@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MuhaModules {
     private static final Properties SETTINGS=new Properties();
     private static final Path FILE=FabricLoader.getInstance().getConfigDir().resolve("muha-client.properties");
-    private static boolean fullbright,zoom,noViewBobbing,autoSprint,autoSneak,hideHud,disableAutoJump,hudFps,hudCoordinates,hudPing,betterNear,hudArmor,hudClock,hudHotkeys,targetHud,hudPotions,hudDirection,hudBiome,hudDurabilityAlert,hudTotemCounter,hudHealth,hudSpeed,hudMainhand,hudOffhand,hudFood;
+    private static boolean fullbright,zoom,noViewBobbing,autoSprint,autoSneak,hideHud,disableAutoJump,hudFps,hudCoordinates,hudPing,betterNear,hudArmor,hudClock,hudHotkeys,targetHud,hudPotions;
     private static Boolean previousHideGui,previousAutoJump,previousViewBobbing;
     private static String accentName="purple";
     private static int fullbrightLevel=100;
@@ -23,7 +23,7 @@ public final class MuhaModules {
     private static boolean sprintKeyForced,sneakKeyForced;
     private static final Map<String,Integer> BINDS=new HashMap<>();
     private static final Map<String,Boolean> KEY_STATES=new HashMap<>();
-    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_coordinates","hud_ping","better_near","hud_armor","hud_clock","hud_hotkeys","target_hud","hud_potions","hud_direction","hud_biome","hud_durability_alert","hud_totem_counter","hud_health","hud_speed","hud_mainhand","hud_offhand","hud_food"};
+    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_coordinates","hud_ping","better_near","hud_armor","hud_clock","hud_hotkeys","target_hud","hud_potions"};
     private MuhaModules(){}
     public static void load(){
         SETTINGS.clear();BINDS.clear();KEY_STATES.clear();
@@ -35,11 +35,7 @@ public final class MuhaModules {
         hudCoordinates=Boolean.parseBoolean(SETTINGS.getProperty("hud_coordinates","false"));hudPing=Boolean.parseBoolean(SETTINGS.getProperty("hud_ping","false"));
         betterNear=Boolean.parseBoolean(SETTINGS.getProperty("better_near","false"));hudArmor=Boolean.parseBoolean(SETTINGS.getProperty("hud_armor","false"));
         hudClock=Boolean.parseBoolean(SETTINGS.getProperty("hud_clock","false"));hudHotkeys=Boolean.parseBoolean(SETTINGS.getProperty("hud_hotkeys","false"));targetHud=Boolean.parseBoolean(SETTINGS.getProperty("target_hud","true"));
-        hudPotions=Boolean.parseBoolean(SETTINGS.getProperty("hud_potions","false"));hudDirection=Boolean.parseBoolean(SETTINGS.getProperty("hud_direction","false"));
-        hudBiome=Boolean.parseBoolean(SETTINGS.getProperty("hud_biome","false"));hudDurabilityAlert=Boolean.parseBoolean(SETTINGS.getProperty("hud_durability_alert","false"));
-        hudTotemCounter=Boolean.parseBoolean(SETTINGS.getProperty("hud_totem_counter","false"));
-        hudHealth=Boolean.parseBoolean(SETTINGS.getProperty("hud_health","false"));hudSpeed=Boolean.parseBoolean(SETTINGS.getProperty("hud_speed","false"));
-        hudMainhand=Boolean.parseBoolean(SETTINGS.getProperty("hud_mainhand","false"));hudOffhand=Boolean.parseBoolean(SETTINGS.getProperty("hud_offhand","false"));hudFood=Boolean.parseBoolean(SETTINGS.getProperty("hud_food","false"));
+        hudPotions=Boolean.parseBoolean(SETTINGS.getProperty("hud_potions","false"));
         accentName=SETTINGS.getProperty("accent_color","purple");if(!java.util.Set.of("purple","blue","cyan","pink","red","green").contains(accentName))accentName="purple";
         java.util.Set<Integer> used=new java.util.HashSet<>();
         for(String id:IDS){int key=-1;try{key=Integer.parseInt(SETTINGS.getProperty("bind."+id,"-1"));}catch(NumberFormatException ignored){}
@@ -71,9 +67,9 @@ public final class MuhaModules {
     public static int fullbrightLevel(){return fullbrightLevel;}
     public static void setFullbrightLevel(int level){fullbrightLevel=Math.max(1,Math.min(100,level));SETTINGS.setProperty("fullbright_level",Integer.toString(fullbrightLevel));save();}
     public static boolean enabled(String id){return switch(id){
-        case "fullbright"->fullbright;case "zoom"->zoom;case "no_view_bobbing"->noViewBobbing;case "auto_sprint"->autoSprint;case "auto_sneak"->autoSneak;case "hide_hud"->hideHud;case "disable_auto_jump"->disableAutoJump;case "hud_fps"->hudFps;case "hud_coordinates"->hudCoordinates;case "hud_ping"->hudPing;case "better_near"->betterNear;case "hud_armor"->hudArmor;case "hud_clock"->hudClock;case "hud_hotkeys"->hudHotkeys;case "target_hud"->targetHud;case "hud_potions"->hudPotions;case "hud_direction"->hudDirection;case "hud_biome"->hudBiome;case "hud_durability_alert"->hudDurabilityAlert;case "hud_totem_counter"->hudTotemCounter;case "hud_health"->hudHealth;case "hud_speed"->hudSpeed;case "hud_mainhand"->hudMainhand;case "hud_offhand"->hudOffhand;case "hud_food"->hudFood;default->false;};}
+        case "fullbright"->fullbright;case "zoom"->zoom;case "no_view_bobbing"->noViewBobbing;case "auto_sprint"->autoSprint;case "auto_sneak"->autoSneak;case "hide_hud"->hideHud;case "disable_auto_jump"->disableAutoJump;case "hud_fps"->hudFps;case "hud_coordinates"->hudCoordinates;case "hud_ping"->hudPing;case "better_near"->betterNear;case "hud_armor"->hudArmor;case "hud_clock"->hudClock;case "hud_hotkeys"->hudHotkeys;case "target_hud"->targetHud;case "hud_potions"->hudPotions;default->false;};}
     public static boolean toggle(String id){
-        switch(id){case "fullbright"->fullbright=!fullbright;case "zoom"->zoom=!zoom;case "no_view_bobbing"->noViewBobbing=!noViewBobbing;case "auto_sprint"->autoSprint=!autoSprint;case "auto_sneak"->autoSneak=!autoSneak;case "hide_hud"->hideHud=!hideHud;case "disable_auto_jump"->disableAutoJump=!disableAutoJump;case "hud_fps"->hudFps=!hudFps;case "hud_coordinates"->hudCoordinates=!hudCoordinates;case "hud_ping"->hudPing=!hudPing;case "better_near"->betterNear=!betterNear;case "hud_armor"->hudArmor=!hudArmor;case "hud_clock"->hudClock=!hudClock;case "hud_hotkeys"->hudHotkeys=!hudHotkeys;case "target_hud"->targetHud=!targetHud;case "hud_potions"->hudPotions=!hudPotions;case "hud_direction"->hudDirection=!hudDirection;case "hud_biome"->hudBiome=!hudBiome;case "hud_durability_alert"->hudDurabilityAlert=!hudDurabilityAlert;case "hud_totem_counter"->hudTotemCounter=!hudTotemCounter;case "hud_health"->hudHealth=!hudHealth;case "hud_speed"->hudSpeed=!hudSpeed;case "hud_mainhand"->hudMainhand=!hudMainhand;case "hud_offhand"->hudOffhand=!hudOffhand;case "hud_food"->hudFood=!hudFood;default->{return false;}}
+        switch(id){case "fullbright"->fullbright=!fullbright;case "zoom"->zoom=!zoom;case "no_view_bobbing"->noViewBobbing=!noViewBobbing;case "auto_sprint"->autoSprint=!autoSprint;case "auto_sneak"->autoSneak=!autoSneak;case "hide_hud"->hideHud=!hideHud;case "disable_auto_jump"->disableAutoJump=!disableAutoJump;case "hud_fps"->hudFps=!hudFps;case "hud_coordinates"->hudCoordinates=!hudCoordinates;case "hud_ping"->hudPing=!hudPing;case "better_near"->betterNear=!betterNear;case "hud_armor"->hudArmor=!hudArmor;case "hud_clock"->hudClock=!hudClock;case "hud_hotkeys"->hudHotkeys=!hudHotkeys;case "target_hud"->targetHud=!targetHud;case "hud_potions"->hudPotions=!hudPotions;default->{return false;}}
         SETTINGS.setProperty(id,Boolean.toString(enabled(id)));save();tick(class_310.method_1551());return true;
     }
     public static int bind(String id){return BINDS.getOrDefault(id,-1);}
