@@ -41,7 +41,7 @@ public final class MuhaVisualFeatures {
             Player player = client.player;
             if (player == null || client.level == null || player.isSpectator()) return;
 
-            Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+            Vec3 camera = client.gameRenderer.getMainCamera().position();
             double px = player.getX() - camera.x;
             double py = player.getY() + player.getBbHeight() + 0.12 - camera.y;
             double pz = player.getZ() - camera.z;
@@ -51,7 +51,7 @@ public final class MuhaVisualFeatures {
 
             PoseStack matrices = context.matrices();
             matrices.pushPose();
-            VertexConsumer lines = context.consumers().getBuffer(RenderType.lines());
+            VertexConsumer lines = context.consumers().getBuffer(RenderTypes.LINES);
             PoseStack.Pose pose = matrices.last();
             lines.setLineWidth(2.0F);
             int segments = 48;
