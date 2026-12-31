@@ -18,7 +18,8 @@ public final class MuhaMenuScreen extends class_437 {
     private static final int[] COLORS={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
     private int left,top,width,height,tab,scroll;
     private String selectedId="";
-    private boolean settingsView,listening;
+    private boolean settingsView,listening,friendInput;
+    private String friendName="";
     public MuhaMenuScreen(){super(class_2561.method_43470("Muha Client"));}
     @Override protected void method_25426(){
         width=Math.min(610,Math.max(360,field_22789-28));
@@ -60,6 +61,7 @@ public final class MuhaMenuScreen extends class_437 {
         if(settingsView){if(tab<2)drawModules(g,mx,my);drawSettings(g,mx,my);}
         else if(tab<2)drawModules(g,mx,my);
         else drawUtilities(g,mx,my);
+        if(friendInput)drawFriendDialog(g,mx,my);
         fill(g,left+18,top+height-50,width-36,1,0xFF292A32);
         txt(g,listening?"НАЖМИ КЛАВИШУ  ·  ESC ОТМЕНА":(settingsView?"НАСТРОЙКИ МОДУЛЯ  ·  ПКМ НАЗАД":"RIGHT SHIFT — ЗАКРЫТЬ  ·  ПКМ — НАСТРОЙКИ"),
             left+22,top+height-22,listening?0xFFFFD16A:0xFF777985);
@@ -104,6 +106,17 @@ public final class MuhaMenuScreen extends class_437 {
         txt(g,MuhaConfig.status(),x+14,y+190,0xFF8B8995);
         action(g,x+w-108,y+176,94,"Сохранить",mx,my);
     }
+    private void drawFriendDialog(class_332 g,int mx,int my){
+        int w=300,h=142,x=left+(width-w)/2,y=top+(height-h)/2;
+        fill(g,0,0,field_22789,field_22790,0x99000000);
+        rounded(g,x,y,w,h,0xFF17191F);
+        txt(g,"ДОБАВИТЬ ДРУГА",x+16,y+17,accent());
+        txt(g,"Введи точный ник игрока онлайн:",x+16,y+43,0xFFB7B5C0);
+        rounded(g,x+14,y+59,w-28,28,0xFF292B35);
+        txt(g,friendName.isEmpty()?"Ник игрока...":friendName+((System.currentTimeMillis()/500%2==0)?"_":""),x+23,y+69,friendName.isEmpty()?0xFF777985:0xFFF3F1F6);
+        action(g,x+14,y+101,126,"Добавить",mx,my);
+        action(g,x+160,y+101,126,"Отмена",mx,my);
+    }
     private void drawSettings(class_332 g,int mx,int my){
         int i=indexOf(selectedId),x=left+width-286,w=264,y=top+88;
         if(i<0)return;
@@ -136,6 +149,17 @@ public final class MuhaMenuScreen extends class_437 {
     private int indexOf(String id){for(int i=0;i<IDS.length;i++)if(IDS[i].equals(id))return i;return -1;}
     @Override public boolean method_25402(class_11909 event,boolean doubleClick){
         double mx=event.comp_4798(),my=event.comp_4799();int button=event.method_74245();
+        if(friendInput){
+            if(button==0){
+                int dw=300,dh=142,dx=left+(width-dw)/2,dy=top+(height-dh)/2;
+                if(mx>=dx+14&&mx<=dx+140&&my>=dy+101&&my<=dy+126){
+                    if(MuhaFriends.addByName(friendName)){friendName="";friendInput=false;}
+                    return true;
+                }
+                if(mx>=dx+160&&mx<=dx+286&&my>=dy+101&&my<=dy+126){friendInput=false;friendName="";return true;}
+            }
+            return true;
+        }
         if(!settingsView&&button==0&&my>=top+37&&my<=top+70){
             int start=left+20,tabW=94,gap=8,selected=(int)((mx-start)/(tabW+gap));
             if(selected>=0&&selected<TABS.length){tab=selected;scroll=0;return true;}
@@ -163,7 +187,7 @@ public final class MuhaMenuScreen extends class_437 {
                 else if(mx>=left+width-104&&mx<left+width-40)MuhaWaypoint.removeSelected();
                 return true;
             }
-            if(my>=y+78&&my<=y+148){if(mx>left+width-140)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
+            if(my>=y+78&&my<=y+148){if(mx>left+width-140){friendInput=true;friendName="";}else MuhaFriends.clear();return true;}
             if(my>=y+156&&my<=y+226){MuhaConfig.saveDefault();return true;}
         }
         if(tab<2&&(button==0||button==1)){
@@ -184,6 +208,12 @@ public final class MuhaMenuScreen extends class_437 {
     }
     @Override public boolean method_25404(class_11908 event){
         int key=event.comp_4795();
+        if(friendInput){
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){friendInput=false;friendName="";return true;}
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE&&!friendName.isEmpty()){friendName=friendName.substring(0,friendName.length()-1);return true;}
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER){if(MuhaFriends.addByName(friendName)){friendName="";friendInput=false;}return true;}
+            return true;
+        }
         if(listening){
             if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){listening=false;return true;}
             if(MuhaModules.setBind(selectedId,key))listening=false;
@@ -191,6 +221,15 @@ public final class MuhaMenuScreen extends class_437 {
         }
         if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE&&settingsView){settingsView=false;listening=false;return true;}
         return super.method_25404(event);
+    }
+    @Override public boolean method_25400(char chr,int modifiers){
+        if(friendInput){
+            if((chr>='a'&&chr<='z')||(chr>='A'&&chr<='Z')||(chr>='0'&&chr<='9')||chr=='_'){
+                if(friendName.length()<16)friendName+=chr;
+            }
+            return true;
+        }
+        return super.method_25400(chr,modifiers);
     }
     @Override public boolean method_25401(double mx,double my,double horizontal,double vertical){
         if(!settingsView&&tab<2)scroll=Math.max(0,scroll-(int)Math.signum(vertical));
