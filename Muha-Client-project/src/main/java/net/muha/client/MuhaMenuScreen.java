@@ -99,7 +99,9 @@ public final class MuhaMenuScreen extends class_437 {
         action(g,x+w-84,y+20,70,"Удалить",mx,my);
         rounded(g,x,y+78,w,67,0xFF202127);
         txt(g,"ДРУЗЬЯ",x+14,y+90,0xFFF0EFF4);
-        txt(g,MuhaFriends.status(),x+14,y+112,0xFF8B8995);
+        String friendLine=MuhaFriends.names().isEmpty()?MuhaFriends.status():String.join(", ",MuhaFriends.names());
+        if(friendLine.length()>34)friendLine=friendLine.substring(0,31)+"...";
+        txt(g,friendLine,x+14,y+112,0xFF8B8995);
         action(g,x+w-108,y+98,94,"Добавить",mx,my);
         rounded(g,x,y+156,w,67,0xFF202127);
         txt(g,"КОНФИГ",x+14,y+168,0xFFF0EFF4);
@@ -187,7 +189,7 @@ public final class MuhaMenuScreen extends class_437 {
                 else if(mx>=left+width-104&&mx<left+width-40)MuhaWaypoint.removeSelected();
                 return true;
             }
-            if(my>=y+78&&my<=y+148){if(mx>left+width-140){friendInput=true;friendName="";}else MuhaFriends.clear();return true;}
+            if(my>=y+78&&my<=y+148){if(mx>left+width-140){friendInput=true;friendName="";}return true;}
             if(my>=y+156&&my<=y+226){MuhaConfig.saveDefault();return true;}
         }
         if(tab<2&&(button==0||button==1)){
