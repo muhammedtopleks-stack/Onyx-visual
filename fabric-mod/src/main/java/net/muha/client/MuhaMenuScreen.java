@@ -187,7 +187,8 @@ public final class MuhaMenuScreen extends Screen {
                 MuhaMarkers.Marker marker = markers.get(i);
                 round(g, cx + 8, markerY, cw - 16, 32, 9, 0xFF202939);
                 g.drawString(font, marker.name(), cx + 18, markerY + 5, 0xFFF0F1F7, false);
-                g.drawString(font, "XYZ: " + marker.x() + " / " + marker.y() + " / " + marker.z(), cx + 18, markerY + 18, 0xFF9BA7BB, false);
+                String dimension = marker.dimension().isEmpty() ? "любое измерение" : marker.dimension();
+                g.drawString(font, "XYZ: " + marker.x() + " / " + marker.y() + " / " + marker.z() + "  •  " + dimension, cx + 18, markerY + 18, 0xFF9BA7BB, false);
                 g.drawString(font, "КОПИР.", cx + cw - 82, markerY + 10, accent(), false);
                 g.drawString(font, "×", cx + cw - 28, markerY + 9, 0xFFFF9BA8, false);
                 markerY += 37;
@@ -209,7 +210,7 @@ public final class MuhaMenuScreen extends Screen {
                 friendY += 37;
             }
             if (friends.isEmpty()) g.drawString(font, "Список пуст. Введи ник и нажми +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
-            g.drawString(font, "Список ников сохраняется после перезапуска.", cx + 10, listBottom - 14, accent(), false);
+            g.drawString(font, "Друзей: " + friends.size() + "  •  Список сохраняется после перезапуска.", cx + 10, listBottom - 14, accent(), false);
         } else if (category.equals("Конфиги")) {
             round(g, cx + 8, top + 66, cw - 16, 28, 8, 0xFF202939);
             g.drawString(font, "+ СОХРАНИТЬ", cx + cw - 100, top + 76, accent(), false);
