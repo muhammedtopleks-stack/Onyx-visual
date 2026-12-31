@@ -28,3 +28,5 @@ jobs:
           name: muha-client-0.2.21
           path: Muha-Client-project/build/libs/*.jar
           if-no-files-found: error
+
+# Rebuild after waypoint source fix.
