@@ -67,7 +67,7 @@ public final class MuhaHud {
             var stack=items[i];
             int yy=y+15+i*11;
             g.method_25294(x+3,yy-2,x+17,yy+11,0x662B3040);
-            if(!stack.method_7960())g.method_51439(stack,x+2,yy-3);
+            if(!stack.method_7960())g.method_51427(stack,x+2,yy-3);
             int max=stack.method_7936();
             int damage=stack.method_7919();
             String pct=max<=0?"--":Math.max(0,100-damage*100/max)+"%";
