@@ -8,6 +8,8 @@
     "AspectRatioMixin",
     "BlockOverlayMixin",
     "CustomHandMixin",
+    "ChinaHatMixin",
+    "ChunkAnimatorMixin",
     "FriendAttackGuardMixin"
   ],
   "injectors": {
