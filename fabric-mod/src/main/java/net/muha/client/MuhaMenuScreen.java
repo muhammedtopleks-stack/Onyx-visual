@@ -349,9 +349,9 @@ public final class MuhaMenuScreen extends Screen {
                         int y = Integer.parseInt(parts[parts.length - 2]);
                         int x = Integer.parseInt(parts[parts.length - 3]);
                         String name = String.join(" ", java.util.Arrays.copyOf(parts, parts.length - 3));
-                        MuhaMarkers.add(name, x, y, z);
+                        MuhaMarkers.add(name, x, y, z, player == null || player.level() == null ? "" : player.level().dimension().location().toString());
                     } else if (player != null) {
-                        MuhaMarkers.add(value, player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ());
+                        MuhaMarkers.add(value, player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ(), player.level().dimension().location().toString());
                     }
                     search.setValue("");
                 } catch (NumberFormatException ignored) { hoveredDescription = "Координаты должны быть целыми числами: Название X Y Z"; }
