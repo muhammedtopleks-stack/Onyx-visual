@@ -15,6 +15,7 @@ public final class MuhaClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MuhaModules.load();
+        MuhaMarkers.load();
         MuhaHud.loadPosition();
         MuhaHud.register();
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
