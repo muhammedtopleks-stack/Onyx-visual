@@ -4,7 +4,8 @@
   "package": "net.muha.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "FullbrightLightmapMixin"
+    "FullbrightLightmapMixin",
+    "FriendAttackGuardMixin"
   ],
   "injectors": {
     "defaultRequire": 1
