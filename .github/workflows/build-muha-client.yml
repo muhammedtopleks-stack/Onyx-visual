@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'Muha-Client-project/**'
-      - '.github/workflows/build.yml'
+      - '.github/workflows/build-muha-client.yml'
   workflow_dispatch:
 permissions:
   contents: read
