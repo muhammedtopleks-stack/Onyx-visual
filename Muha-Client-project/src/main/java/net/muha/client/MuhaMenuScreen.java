@@ -92,7 +92,9 @@ public final class MuhaMenuScreen extends class_437 {
         rounded(g,x,y,w,67,0xFF202127);
         txt(g,"МЕТКИ",x+14,y+12,0xFFF0EFF4);
         txt(g,MuhaWaypoint.coordinates()+"  ·  "+MuhaWaypoint.status(),x+14,y+34,0xFF8B8995);
-        action(g,x+w-108,y+20,94,"Создать",mx,my);
+        action(g,x+w-252,y+20,76,"Создать",mx,my);
+        action(g,x+w-168,y+20,76,"Далее",mx,my);
+        action(g,x+w-84,y+20,70,"Удалить",mx,my);
         rounded(g,x,y+78,w,67,0xFF202127);
         txt(g,"ДРУЗЬЯ",x+14,y+90,0xFFF0EFF4);
         txt(g,MuhaFriends.status(),x+14,y+112,0xFF8B8995);
@@ -155,7 +157,12 @@ public final class MuhaMenuScreen extends class_437 {
         }
         if(tab==2&&button==0){
             int y=top+94;
-            if(my>=y&&my<=y+70){if(mx>=left+width-228&&mx<left+width-154)MuhaWaypoint.createAtPlayer();else if(mx>=left+width-154&&mx<left+width-90)MuhaWaypoint.next();else if(mx>=left+width-90)MuhaWaypoint.removeSelected();else MuhaWaypoint.clear();return true;}
+            if(my>=y&&my<=y+70){
+                if(mx>=left+width-272&&mx<left+width-188)MuhaWaypoint.createAtPlayer();
+                else if(mx>=left+width-188&&mx<left+width-104)MuhaWaypoint.next();
+                else if(mx>=left+width-104&&mx<left+width-40)MuhaWaypoint.removeSelected();
+                return true;
+            }
             if(my>=y+78&&my<=y+148){if(mx>left+width-140)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
             if(my>=y+156&&my<=y+226){MuhaConfig.saveDefault();return true;}
         }
