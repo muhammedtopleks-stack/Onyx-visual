@@ -17,7 +17,13 @@ public final class MuhaWaypoint {
     private static final List<Marker> MARKERS=new ArrayList<>();
     private static int selected;
     private static String status="Метки не созданы";
-    private record Marker(String name,double x,double y,double z){}\n    public record MarkerView(String name,double x,double y,double z){}\n    public static List<MarkerView> allMarkers(){\n        List<MarkerView> copy=new ArrayList<>();\n        for(Marker m:MARKERS)copy.add(new MarkerView(m.name(),m.x(),m.y(),m.z()));\n        return List.copyOf(copy);\n    }
+    private record Marker(String name,double x,double y,double z){}
+    public record MarkerView(String name,double x,double y,double z){}
+    public static List<MarkerView> allMarkers(){
+        List<MarkerView> copy=new ArrayList<>();
+        for(Marker m:MARKERS)copy.add(new MarkerView(m.name(),m.x(),m.y(),m.z()));
+        return List.copyOf(copy);
+    }
     private MuhaWaypoint(){}
     static Path file(){return FILE;}
 
