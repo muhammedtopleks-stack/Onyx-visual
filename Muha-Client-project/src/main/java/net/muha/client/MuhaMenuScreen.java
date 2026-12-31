@@ -155,7 +155,7 @@ public final class MuhaMenuScreen extends class_437 {
         }
         if(tab==2&&button==0){
             int y=top+94;
-            if(my>=y&&my<=y+70){if(mx>left+width-140)MuhaWaypoint.createAtPlayer();else MuhaWaypoint.clear();return true;}
+            if(my>=y&&my<=y+70){if(mx>=left+width-228&&mx<left+width-154)MuhaWaypoint.createAtPlayer();else if(mx>=left+width-154&&mx<left+width-90)MuhaWaypoint.next();else if(mx>=left+width-90)MuhaWaypoint.removeSelected();else MuhaWaypoint.clear();return true;}
             if(my>=y+78&&my<=y+148){if(mx>left+width-140)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
             if(my>=y+156&&my<=y+226){MuhaConfig.saveDefault();return true;}
         }
