@@ -89,16 +89,31 @@ public final class MuhaVisualFeatures {
             if (viewer.distanceToSqr(target) > 48.0D * 48.0D) continue;
             // Only render players the local player can currently see; never reveal entities through walls.
             if (!viewer.hasLineOfSight(target)) continue;
-            boolean friend = MuhaFriends.isFriend(target.getGameProfile().getName());
+            boolean friend = MuhaFriends.isFriend(target.getName().getString());
             if (friend && !MuhaModules.enabled("friend_esp")) continue;
             if (!friend && !MuhaModules.enabled("entity_boxes")) continue;
             int color = friend ? 0xFF55E58A : MuhaModules.accentColor();
             AABB box = target.getBoundingBox().move(-camera.x, -camera.y, -camera.z).inflate(0.025D);
-            box.forAllEdges((x1, y1, z1, x2, y2, z2) ->
-                    line(lines, pose, (float)x1, (float)y1, (float)z1,
-                            (float)x2, (float)y2, (float)z2, color));
+            drawBox(lines, pose, box, color);
         }
         matrices.popPose();
+    }
+
+    private static void drawBox(VertexConsumer lines, PoseStack.Pose pose, AABB b, int color) {
+        float x0 = (float)b.minX, y0 = (float)b.minY, z0 = (float)b.minZ;
+        float x1 = (float)b.maxX, y1 = (float)b.maxY, z1 = (float)b.maxZ;
+        line(lines, pose, x0,y0,z0, x1,y0,z0, color);
+        line(lines, pose, x1,y0,z0, x1,y0,z1, color);
+        line(lines, pose, x1,y0,z1, x0,y0,z1, color);
+        line(lines, pose, x0,y0,z1, x0,y0,z0, color);
+        line(lines, pose, x0,y1,z0, x1,y1,z0, color);
+        line(lines, pose, x1,y1,z0, x1,y1,z1, color);
+        line(lines, pose, x1,y1,z1, x0,y1,z1, color);
+        line(lines, pose, x0,y1,z1, x0,y1,z0, color);
+        line(lines, pose, x0,y0,z0, x0,y1,z0, color);
+        line(lines, pose, x1,y0,z0, x1,y1,z0, color);
+        line(lines, pose, x1,y0,z1, x1,y1,z1, color);
+        line(lines, pose, x0,y0,z1, x0,y1,z1, color);
     }
 
     private static void line(VertexConsumer consumer, PoseStack.Pose pose,
