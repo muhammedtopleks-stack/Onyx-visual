@@ -94,11 +94,12 @@ public final class MuhaMenuScreen extends class_437 {
         rounded(g,x,y,w,67,0xFF202127);
         txt(g,"МЕТКИ",x+14,y+12,0xFFF0EFF4);
         txt(g,MuhaWaypoint.coordinates()+"  ·  "+MuhaWaypoint.status(),x+14,y+34,0xFF8B8995);
-        action(g,x+w-350,y+20,60,"Создать",mx,my);
-        action(g,x+w-286,y+20,60,"Назад",mx,my);
-        action(g,x+w-222,y+20,60,"Далее",mx,my);
-        action(g,x+w-158,y+20,82,"Ближайшая",mx,my);
-        action(g,x+w-72,y+20,60,"Удалить",mx,my);
+        action(g,x+w-313,y+20,48,"+",mx,my);
+        action(g,x+w-262,y+20,48,"←",mx,my);
+        action(g,x+w-211,y+20,48,"→",mx,my);
+        action(g,x+w-160,y+20,48,"Ближ.",mx,my);
+        action(g,x+w-109,y+20,48,"Вид",mx,my);
+        action(g,x+w-58,y+20,48,"Уд.",mx,my);
         rounded(g,x,y+78,w,67,0xFF202127);
         txt(g,"ДРУЗЬЯ",x+14,y+90,0xFFF0EFF4);
         String friendLine=MuhaFriends.names().isEmpty()?MuhaFriends.status():String.join(", ",MuhaFriends.names());
@@ -186,12 +187,12 @@ public final class MuhaMenuScreen extends class_437 {
         if(tab==2&&button==0){
             int y=top+94;
             if(my>=y&&my<=y+70){
-                if(mx>=left+width-370&&mx<left+width-300)MuhaWaypoint.createAtPlayer();
-                else if(mx>=left+width-306&&mx<left+width-236)MuhaWaypoint.previous();
-                else if(mx>=left+width-242&&mx<left+width-172)MuhaWaypoint.next();
-                else if(mx>=left+width-178&&mx<left+width-88)MuhaWaypoint.selectNearest();
-                else if(mx>=left+width-92&&mx<left+width-28)MuhaWaypoint.removeSelected();
-                else if(mx<left+width-370)MuhaWaypoint.toggleVisibility();
+                if(mx>=left+width-333&&mx<left+width-280)MuhaWaypoint.createAtPlayer();
+                else if(mx>=left+width-282&&mx<left+width-229)MuhaWaypoint.previous();
+                else if(mx>=left+width-231&&mx<left+width-178)MuhaWaypoint.next();
+                else if(mx>=left+width-180&&mx<left+width-127)MuhaWaypoint.selectNearest();
+                else if(mx>=left+width-129&&mx<left+width-76)MuhaWaypoint.toggleVisibility();
+                else if(mx>=left+width-78&&mx<left+width-25)MuhaWaypoint.removeSelected();
                 return true;
             }
             if(my>=y+78&&my<=y+148){if(mx>left+width-140){friendInput=true;friendName="";}return true;}
