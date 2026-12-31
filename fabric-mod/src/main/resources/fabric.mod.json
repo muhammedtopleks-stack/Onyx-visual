@@ -7,6 +7,7 @@
   "authors": ["Muha Client"],
   "environment": "client",
   "entrypoints": { "client": ["net.muha.client.MuhaClient"] },
+  "mixins": ["muha_client.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
