@@ -1,7 +1,7 @@
 package net.muha.client;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_310;
+import net.minecraft.class_310;\nimport net.minecraft.class_408;
 import org.lwjgl.glfw.GLFW;
 import java.io.IOException;
 import java.nio.DoubleBuffer;
@@ -30,7 +30,7 @@ public final class MuhaHudLayout {
     public static void beginFrame(){SIZES.clear();}public static void bounds(String id,int w,int h){SIZES.put(id,new Size(Math.max(1,w),Math.max(1,h)));}
     public static void tick(class_310 c){
         if(c==null||c.field_1724==null){if(dragging!=null||editMode)save();dragging=null;wasLeft=false;wasF8=false;editMode=false;return;}
-        if(c.field_1755!=null){if(dragging!=null)save();dragging=null;wasLeft=false;return;}
+        if(c.field_1755!=null&&!(c.field_1755 instanceof class_408)){if(dragging!=null)save();dragging=null;wasLeft=false;return;}
         long window=c.method_22683().method_4490();
         if(GLFW.glfwGetWindowAttrib(window,GLFW.GLFW_FOCUSED)==GLFW.GLFW_FALSE){if(dragging!=null)save();dragging=null;wasLeft=false;wasF8=false;return;}
         boolean f8=GLFW.glfwGetKey(window,GLFW.GLFW_KEY_F8)==GLFW.GLFW_PRESS;if(f8&&!wasF8){if(editMode)save();editMode=!editMode;dragging=null;wasLeft=false;}wasF8=f8;
