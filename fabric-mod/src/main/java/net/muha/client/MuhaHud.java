@@ -19,7 +19,7 @@ public final class MuhaHud {
 
     private static java.util.Map<String, int[]> createAnchors() {
         java.util.Map<String, int[]> map = new java.util.LinkedHashMap<>();
-        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_fps","hud_ping","hud_coordinates"};
+        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_dimension","hud_chunk","hud_held_item","hud_durability","hud_day_counter","hud_fps","hud_ping","hud_coordinates"};
         for (int i = 0; i < left.length; i++) map.put(left[i], new int[]{8, 26 + i * 12, 190, 13});
         map.put("mace_smash", new int[]{8, 38, 190, 13});
         map.put("hud_armor", new int[]{8, 8, 90, 80});
@@ -287,6 +287,52 @@ public final class MuhaHud {
                         int minutes = (int)((ticks % 1000L) * 60L / 1000L);
                         String worldTime = String.format(java.util.Locale.ROOT, "МИР: %02d:%02d", hours, minutes);
                         graphics.drawString(client.font, worldTime, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_dimension");
+                    if (MuhaModules.enabled("hud_dimension") && client.level != null) {
+                        String dimension = client.level.dimension().toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
+                        graphics.drawString(client.font, "ИЗМЕРЕНИЕ: " + dimension, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_chunk");
+                    if (MuhaModules.enabled("hud_chunk")) {
+                        var blockPos = client.player.blockPosition();
+                        graphics.drawString(client.font, "ЧАНК: " + (blockPos.getX() >> 4) + " / " + (blockPos.getZ() >> 4),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_held_item");
+                    if (MuhaModules.enabled("hud_held_item")) {
+                        var held = client.player.getMainHandItem();
+                        String heldLabel = held.isEmpty() ? "ПУСТАЯ РУКА" : held.getHoverName().getString() + " x" + held.getCount();
+                        graphics.drawString(client.font, "В РУКЕ: " + heldLabel, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_durability");
+                    if (MuhaModules.enabled("hud_durability")) {
+                        var held = client.player.getMainHandItem();
+                        String durability = held.isDamageableItem()
+                                ? "ПРОЧНОСТЬ: " + Math.max(0, 100 - (int)Math.round(100.0 * held.getDamageValue() / held.getMaxDamage())) + "%"
+                                : "ПРОЧНОСТЬ: —";
+                        graphics.drawString(client.font, durability, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+
+                    beginWidget(graphics, "hud_day_counter");
+                    if (MuhaModules.enabled("hud_day_counter") && client.level != null) {
+                        long day = Math.floorDiv(client.level.getDayTime(), 24000L) + 1L;
+                        graphics.drawString(client.font, "ДЕНЬ МИРА: " + Math.max(1L, day), 8, y,
+                                MuhaModules.accentColor(), true);
                         y += 12;
                     }
                     endWidget(graphics);
