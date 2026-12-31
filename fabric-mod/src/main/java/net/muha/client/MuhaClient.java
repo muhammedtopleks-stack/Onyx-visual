@@ -16,6 +16,11 @@ public final class MuhaClient implements ClientModInitializer {
     public void onInitializeClient() {
         MuhaModules.load();
         MuhaMarkers.load();
+        MuhaFriends.load();
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (entity instanceof Player target && MuhaFriends.isFriend(target.getName().getString())) return ActionResult.FAIL;
+            return ActionResult.PASS;
+        });
         MuhaHud.loadPosition();
         MuhaHud.register();
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
