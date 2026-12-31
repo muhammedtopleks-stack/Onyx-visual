@@ -18,7 +18,7 @@ public abstract class HeldItemRendererMixin {
         boolean animations = net.muha.client.MuhaModules.enabled("animations");
         boolean customHand = net.muha.client.MuhaModules.enabled("custom_hand");
         boolean customSword = net.muha.client.MuhaModules.enabled("custom_swords")
-                && item.getItem() instanceof net.minecraft.world.item.SwordItem;
+                && item.is(net.minecraft.tags.ItemTags.SWORDS);
         if (!animations && !customHand && !customSword) return;
         matrices.pushPose();
         if (animations) {
