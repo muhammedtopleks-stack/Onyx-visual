@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Properties;
 
 public final class MuhaMarkers {
-    public record Marker(String name, int x, int y, int z) {}
+    public record Marker(String name, int x, int y, int z, String dimension) {
+        public Marker(String name, int x, int y, int z) { this(name, x, y, z, ""); }
+    }
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("muha-markers.properties");
     private static final List<Marker> MARKERS = new ArrayList<>();
     private MuhaMarkers() {}
@@ -26,7 +28,8 @@ public final class MuhaMarkers {
                 MARKERS.add(new Marker(p.getProperty(prefix + "name", "Метка " + (i + 1)),
                         Integer.parseInt(p.getProperty(prefix + "x", "0")),
                         Integer.parseInt(p.getProperty(prefix + "y", "64")),
-                        Integer.parseInt(p.getProperty(prefix + "z", "0"))));
+                        Integer.parseInt(p.getProperty(prefix + "z", "0")),
+                        p.getProperty(prefix + "dimension", "")));
             }
         } catch (Exception ignored) { MARKERS.clear(); }
     }
@@ -34,11 +37,15 @@ public final class MuhaMarkers {
     public static List<Marker> all() { return List.copyOf(MARKERS); }
 
     public static boolean add(String name, int x, int y, int z) {
+        return add(name, x, y, z, "");
+    }
+
+    public static boolean add(String name, int x, int y, int z, String dimension) {
         if (MARKERS.size() >= 200) return false;
         String clean = name == null ? "" : name.trim();
         if (clean.isEmpty()) clean = "Метка " + (MARKERS.size() + 1);
         if (clean.length() > 32) clean = clean.substring(0, 32);
-        MARKERS.add(new Marker(clean, x, y, z));
+        MARKERS.add(new Marker(clean, x, y, z, dimension == null ? "" : dimension));
         save();
         return true;
     }
@@ -57,6 +64,7 @@ public final class MuhaMarkers {
             p.setProperty(prefix + "x", Integer.toString(m.x()));
             p.setProperty(prefix + "y", Integer.toString(m.y()));
             p.setProperty(prefix + "z", Integer.toString(m.z()));
+            p.setProperty(prefix + "dimension", m.dimension());
         }
         try {
             Files.createDirectories(FILE.getParent());
@@ -68,7 +76,9 @@ public final class MuhaMarkers {
         if (client.player == null || MARKERS.isEmpty()) return null;
         Marker nearest = null;
         double best = Double.MAX_VALUE;
+        String currentDimension = client.level == null ? "" : client.level.dimension().location().toString();
         for (Marker marker : MARKERS) {
+            if (!marker.dimension().isEmpty() && !marker.dimension().equals(currentDimension)) continue;
             double dx = marker.x() + 0.5 - client.player.getX();
             double dz = marker.z() + 0.5 - client.player.getZ();
             double distance = Math.sqrt(dx * dx + dz * dz);
