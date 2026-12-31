@@ -32,6 +32,24 @@ public final class MuhaFriends {
             status=FRIENDS.isEmpty()?"Список друзей пуст":"Загружено: "+FRIENDS.size();
         }catch(IOException|NumberFormatException ex){FRIENDS.clear();status="Не удалось прочитать список друзей";}
     }
+    /** Adds an online player by an exact case-insensitive username. */
+    public static boolean addByName(String requested){
+        String wanted=requested==null?"":requested.trim();
+        if(wanted.isBlank()||wanted.length()>16){status="Введи ник (до 16 символов)";return false;}
+        class_310 c=class_310.method_1551();
+        if(c==null||c.field_1724==null||c.field_1687==null){status="Войди в мир или на сервер";return false;}
+        class_742 player=c.field_1687.method_18456().stream()
+            .filter(p->p!=c.field_1724&&p.method_5805())
+            .filter(p->p.method_5477().getString().equalsIgnoreCase(wanted))
+            .findFirst().orElse(null);
+        if(player==null){status="Игрок не найден онлайн: "+wanted;return false;}
+        UUID id=player.method_5667();
+        if(FRIENDS.containsKey(id)){status=wanted+" уже в друзьях";return false;}
+        if(FRIENDS.size()>=100){status="Достигнут лимит 100 друзей";return false;}
+        FRIENDS.put(id,player.method_5477().getString());
+        if(!save()){FRIENDS.remove(id);return false;}
+        status="Добавлен: "+wanted;return true;
+    }
     public static boolean addNearestPlayer(){
         class_310 c=class_310.method_1551();if(c==null||c.field_1724==null||c.field_1687==null){status="Войди в мир или на сервер";return false;}
         class_742 p=c.field_1687.method_18456().stream().filter(q->q!=c.field_1724&&q.method_5805()).min(Comparator.comparingDouble(c.field_1724::method_5739)).orElse(null);
