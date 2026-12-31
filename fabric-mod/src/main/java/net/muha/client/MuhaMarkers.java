@@ -94,6 +94,7 @@ public final class MuhaMarkers {
                 relative < 158 ? "НАЗАД-ВПРАВО" : relative < 202 ? "НАЗАД" :
                 relative < 248 ? "НАЗАД-ВЛЕВО" : relative < 292 ? "СЛЕВА" : "ВЛЕВО";
         return "МЕТКА: " + nearest.name() + " • " + Math.round(best) + " м • " + direction
+                + " • ΔY " + (nearest.y() - client.player.blockPosition().getY())
                 + " • XYZ " + nearest.x() + " " + nearest.y() + " " + nearest.z();
     }
 }
