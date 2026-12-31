@@ -7,102 +7,108 @@ import net.minecraft.class_2561;
 import net.minecraft.class_332;
 import net.minecraft.class_437;
 
-/** Clean compact client menu inspired by modern PvP client layouts. */
+/** Pulse-inspired clean tabbed ClickGUI for Muha Client. */
 public final class MuhaMenuScreen extends class_437 {
     private static final String[] CATEGORIES={"Визуалы","HUD","Утилиты","Метки","Друзья","Конфиги"};
-    private static final String[] ICONS={"◈","▦","⚙","⌖","♙","☷"};
     private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys"};
     private static final String[] NAMES={"Fullbright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys"};
-    private static final String[] DESC={"Максимальная яркость мира","Приближение камеры при удержании клавиши","Убирает покачивание камеры","Автоматически включает бег","Автоматически удерживает шифт","Скрывает стандартный интерфейс","Отключает автоматический прыжок","Показывает текущий FPS","Показывает задержку до сервера","Координаты игрока на экране","Локальное время в HUD","Улучшенное отображение ближайших игроков","Показывает надетую броню","Отображает активные бинды"};
+    private static final String[] DESC={"Яркость мира","Приближение камеры","Убирает покачивание камеры","Автоматический бег","Автоматический шифт","Скрывает стандартный HUD","Отключает авто-прыжок","Счётчик кадров","Задержка до сервера","Координаты игрока","Локальное время","Ближайшие игроки","Состояние брони","Активные клавиши"};
     private static final String[] CATS={"Визуалы","Визуалы","Визуалы","Утилиты","Утилиты","HUD","Утилиты","HUD","HUD","HUD","HUD","HUD","HUD","HUD"};
+    private static final String[] COLORS={"purple","blue","cyan","pink","red","green"};
+    private static final int[] COLOR_VALUES={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
     private int left,top,width,height,category,scroll;
     private boolean listening;
     private String bindId="";
-    private boolean accentPicker;
-    private static final String[] COLORS={"purple","blue","cyan","pink","red","green"};
-    private static final int[] COLOR_VALUES={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
     public MuhaMenuScreen(){super(class_2561.method_43470("Muha Client"));}
     @Override protected void method_25426(){
-        width=Math.min(760,Math.max(360,field_22789-28));
-        height=Math.min(470,Math.max(300,field_22790-28));
+        width=Math.min(790,Math.max(360,field_22789-24));
+        height=Math.min(480,Math.max(300,field_22790-24));
         left=(field_22789-width)/2;top=(field_22790-height)/2;scroll=0;
     }
     private int accent(){return MuhaModules.accentColor();}
     private void panel(class_332 g,int x,int y,int w,int h,int color){g.method_25294(x,y,x+w,y+h,color);}
     private void txt(class_332 g,String s,int x,int y,int color){g.method_51433(field_22793,s,x,y,color,false);}
     @Override public void method_25394(class_332 g,int mx,int my,float delta){
-        panel(g,0,0,field_22789,field_22790,0xA6000000);
-        panel(g,left+4,top+5,width,height,0xF0080B12);
-        panel(g,left,top,width,height,0xF5141822);
-        panel(g,left,top,left+width,top+1,accent());
-        // Header
-        panel(g,left+1,top+1,width-2,54,0xFF111722);
-        txt(g,"MUHA",left+22,top+13,accent());
-        txt(g,"CLIENT",left+66,top+13,0xFFF1F3FA);
-        txt(g,"1.21.11  /  FABRIC",left+22,top+32,0xFF778397);
-        txt(g,"RIGHT SHIFT",left+width-112,top+22,0xFF8793A8);
-        // Sidebar
-        int sideW=158;
-        panel(g,left+1,top+55,sideW,height-56,0xFF10151E);
-        txt(g,"МЕНЮ",left+18,top+73,0xFF69768A);
+        panel(g,0,0,field_22789,field_22790,0x9903070D);
+        panel(g,left+5,top+6,width,height,0xE8000000);
+        panel(g,left,top,width,height,0xF20D121C);
+        panel(g,left,top,width,2,accent());
+        // Brand header
+        panel(g,left+1,top+2,width-2,62,0xFF111824);
+        panel(g,left+18,top+15,34,34,accent());
+        txt(g,"M",left+29,top+25,0xFFFFFFFF);
+        txt(g,"MUHA CLIENT",left+63,top+16,0xFFF5F6FB);
+        txt(g,"VISUAL CLIENT  •  FABRIC 1.21.11",left+63,top+35,0xFF8794A8);
+        txt(g,"RIGHT SHIFT",left+width-112,top+26,0xFF9AA6B8);
+        // Horizontal navigation, like modern client ClickGUI
+        int tabY=top+76,tabW=Math.max(48,(width-36)/CATEGORIES.length);
         for(int i=0;i<CATEGORIES.length;i++){
-            int yy=top+92+i*43;
-            boolean active=i==category;
-            if(active){panel(g,left+10,yy,left+sideW-8,yy+34,0xFF252638);panel(g,left+10,yy,3,34,accent());}
-            txt(g,ICONS[i],left+23,yy+10,active?accent():0xFF7E899C);
-            txt(g,CATEGORIES[i],left+48,yy+11,active?0xFFF6F4FF:0xFFADB6C6);
+            int tx=left+18+i*tabW;boolean active=i==category;
+            if(active)panel(g,tx,tabY,tabW-6,30,0xFF29243A);
+            txt(g,CATEGORIES[i],tx+10,tabY+10,active?accent():0xFF9AA6B8);
+            if(active)panel(g,tx+9,tabY+28,Math.min(tabW-24,48),2,accent());
         }
-        panel(g,left+sideW,top+55,1,height-56,0xFF252D3A);
-        // Main content header
-        int x=left+sideW+22, contentW=width-sideW-42;
-        txt(g,CATEGORIES[category].toUpperCase(Locale.ROOT),x,top+76,0xFFF4F5FA);
-        txt(g,category==0?"Визуальные настройки клиента":category==1?"Настройка элементов интерфейса":category==2?"Удобство управления":"Управление функциями клиента",x,top+95,0xFF8490A4);
-        // Accent picker
-        txt(g,"ЦВЕТ",left+width-144,top+77,0xFF78859A);
+        panel(g,left+18,top+116,width-36,1,0xFF293241);
+        int x=left+22,contentW=width-44;
+        txt(g,CATEGORIES[category].toUpperCase(Locale.ROOT),x,top+132,0xFFF4F6FB);
+        String subtitle=switch(category){
+            case 0->"Настрой визуальные эффекты и отображение мира";
+            case 1->"Включай HUD-элементы и перемещай их прямо в игре";
+            case 2->"Управление и удобные игровые настройки";
+            case 3->"Точка маршрута и её положение";
+            case 4->"Список друзей";
+            default->"Сохранение и загрузка настроек клиента";
+        };
+        txt(g,subtitle,x,top+150,0xFF8794A8);
+        // Accent selector
+        txt(g,"THEME",left+width-155,top+132,0xFF77869B);
         for(int i=0;i<COLORS.length;i++){
-            int cx=left+width-96+(i%3)*22,cy=top+69+(i/3)*18;
-            panel(g,cx,cy,12,12,COLOR_VALUES[i]);
-            if(MuhaModules.accentName().equals(COLORS[i])){panel(g,cx-3,cy-3,18,1,0xFFFFFFFF);panel(g,cx-3,cy+14,18,1,0xFFFFFFFF);}
+            int cx=left+width-103+(i%6)*16,cy=top+128;
+            panel(g,cx,cy,11,11,COLOR_VALUES[i]);
+            if(MuhaModules.accentName().equals(COLORS[i]))panel(g,cx-2,cy-3,15,2,0xFFFFFFFF);
         }
-        if(category==3){
-            tile(g,x,top+126,contentW,94,"ТОЧКА МАРШРУТА",MuhaWaypoint.coordinates(),mx,my);
-            txt(g,MuhaWaypoint.status(),x+14,top+169,0xFF9AA6B8);
-            action(g,x+14,top+190,126,"Создать метку",mx,my);
-            action(g,x+148,top+190,100,"Удалить",mx,my);
-        }else if(category==4){
-            tile(g,x,top+126,contentW,Math.min(230,height-190),"СПИСОК ДРУЗЕЙ",MuhaFriends.status(),mx,my);
-            int yy=top+170;for(String n:MuhaFriends.names()){if(yy>top+height-95)break;txt(g,"•  "+n,x+16,yy,0xFFE2E7F0);yy+=19;}
-            action(g,x+14,top+height-62,155,"Добавить рядом",mx,my);
-            action(g,x+180,top+height-62,105,"Очистить",mx,my);
-        }else if(category==5){
-            tile(g,x,top+126,contentW,112,"ПРОФИЛЬ КОНФИГУРАЦИИ",MuhaConfig.status(),mx,my);
-            action(g,x+14,top+184,142,"Сохранить",mx,my);
-            action(g,x+164,top+184,142,"Загрузить",mx,my);
-        }else{
-            int yy=top+119,shown=0;
+        if(category<=2){
+            int yy=top+174,rowH=52,shown=0;
             for(int i=0;i<IDS.length;i++){
                 if(!CATS[i].equals(CATEGORIES[category]))continue;
                 if(shown++<scroll)continue;
-                int ry=yy+(shown-scroll-1)*51;
-                if(ry+45>top+height-43)break;
+                int ry=yy+(shown-scroll-1)*rowH;
+                if(ry+46>top+height-48)break;
                 boolean on=MuhaModules.enabled(IDS[i]);
                 boolean hover=mx>=x&&mx<=x+contentW&&my>=ry&&my<=ry+44;
-                panel(g,x,ry,contentW,44,hover?0xFF252E3D:0xFF1C2430);
-                txt(g,NAMES[i],x+13,ry+8,0xFFF0F2F7);
-                txt(g,DESC[i],x+13,ry+25,0xFF8E9BAD);
-                txt(g,MuhaModules.bindName(IDS[i]),x+contentW-112,ry+16,0xFF8996AA);
+                panel(g,x,ry,contentW,44,hover?0xFF252F40:0xFF1A2230);
+                panel(g,x,ry,2,44,on?accent():0xFF303A49);
+                txt(g,NAMES[i],x+14,ry+8,0xFFF0F2F8);
+                txt(g,DESC[i],x+14,ry+25,0xFF8F9CAF);
+                txt(g,MuhaModules.bindName(IDS[i]),x+contentW-132,ry+15,0xFF8996AA);
                 int sx=x+contentW-48,sy=ry+12;
-                panel(g,sx,sy,sx+34,sy+19,on?accent():0xFF414B5B);
-                panel(g,on?sx+17:sx+3,sy+3,on?sx+31:sx+17,sy+16,0xFFF5F6FA);
+                panel(g,sx,sy,34,19,on?accent():0xFF414B5B);
+                panel(g,on?sx+18:sx+3,sy+3,13,13,0xFFF5F6FA);
             }
+        }else if(category==3){
+            panel(g,x,top+178,contentW,94,0xFF1A2230);
+            txt(g,"WAYPOINT",x+14,top+192,0xFFF0F2F8);
+            txt(g,MuhaWaypoint.coordinates(),x+14,top+214,0xFF9AA6B8);
+            txt(g,MuhaWaypoint.status(),x+14,top+237,0xFF9AA6B8);
+            action(g,x+14,top+284,130,"Создать метку",mx,my);
+            action(g,x+154,top+284,105,"Удалить",mx,my);
+        }else if(category==4){
+            panel(g,x,top+178,contentW,Math.min(220,height-235),0xFF1A2230);
+            txt(g,"ДРУЗЬЯ",x+14,top+192,0xFFF0F2F8);
+            txt(g,MuhaFriends.status(),x+14,top+214,0xFF9AA6B8);
+            int yy=top+241;for(String n:MuhaFriends.names()){if(yy>top+height-92)break;txt(g,"•  "+n,x+16,yy,0xFFE2E7F0);yy+=19;}
+            action(g,x+14,top+height-66,155,"Добавить рядом",mx,my);
+            action(g,x+180,top+height-66,105,"Очистить",mx,my);
+        }else{
+            panel(g,x,top+178,contentW,94,0xFF1A2230);
+            txt(g,"ПРОФИЛЬ КОНФИГУРАЦИИ",x+14,top+192,0xFFF0F2F8);
+            txt(g,MuhaConfig.status(),x+14,top+216,0xFF9AA6B8);
+            action(g,x+14,top+284,142,"Сохранить",mx,my);
+            action(g,x+164,top+284,142,"Загрузить",mx,my);
         }
-        panel(g,left+sideW+1,top+height-34,width-sideW-2,1,0xFF252D3A);
-        if(listening)txt(g,"НАЖМИ КЛАВИШУ ДЛЯ "+bindId.toUpperCase(Locale.ROOT)+"  •  ESC — ОТМЕНА",x,top+height-22,0xFFFFD16A);
-        else txt(g,"ЛКМ — ВКЛ/ВЫКЛ     ПКМ — БИНД     F8 — ПЕРЕМЕЩЕНИЕ HUD",x,top+height-22,0xFF758399);
-        if(accentPicker)txt(g,"Выбери акцентный цвет в верхнем правом углу",x,top+112,accent());
-    }
-    private void tile(class_332 g,int x,int y,int w,int h,String title,String sub,int mx,int my){
-        panel(g,x,y,w,h,0xFF1C2430);txt(g,title,x+14,y+14,0xFFE9EDF5);txt(g,sub,x+14,y+36,0xFF96A2B4);
+        panel(g,left+18,top+height-37,width-36,1,0xFF293241);
+        if(listening)txt(g,"НАЖМИ КЛАВИШУ ДЛЯ "+bindId.toUpperCase(Locale.ROOT)+"  •  ESC — ОТМЕНА",x,top+height-23,0xFFFFD16A);
+        else txt(g,"ЛКМ — ПЕРЕКЛЮЧИТЬ     ПКМ — НАЗНАЧИТЬ БИНД     F8 — РЕДАКТОР HUD",x,top+height-23,0xFF8491A5);
     }
     private void action(class_332 g,int x,int y,int w,String label,int mx,int my){
         panel(g,x,y,w,27,mx>=x&&mx<=x+w&&my>=y&&my<=y+27?accent():0xFF303A4A);
@@ -110,29 +116,27 @@ public final class MuhaMenuScreen extends class_437 {
     }
     @Override public boolean method_25402(class_11909 event,boolean doubleClick){
         double mx=event.comp_4798(),my=event.comp_4799();int button=event.method_74245();
-        int sideW=158;
-        if(button==0&&mx>=left+10&&mx<=left+sideW-8){
-            for(int i=0;i<CATEGORIES.length;i++){int yy=top+92+i*43;if(my>=yy&&my<=yy+34){category=i;scroll=0;return true;}}
+        int tabY=top+76,tabW=Math.max(48,(width-36)/CATEGORIES.length);
+        if(button==0&&my>=tabY&&my<=tabY+32&&mx>=left+18&&mx<=left+width-18){
+            int selected=(int)((mx-(left+18))/tabW);if(selected>=0&&selected<CATEGORIES.length){category=selected;scroll=0;return true;}
         }
-        // Six accent swatches
-        if(button==0&&my>=top+66&&my<=top+100&&mx>=left+width-102&&mx<=left+width-24){
-            for(int i=0;i<COLORS.length;i++){int cx=left+width-96+(i%3)*22,cy=top+69+(i/3)*18;if(mx>=cx-3&&mx<=cx+15&&my>=cy-3&&my<=cy+15){MuhaModules.setAccent(COLORS[i]);return true;}}
+        if(button==0&&my>=top+125&&my<=top+145&&mx>=left+width-106&&mx<=left+width-8){
+            for(int i=0;i<COLORS.length;i++){int cx=left+width-103+i*16;if(mx>=cx-2&&mx<=cx+13){MuhaModules.setAccent(COLORS[i]);return true;}}
         }
-        int x=left+sideW+22,contentW=width-sideW-42;
-        if(category==3&&button==0){if(my>=top+188&&my<=top+220){if(mx<x+140)MuhaWaypoint.createAtPlayer();else MuhaWaypoint.clear();return true;}}
-        if(category==4&&button==0&&my>=top+height-66&&my<=top+height-30){if(mx<x+170)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
-        if(category==5&&button==0&&my>=top+181&&my<=top+220){if(mx<x+155)MuhaConfig.saveDefault();else MuhaConfig.loadDefault();return true;}
+        int x=left+22,contentW=width-44;
+        if(category==3&&button==0&&my>=top+280&&my<=top+316){if(mx<x+140)MuhaWaypoint.createAtPlayer();else MuhaWaypoint.clear();return true;}
+        if(category==4&&button==0&&my>=top+height-70&&my<=top+height-34){if(mx<x+170)MuhaFriends.addNearestPlayer();else MuhaFriends.clear();return true;}
+        if(category==5&&button==0&&my>=top+280&&my<=top+316){if(mx<x+155)MuhaConfig.saveDefault();else MuhaConfig.loadDefault();return true;}
         if(category<=2&&(button==0||button==1)){
-            int yy=top+119,shown=0;
+            int yy=top+174,shown=0;
             for(int i=0;i<IDS.length;i++){
                 if(!CATS[i].equals(CATEGORIES[category]))continue;
                 if(shown++<scroll)continue;
-                int ry=yy+(shown-scroll-1)*51;
-                if(ry+45>top+height-43)break;
+                int ry=yy+(shown-scroll-1)*52;
+                if(ry+46>top+height-48)break;
                 if(mx>=x&&mx<=x+contentW&&my>=ry&&my<=ry+44){
                     if(button==1){listening=true;bindId=IDS[i];return true;}
-                    if(mx>=x+contentW-58)MuhaModules.toggle(IDS[i]);else MuhaModules.toggle(IDS[i]);
-                    return true;
+                    MuhaModules.toggle(IDS[i]);return true;
                 }
             }
         }
