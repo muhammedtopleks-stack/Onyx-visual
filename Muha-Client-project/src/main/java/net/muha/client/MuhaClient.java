@@ -10,7 +10,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MuhaClient implements ClientModInitializer {
     private static class_304 openMenu;
     @Override public void onInitializeClient() {
-        MuhaModules.load(); MuhaHudLayout.load(); MuhaWaypoint.load(); MuhaFriends.load(); MuhaHud.register();
+        MuhaModules.load(); MuhaHudLayout.load(); MuhaWaypoint.load(); MuhaFriends.load(); MuhaHud.register(); MuhaWaypointRenderer.register();
         openMenu=KeyBindingHelper.registerKeyBinding(new class_304("key.muha_client.open_menu",GLFW.GLFW_KEY_RIGHT_SHIFT,class_304.class_11900.field_62556));
         ClientLifecycleEvents.CLIENT_STOPPING.register(MuhaModules::restoreTemporarySettings);
         ClientTickEvents.END_CLIENT_TICK.register(client->{
