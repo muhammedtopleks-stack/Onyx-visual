@@ -20,6 +20,7 @@ public final class MuhaClient implements ClientModInitializer {
         MuhaHud.loadPosition();
         MuhaHud.register();
         MuhaVisualFeatures.register();
+        MuhaRequestedEffects.register();
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof ChatScreen) {
                 ScreenMouseEvents.beforeMouseClick(screen).register((currentScreen, context) ->
