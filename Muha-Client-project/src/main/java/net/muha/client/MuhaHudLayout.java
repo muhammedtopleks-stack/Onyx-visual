@@ -34,7 +34,7 @@ public final class MuhaHudLayout {
         if(c.field_1755!=null&&!(c.field_1755 instanceof class_408)){if(dragging!=null)save();dragging=null;wasLeft=false;return;}
         long window=c.method_22683().method_4490();
         if(GLFW.glfwGetWindowAttrib(window,GLFW.GLFW_FOCUSED)==GLFW.GLFW_FALSE){if(dragging!=null)save();dragging=null;wasLeft=false;wasF8=false;return;}
-        boolean f8=GLFW.glfwGetKey(window,GLFW.GLFW_KEY_F8)==GLFW.GLFW_PRESS;if(f8&&!wasF8){if(editMode)save();editMode=!editMode;dragging=null;wasLeft=false;if(editMode&&c.field_1755==null)c.method_1507(new class_408(""));}wasF8=f8;
+        boolean f8=GLFW.glfwGetKey(window,GLFW.GLFW_KEY_F8)==GLFW.GLFW_PRESS;if(f8&&!wasF8){if(editMode)save();editMode=!editMode;dragging=null;wasLeft=false;if(editMode&&c.field_1755==null)c.method_1507(new class_408("",false));}wasF8=f8;
         // Editing requires an unlocked cursor. F8 now opens chat automatically as a transparent mouse surface.
         // Closing chat ends edit mode so the game never gets stuck in a hidden-cursor editor state.
         if(editMode&&c.field_1755==null){editMode=false;save();dragging=null;wasLeft=false;}
