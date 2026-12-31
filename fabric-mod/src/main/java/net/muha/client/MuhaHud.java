@@ -19,9 +19,9 @@ public final class MuhaHud {
 
     private static java.util.Map<String, int[]> createAnchors() {
         java.util.Map<String, int[]> map = new java.util.LinkedHashMap<>();
-        String[] left = {"self_nametag",};
+        String[] left = {"self_nametag","hud_clock","hud_direction","hud_biome","hud_experience","hud_air","hud_saturation","totem_counter","pearl_counter","arrow_counter","hud_health","hud_hunger","hud_speed","hud_world_time","hud_dimension","hud_chunk","hud_held_item","hud_durability","hud_day_counter","hud_fps","hud_ping","hud_coordinates"};
         for (int i = 0; i < left.length; i++) map.put(left[i], new int[]{8, 26 + i * 12, 190, 13});
-        map.put( new int[]{8, 38, 190, 13});
+        map.put("mace_smash", new int[]{8, 38, 190, 13});
         map.put("hud_armor", new int[]{8, 8, 90, 80});
         map.put("hud_cooldowns", new int[]{8, 250, 190, 60});
         map.put("hud_inventory", new int[]{250, 250, 150, 90});
@@ -158,8 +158,8 @@ public final class MuhaHud {
                         graphics.drawString(client.font, name, x, 8, MuhaModules.accentColor(), true);
                     }
                     endWidget(graphics);
-                    beginWidget(graphics, );
-                    if (MuhaModules.enabled()
+                    beginWidget(graphics, "mace_smash");
+                    if (MuhaModules.enabled("mace_smash")
                             && (client.player.getMainHandItem().is(net.minecraft.world.item.Items.MACE)
                             || client.player.getOffhandItem().is(net.minecraft.world.item.Items.MACE))) {
                         String line = String.format(java.util.Locale.ROOT, "MACE DROP: %.1f", Math.max(0.0F, client.player.fallDistance));
@@ -167,14 +167,32 @@ public final class MuhaHud {
                         y += 12;
                     }
                     endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_clock");
+                    if (MuhaModules.enabled("hud_clock")) {
+                        String clock = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+                        graphics.drawString(client.font, "TIME: " + clock, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_direction");
+                    if (MuhaModules.enabled("hud_direction")) {
+                        String direction = switch (client.player.getDirection()) {
+                            case NORTH -> "СЕВЕР";
+                            case SOUTH -> "ЮГ";
+                            case EAST -> "ВОСТОК";
+                            case WEST -> "ЗАПАД";
+                            default -> "—";
+                        };
+                        int degrees = Math.floorMod(Math.round(client.player.getYRot()), 360);
+                        graphics.drawString(client.font, "НАПРАВЛЕНИЕ: " + direction + "  " + degrees + "°",
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled() && client.level != null) {
+                    beginWidget(graphics, "hud_biome");
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_biome") && client.level != null) {
                         String biome = client.level.getBiome(client.player.blockPosition())
                                 .unwrapKey()
                                 .map(Object::toString)
@@ -186,30 +204,84 @@ public final class MuhaHud {
                     }
                     endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_experience");
+                    if (MuhaModules.enabled("hud_experience")) {
+                        String line = "ОПЫТ: " + client.player.experienceLevel + " ур.  " + Math.round(client.player.experienceProgress * 100) + "%";
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_air");
+                    if (MuhaModules.enabled("hud_air")) {
+                        int air = Math.max(0, client.player.getAirSupply());
+                        int maxAir = Math.max(1, client.player.getMaxAirSupply());
+                        String line = "ВОЗДУХ: " + Math.round(air * 100.0 / maxAir) + "%";
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_saturation");
+                    if (MuhaModules.enabled("hud_saturation")) {
+                        float saturation = client.player.getFoodData().getSaturationLevel();
+                        String line = String.format(java.util.Locale.ROOT, "НАСЫЩЕНИЕ: %.1f", saturation);
+                        graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "totem_counter");
+                    if (MuhaModules.enabled("totem_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
+                        graphics.drawString(client.font, "ТОТЕМЫ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "pearl_counter");
+                    if (MuhaModules.enabled("pearl_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.ENDER_PEARL);
+                        graphics.drawString(client.font, "ЭНДЕР-ЖЕМЧУГ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "arrow_counter");
+                    if (MuhaModules.enabled("arrow_counter")) {
+                        int count = countItem(client, net.minecraft.world.item.Items.ARROW);
+                        graphics.drawString(client.font, "СТРЕЛЫ: " + count, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_health");
+                    if (MuhaModules.enabled("hud_health")) {
+                        float health = client.player.getHealth();
+                        float maxHealth = client.player.getMaxHealth();
+                        String line = String.format(java.util.Locale.ROOT, "ЗДОРОВЬЕ: %.1f / %.1f", health, maxHealth);
+                        int color = health <= 6.0F ? 0xFFFF7777 : 0xFFFFFFFF;
+                        graphics.drawString(client.font, line, 8, y, color, true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_hunger");
+                    if (MuhaModules.enabled("hud_hunger")) {
+                        int food = client.player.getFoodData().getFoodLevel();
+                        graphics.drawString(client.font, "ГОЛОД: " + food + " / 20", 8, y,
+                                food <= 6 ? 0xFFFFC46B : 0xFFFFFFFF, true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_speed");
+                    if (MuhaModules.enabled("hud_speed")) {
+                        var velocity = client.player.getDeltaMovement();
+                        double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
+                        graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "СКОРОСТЬ: %.2f м/с", speed),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                    if (MuhaModules.enabled() && client.level != null) {
+                    beginWidget(graphics, "hud_world_time");
+                    if (MuhaModules.enabled("hud_world_time") && client.level != null) {
                         long ticks = Math.floorMod(client.level.getDayTime(), 24000L);
                         int hours = (int)((ticks / 1000L + 6L) % 24L);
                         int minutes = (int)((ticks % 1000L) * 60L / 1000L);
@@ -219,25 +291,45 @@ public final class MuhaHud {
                     }
                     endWidget(graphics);
 
-                    beginWidget(graphics, );
-                    if (MuhaModules.enabled() && client.level != null) {
+                    beginWidget(graphics, "hud_dimension");
+                    if (MuhaModules.enabled("hud_dimension") && client.level != null) {
                         String dimension = client.level.dimension().toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
                         graphics.drawString(client.font, "ИЗМЕРЕНИЕ: " + dimension, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
                     endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_chunk");
+                    if (MuhaModules.enabled("hud_chunk")) {
+                        var blockPos = client.player.blockPosition();
+                        graphics.drawString(client.font, "ЧАНК: " + (blockPos.getX() >> 4) + " / " + (blockPos.getZ() >> 4),
+                                8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_held_item");
+                    if (MuhaModules.enabled("hud_held_item")) {
+                        var held = client.player.getMainHandItem();
+                        String heldLabel = held.isEmpty() ? "ПУСТАЯ РУКА" : held.getHoverName().getString() + " x" + held.getCount();
+                        graphics.drawString(client.font, "В РУКЕ: " + heldLabel, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
+                    beginWidget(graphics, "hud_durability");
+                    if (MuhaModules.enabled("hud_durability")) {
+                        var held = client.player.getMainHandItem();
+                        String durability = held.isDamageableItem()
+                                ? "ПРОЧНОСТЬ: " + Math.max(0, 100 - (int)Math.round(100.0 * held.getDamageValue() / held.getMaxDamage())) + "%"
+                                : "ПРОЧНОСТЬ: —";
+                        graphics.drawString(client.font, durability, 8, y, MuhaModules.accentColor(), true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
 
-                    beginWidget(graphics, );
-                    if (MuhaModules.enabled() && client.level != null) {
+                    beginWidget(graphics, "hud_day_counter");
+                    if (MuhaModules.enabled("hud_day_counter") && client.level != null) {
                         long day = Math.floorDiv(client.level.getDayTime(), 24000L) + 1L;
                         graphics.drawString(client.font, "ДЕНЬ МИРА: " + Math.max(1L, day), 8, y,
                                 MuhaModules.accentColor(), true);
@@ -245,10 +337,14 @@ public final class MuhaHud {
                     }
                     endWidget(graphics);
 
-                    beginWidget(graphics, );
-                                        endWidget(graphics);
-                    beginWidget(graphics, );
-                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled()) {
+                    beginWidget(graphics, "hud_fps");
+                    if (MuhaModules.enabled("hud_fps")) {
+                        graphics.drawString(client.font, "FPS: " + client.getFps(), 8, y, 0xFFFFFFFF, true);
+                        y += 12;
+                    }
+                    endWidget(graphics);
+                    beginWidget(graphics, "hud_ping");
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_ping")) {
                         var connection = client.getConnection();
                         var info = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
                         String ping = info == null ? "PING: --" : "PING: " + info.getLatency() + " ms";
@@ -256,8 +352,8 @@ public final class MuhaHud {
                         y += 12;
                     }
                     endWidget(graphics);
-                    beginWidget(graphics, );
-                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled()) {
+                    beginWidget(graphics, "hud_coordinates");
+                    if (!MuhaModules.enabled("streamer_mode") && MuhaModules.enabled("hud_coordinates")) {
                         var pos = client.player.position();
                         String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
                                 pos.x, pos.y, pos.z);
