@@ -1,16 +1,15 @@
 package net.muha.client.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(GameRenderer.class)
+@Mixin(targets = "net.minecraft.class_757", remap = false)
 public abstract class GameRendererMixin {
-    @Inject(method = "getProjectionMatrix", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "method_74751", at = @At("RETURN"), cancellable = true, remap = false)
     private void muha$applyAspectRatio(float fov, CallbackInfoReturnable<Matrix4f> cir) {
         if (!net.muha.client.MuhaModules.enabled("aspect_ratio")) return;
         Minecraft client = Minecraft.getInstance();
