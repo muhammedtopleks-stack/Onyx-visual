@@ -76,7 +76,7 @@ public final class MuhaMarkers {
         if (client.player == null || MARKERS.isEmpty()) return null;
         Marker nearest = null;
         double best = Double.MAX_VALUE;
-        String currentDimension = client.level == null ? "" : client.level.dimension().location().toString();
+        String currentDimension = client.level == null ? "" : client.level.dimension().toString();
         for (Marker marker : MARKERS) {
             if (!marker.dimension().isEmpty() && !marker.dimension().equals(currentDimension)) continue;
             double dx = marker.x() + 0.5 - client.player.getX();
