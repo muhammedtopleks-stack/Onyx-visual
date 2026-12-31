@@ -224,14 +224,15 @@ public final class MuhaMenuScreen extends class_437 {
         if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE&&settingsView){settingsView=false;listening=false;return true;}
         return super.method_25404(event);
     }
-    @Override public boolean method_25400(char chr,int modifiers){
+    @Override public boolean method_25400(net.minecraft.class_11905 input){
         if(friendInput){
-            if((chr>='a'&&chr<='z')||(chr>='A'&&chr<='Z')||(chr>='0'&&chr<='9')||chr=='_'){
-                if(friendName.length()<16)friendName+=chr;
+            int codepoint=input.comp_4793();
+            if((codepoint>='a'&&codepoint<='z')||(codepoint>='A'&&codepoint<='Z')||(codepoint>='0'&&codepoint<='9')||codepoint=='_'){
+                if(friendName.length()<16)friendName+=Character.toString(codepoint);
             }
             return true;
         }
-        return super.method_25400(chr,modifiers);
+        return super.method_25400(input);
     }
     @Override public boolean method_25401(double mx,double my,double horizontal,double vertical){
         if(!settingsView&&tab<2)scroll=Math.max(0,scroll-(int)Math.signum(vertical));
