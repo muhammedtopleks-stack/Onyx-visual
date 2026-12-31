@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -18,12 +18,12 @@ public final class MuhaVisualFeatures {
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, state) -> {
             if (!MuhaModules.enabled("block_overlay")) return true;
             Minecraft client = Minecraft.getInstance();
-            Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+            Vec3 camera = client.gameRenderer.getMainCamera().position();
             BlockPos pos = state.pos();
             PoseStack matrices = context.matrices();
             matrices.pushPose();
             matrices.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            VertexConsumer lines = context.consumers().getBuffer(RenderType.lines());
+            VertexConsumer lines = context.consumers().getBuffer(RenderTypes.LINES);
             PoseStack.Pose pose = matrices.last();
             int color = MuhaModules.accentColor();
             lines.setLineWidth(2.0F);
