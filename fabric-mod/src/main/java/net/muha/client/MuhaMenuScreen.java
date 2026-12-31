@@ -171,6 +171,20 @@ public final class MuhaMenuScreen extends Screen {
             if (markers.isEmpty()) g.drawString(font, "Пока нет меток. Добавь первую через +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
             String nearest = MuhaMarkers.nearestInfo(net.minecraft.client.Minecraft.getInstance());
             if (nearest != null) g.drawString(font, nearest, cx + 10, listBottom - 14, accent(), false);
+        } else if (category.equals("Друзья")) {
+            round(g, cx + 8, top + 66, cw - 16, 28, 8, 0xFF202939);
+            g.drawString(font, "+ ДОБАВИТЬ", cx + cw - 94, top + 76, accent(), false);
+            g.drawString(font, "Ник игрока (латиница, до 16 символов)", cx + 14, top + 75, 0xFFB9C5D9, false);
+            List<String> friends = MuhaFriends.all();
+            int friendY = rowY;
+            for (int i = 0; i < friends.size() && friendY + 32 < listBottom; i++) {
+                round(g, cx + 8, friendY, cw - 16, 32, 9, 0xFF202939);
+                g.drawString(font, friends.get(i), cx + 18, friendY + 10, 0xFFF0F1F7, false);
+                g.drawString(font, "×", cx + cw - 28, friendY + 9, 0xFFFF9BA8, false);
+                friendY += 37;
+            }
+            if (friends.isEmpty()) g.drawString(font, "Список пуст. Введи ник и нажми +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
+            g.drawString(font, "Удары по добавленным игрокам блокируются на клиенте.", cx + 10, listBottom - 14, accent(), false);
         } else {
         g.enableScissor(cx + 2, rowY, cx + cw - 13, listBottom);
         int maxRows = Math.max(1, (panelHeight - 168) / rowH);
@@ -243,6 +257,22 @@ public final class MuhaMenuScreen extends Screen {
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
                 }
+            }
+        }
+        if (button == 0 && category.equals("Друзья")) {
+            int cx = left + 167, cw = panelWidth - 185;
+            if (mx >= cx + cw - 104 && mx <= cx + cw - 8 && my >= top + 66 && my <= top + 94) {
+                String name = search.getValue().trim();
+                if (MuhaFriends.add(name)) search.setValue("");
+                else hoveredDescription = "Ник должен быть уникальным: латиница, цифры и _, максимум 16 символов.";
+                return true;
+            }
+            int rowY = top + 101;
+            int index = ((int)my - rowY) / 37;
+            List<String> friends = MuhaFriends.all();
+            if (index >= 0 && index < friends.size() && mx >= cx + cw - 38 && my >= rowY && my < top + panelHeight - 62) {
+                MuhaFriends.remove(index);
+                return true;
             }
         }
         if (button == 0 && category.equals("Метки")) {
