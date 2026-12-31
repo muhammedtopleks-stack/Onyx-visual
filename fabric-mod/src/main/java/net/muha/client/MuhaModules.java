@@ -165,15 +165,14 @@ public final class MuhaModules {
                 else toggle(id);
             }
         }
-        if (customWorld && client.level != null) client.level.setDayTime(6000L);
         if (clearSky && client.level != null) {
             client.level.setRainLevel(0.0F);
             client.level.setThunderLevel(0.0F);
         }
         // Fullbright is applied through the client's brightness option, never through a potion effect.
-        if (fullbright) {
+        if (fullbright || customWorld) {
             if (previousGamma == null) previousGamma = client.options.gamma().get();
-            client.options.gamma().set(100.0);
+            client.options.gamma().set(fullbright ? 100.0 : 2.0);
         } else if (previousGamma != null) {
             client.options.gamma().set(previousGamma);
             previousGamma = null;
