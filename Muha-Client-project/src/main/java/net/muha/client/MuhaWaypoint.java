@@ -65,6 +65,10 @@ public final class MuhaWaypoint {
     }
     public static int count(){return MARKERS.size();}
     public static boolean exists(){return !MARKERS.isEmpty();}
+    public static double selectedX(){return MARKERS.isEmpty()?0.0:MARKERS.get(selected).x();}
+    public static double selectedY(){return MARKERS.isEmpty()?0.0:MARKERS.get(selected).y();}
+    public static double selectedZ(){return MARKERS.isEmpty()?0.0:MARKERS.get(selected).z();}
+    public static String selectedName(){return MARKERS.isEmpty()?"":MARKERS.get(selected).name();}
     public static String status(){return status;}
     public static String coordinates(){
         if(MARKERS.isEmpty())return "Метки не созданы";
