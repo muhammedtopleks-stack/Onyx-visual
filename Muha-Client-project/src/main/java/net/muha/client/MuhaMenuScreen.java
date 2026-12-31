@@ -10,10 +10,10 @@ import net.minecraft.class_437;
 /** Pulse-inspired compact two-column click GUI. */
 public final class MuhaMenuScreen extends class_437 {
     private static final String[] TABS={"Визуалы","HUD","Утилиты"};
-    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys","target_hud","hud_potions","hud_direction","hud_biome","hud_durability_alert","hud_totem_counter","hud_health","hud_speed","hud_mainhand","hud_offhand","hud_food"};
-    private static final String[] NAMES={"Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys","Target HUD","Potion HUD","Direction HUD","Biome HUD","Durability Alert","Totem Counter","Health HUD","Speed HUD","Main Hand HUD","Offhand HUD","Food HUD"};
-    private static final String[] DESC={"Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш","Здоровье цели под прицелом","Эффекты и время действия","Сторона света и азимут","Название биома","Предупреждение о слабой броне","Количество тотемов в инвентаре","Здоровье и максимум HP","Скорость движения игрока","Предмет в основной руке","Предмет во второй руке","Голод и насыщение"};
-    private static final int[] TAB={0,0,0,2,2,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
+    private static final String[] IDS={"fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys","target_hud","hud_potions"};
+    private static final String[] NAMES={"Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys","Target HUD","Potion HUD"};
+    private static final String[] DESC={"Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш","Здоровье цели под прицелом","Эффекты и время действия"};
+    private static final int[] TAB={0,0,0,2,2,1,2,1,1,1,1,1,1,1,1,1,1};
     private static final String[] COLOR_NAMES={"purple","blue","cyan","pink","red","green"};
     private static final int[] COLORS={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
     private int left,top,width,height,tab,scroll;
