@@ -119,7 +119,7 @@ public final class MuhaHud {
     private static void drawDurabilityAlert(class_310 c,class_332 g){
         net.minecraft.class_1304[] slots={net.minecraft.class_1304.field_6166,net.minecraft.class_1304.field_6172,net.minecraft.class_1304.field_6174,net.minecraft.class_1304.field_6169};
         List<String> low=new ArrayList<>();
-        for(var slot:slots){var stack=c.field_1724.method_6118(slot);int max=stack.method_7936();if(!stack.method_7960()&&max>0&&(max-stack.method_7919())*100/max<=20)low.add(stack.method_7909().method_7876().getString());}
+        for(var slot:slots){var stack=c.field_1724.method_6118(slot);int max=stack.method_7936();if(!stack.method_7960()&&max>0&&(max-stack.method_7919())*100/max<=20)low.add(stack.method_7909().method_7876());}
         if(!low.isEmpty()){String line="LOW DURABILITY: "+String.join(", ",low);draw(c,g,"durability_alert",line,0xFFFF7777,c.field_1772.method_1727(line),10);}
     }
     private static void drawTotems(class_310 c,class_332 g){
