@@ -1,7 +1,8 @@
 package net.muha.client;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_310;\nimport net.minecraft.class_408;
+import net.minecraft.class_310;
+import net.minecraft.class_408;
 import org.lwjgl.glfw.GLFW;
 import java.io.IOException;
 import java.nio.DoubleBuffer;
