@@ -16,6 +16,11 @@ public final class MuhaModules {
     private static final Properties SETTINGS = new Properties();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("muha-client.properties");
     private static boolean fullbright;
+    private static boolean animations;
+    private static boolean aspectRatio;
+    private static boolean blockOverlay;
+    private static boolean chinaHat;
+    private static boolean chunkAnimator;
     private static boolean zoom;
     private static boolean noViewBobbing;
     private static boolean autoSprint;
@@ -76,6 +81,11 @@ public final class MuhaModules {
             catch (IOException ignored) { }
         }
         fullbright = Boolean.parseBoolean(SETTINGS.getProperty("fullbright", "false"));
+        animations = Boolean.parseBoolean(SETTINGS.getProperty("animations", "false"));
+        aspectRatio = Boolean.parseBoolean(SETTINGS.getProperty("aspect_ratio", "false"));
+        blockOverlay = Boolean.parseBoolean(SETTINGS.getProperty("block_overlay", "false"));
+        chinaHat = Boolean.parseBoolean(SETTINGS.getProperty("china_hat", "false"));
+        chunkAnimator = Boolean.parseBoolean(SETTINGS.getProperty("chunk_animator", "false"));
         zoom = Boolean.parseBoolean(SETTINGS.getProperty("zoom", "false"));
         noViewBobbing = Boolean.parseBoolean(SETTINGS.getProperty("no_view_bobbing", "false"));
         autoSprint = Boolean.parseBoolean(SETTINGS.getProperty("auto_sprint", "false"));
@@ -196,6 +206,11 @@ public final class MuhaModules {
     public static boolean enabled(String id) {
         return switch (id) {
             case "fullbright" -> fullbright;
+            case "animations" -> animations;
+            case "aspect_ratio" -> aspectRatio;
+            case "block_overlay" -> blockOverlay;
+            case "china_hat" -> chinaHat;
+            case "chunk_animator" -> chunkAnimator;
             case "zoom" -> zoom;
             case "no_view_bobbing" -> noViewBobbing;
             case "auto_sprint" -> autoSprint;
@@ -245,6 +260,11 @@ public final class MuhaModules {
     public static boolean toggle(String id) {
         switch (id) {
             case "fullbright" -> fullbright = !fullbright;
+            case "animations" -> animations = !animations;
+            case "aspect_ratio" -> aspectRatio = !aspectRatio;
+            case "block_overlay" -> blockOverlay = !blockOverlay;
+            case "china_hat" -> chinaHat = !chinaHat;
+            case "chunk_animator" -> chunkAnimator = !chunkAnimator;
             case "zoom" -> zoom = !zoom;
             case "no_view_bobbing" -> noViewBobbing = !noViewBobbing;
             case "auto_sprint" -> autoSprint = !autoSprint;
@@ -329,7 +349,7 @@ public final class MuhaModules {
     }
 
     public static void setBind(String id, int key) {
-        if (!java.util.Set.of("fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter").contains(id)) return;
+        if (!java.util.Set.of("animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter").contains(id)) return;
         if (key == 0) key = -1;
         BINDS.put(id, key);
         SETTINGS.setProperty("bind." + id, Integer.toString(key));
