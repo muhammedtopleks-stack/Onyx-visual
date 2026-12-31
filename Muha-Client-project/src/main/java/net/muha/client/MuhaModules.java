@@ -18,7 +18,7 @@ public final class MuhaModules {
     private static boolean fullbright,zoom,noViewBobbing,autoSprint,autoSneak,hideHud,disableAutoJump,hudFps,hudCoordinates,hudPing,betterNear,hudArmor,hudClock,hudHotkeys;
     private static Boolean previousHideGui,previousAutoJump,previousViewBobbing;
     private static String accentName="purple";
-    private static double previousGamma=-1;
+    private static int fullbrightLevel=100;
     private static int previousFov=-1;
     private static boolean sprintKeyForced,sneakKeyForced;
     private static final Map<String,Integer> BINDS=new HashMap<>();
@@ -28,7 +28,7 @@ public final class MuhaModules {
     public static void load(){
         SETTINGS.clear();BINDS.clear();KEY_STATES.clear();
         if(Files.exists(FILE))try(var in=Files.newInputStream(FILE)){SETTINGS.load(in);}catch(IOException ignored){}
-        fullbright=Boolean.parseBoolean(SETTINGS.getProperty("fullbright","false"));zoom=Boolean.parseBoolean(SETTINGS.getProperty("zoom","false"));
+        fullbright=Boolean.parseBoolean(SETTINGS.getProperty("fullbright","false"));try{fullbrightLevel=Math.max(1,Math.min(100,Integer.parseInt(SETTINGS.getProperty("fullbright_level","100"))));}catch(NumberFormatException ignored){fullbrightLevel=100;}zoom=Boolean.parseBoolean(SETTINGS.getProperty("zoom","false"));
         noViewBobbing=Boolean.parseBoolean(SETTINGS.getProperty("no_view_bobbing","false"));autoSprint=Boolean.parseBoolean(SETTINGS.getProperty("auto_sprint","false"));
         autoSneak=Boolean.parseBoolean(SETTINGS.getProperty("auto_sneak","false"));hideHud=Boolean.parseBoolean(SETTINGS.getProperty("hide_hud","false"));
         disableAutoJump=Boolean.parseBoolean(SETTINGS.getProperty("disable_auto_jump","false"));hudFps=Boolean.parseBoolean(SETTINGS.getProperty("hud_fps","false"));
@@ -45,7 +45,6 @@ public final class MuhaModules {
     public static void tick(class_310 c){
         if(c==null||c.field_1690==null)return;long window=c.method_22683().method_4490();
         for(String id:IDS){int key=bind(id);if(key<0)continue;boolean down=GLFW.glfwGetKey(window,key)==GLFW.GLFW_PRESS,was=KEY_STATES.getOrDefault(id,false);KEY_STATES.put(id,down);if(down&&!was&&c.field_1755==null)toggle(id);}
-        if(fullbright){if(previousGamma<0)previousGamma=c.field_1690.method_42473().method_41753();c.field_1690.method_42473().method_41748(16.0);}else if(previousGamma>=0){c.field_1690.method_42473().method_41748(previousGamma);previousGamma=-1;}
         if(zoom){if(previousFov<0)previousFov=c.field_1690.method_41808().method_41753();c.field_1690.method_41808().method_41748(30);}else if(previousFov>=0){c.field_1690.method_41808().method_41748(previousFov);previousFov=-1;}
         boolean drive=c.field_1724!=null&&c.field_1755==null;
         if(autoSprint&&drive){c.field_1690.field_1867.method_23481(true);sprintKeyForced=true;}else if(sprintKeyForced){class_304.method_1424();sprintKeyForced=false;}
@@ -56,7 +55,6 @@ public final class MuhaModules {
     }
     public static void restoreTemporarySettings(class_310 c){
         if(c==null||c.field_1690==null)return;
-        if(previousGamma>=0){c.field_1690.method_42473().method_41748(previousGamma);previousGamma=-1;}
         if(previousFov>=0){c.field_1690.method_41808().method_41748(previousFov);previousFov=-1;}
         if(previousHideGui!=null){c.field_1690.field_1842=previousHideGui;previousHideGui=null;}
         if(previousAutoJump!=null){c.field_1690.method_42423().method_41748(previousAutoJump);previousAutoJump=null;}
@@ -64,6 +62,9 @@ public final class MuhaModules {
         if(sprintKeyForced||sneakKeyForced){class_304.method_1424();sprintKeyForced=false;sneakKeyForced=false;}
     }
     private static void apply(class_310 c){tick(c);}
+    public static boolean fullbrightActive(){return fullbright;}
+    public static int fullbrightLevel(){return fullbrightLevel;}
+    public static void setFullbrightLevel(int level){fullbrightLevel=Math.max(1,Math.min(100,level));SETTINGS.setProperty("fullbright_level",Integer.toString(fullbrightLevel));save();}
     public static boolean enabled(String id){return switch(id){
         case "fullbright"->fullbright;case "zoom"->zoom;case "no_view_bobbing"->noViewBobbing;case "auto_sprint"->autoSprint;case "auto_sneak"->autoSneak;case "hide_hud"->hideHud;case "disable_auto_jump"->disableAutoJump;case "hud_fps"->hudFps;case "hud_coordinates"->hudCoordinates;case "hud_ping"->hudPing;case "better_near"->betterNear;case "hud_armor"->hudArmor;case "hud_clock"->hudClock;case "hud_hotkeys"->hudHotkeys;default->false;};}
     public static boolean toggle(String id){
