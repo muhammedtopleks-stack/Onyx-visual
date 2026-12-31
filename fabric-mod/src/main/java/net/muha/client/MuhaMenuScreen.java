@@ -188,6 +188,7 @@ public final class MuhaMenuScreen extends Screen {
                 round(g, cx + 8, markerY, cw - 16, 32, 9, 0xFF202939);
                 g.drawString(font, marker.name(), cx + 18, markerY + 5, 0xFFF0F1F7, false);
                 g.drawString(font, "XYZ: " + marker.x() + " / " + marker.y() + " / " + marker.z(), cx + 18, markerY + 18, 0xFF9BA7BB, false);
+                g.drawString(font, "КОПИР.", cx + cw - 82, markerY + 10, accent(), false);
                 g.drawString(font, "×", cx + cw - 28, markerY + 9, 0xFFFF9BA8, false);
                 markerY += 37;
             }
@@ -203,6 +204,7 @@ public final class MuhaMenuScreen extends Screen {
             for (int i = 0; i < friends.size() && friendY + 32 < listBottom; i++) {
                 round(g, cx + 8, friendY, cw - 16, 32, 9, 0xFF202939);
                 g.drawString(font, friends.get(i), cx + 18, friendY + 10, 0xFFF0F1F7, false);
+                g.drawString(font, "КОПИР.", cx + cw - 82, friendY + 10, accent(), false);
                 g.drawString(font, "×", cx + cw - 28, friendY + 9, 0xFFFF9BA8, false);
                 friendY += 37;
             }
@@ -332,8 +334,12 @@ public final class MuhaMenuScreen extends Screen {
             int rowY = top + 101;
             int index = ((int)my - rowY) / 37;
             List<String> friends = MuhaFriends.all();
-            if (index >= 0 && index < friends.size() && mx >= cx + cw - 38 && my >= rowY && my < top + panelHeight - 62) {
-                MuhaFriends.remove(index);
+            if (index >= 0 && index < friends.size() && my >= rowY && my < top + panelHeight - 62) {
+                if (mx >= cx + cw - 38) MuhaFriends.remove(index);
+                else if (mx >= cx + cw - 94) {
+                    net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(friends.get(index));
+                    hoveredDescription = "Ник друга скопирован.";
+                }
                 return true;
             }
         }
@@ -360,8 +366,13 @@ public final class MuhaMenuScreen extends Screen {
             int rowY = top + 101;
             List<MuhaMarkers.Marker> markers = MuhaMarkers.all();
             int index = ((int)my - rowY) / 37;
-            if (index >= 0 && index < markers.size() && mx >= cx + cw - 38 && my >= rowY && my < top + panelHeight - 62) {
-                MuhaMarkers.remove(index);
+            if (index >= 0 && index < markers.size() && my >= rowY && my < top + panelHeight - 62) {
+                if (mx >= cx + cw - 38) MuhaMarkers.remove(index);
+                else if (mx >= cx + cw - 94) {
+                    var marker = markers.get(index);
+                    net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(marker.x() + " " + marker.y() + " " + marker.z());
+                    hoveredDescription = "Координаты метки скопированы.";
+                }
                 return true;
             }
         }
