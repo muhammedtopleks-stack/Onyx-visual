@@ -13,6 +13,9 @@ public final class MuhaFriends {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("muha-friends.properties");
     private static final List<String> FRIENDS = new ArrayList<>();
     private static final Properties DATA = new Properties();
+    private static List<String> cachedFriends = List.of();
+
+    private static void refreshCache() { cachedFriends = List.copyOf(FRIENDS); }
 
     private MuhaFriends() {}
 
@@ -29,14 +32,16 @@ public final class MuhaFriends {
             String name = DATA.getProperty("friend." + i, "").trim();
             if (!name.isEmpty() && !contains(name)) FRIENDS.add(name);
         }
+        refreshCache();
     }
 
-    public static List<String> all() { return List.copyOf(FRIENDS); }
+    public static List<String> all() { return cachedFriends; }
 
     public static boolean add(String name) {
         String clean = name == null ? "" : name.trim();
         if (!clean.matches("[A-Za-z0-9_]{1,16}") || contains(clean) || FRIENDS.size() >= 200) return false;
         FRIENDS.add(clean);
+        refreshCache();
         save();
         return true;
     }
@@ -44,6 +49,7 @@ public final class MuhaFriends {
     public static void remove(int index) {
         if (index < 0 || index >= FRIENDS.size()) return;
         FRIENDS.remove(index);
+        refreshCache();
         save();
     }
 
