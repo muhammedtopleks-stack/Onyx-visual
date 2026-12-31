@@ -16,7 +16,7 @@ public final class MuhaWaypointRenderer {
 
     private static void render(WorldRenderContext context) {
         var gameRenderer = context.gameRenderer();
-        if (gameRenderer == null) return;
+        if (gameRenderer == null || !MuhaWaypoint.visible()) return;
         var camera = gameRenderer.method_19418();
         if (camera == null) return;
         var cameraPos = camera.method_71156();
