@@ -50,7 +50,7 @@ public final class MuhaHud {
         int barColor=ratio>0.6F?0xFF72D69A:ratio>0.3F?0xFFFFC45C:0xFFFF6969;
         if(ratio>0.0F)g.method_25294(bx,by,bx+Math.max(1,Math.round(bw*ratio)),by+6,barColor);
     }
-    /** Pulse-style vertical armor list: helmet to boots, with durability percentage aligned on the right. */
+    /** Compact armor HUD with the actual armor item icons and durability, instead of text labels. */
     private static void drawArmor(class_310 c,class_332 g){
         net.minecraft.class_1799[] items={
             c.field_1724.method_6118(net.minecraft.class_1304.field_6166),
@@ -58,23 +58,24 @@ public final class MuhaHud {
             c.field_1724.method_6118(net.minecraft.class_1304.field_6174),
             c.field_1724.method_6118(net.minecraft.class_1304.field_6169)
         };
-        String[] names={"HELMET","CHESTPLATE","LEGGINGS","BOOTS"};
         int x=MuhaHudLayout.x("armor"),y=MuhaHudLayout.y("armor");
-        int labelWidth=c.field_1772.method_1727("CHESTPLATE");
-        int percentWidth=c.field_1772.method_1727("100%");
-        int width=labelWidth+percentWidth+18;
-        g.method_25294(x-3,y-3,x+width+3,y+53,0x99101825);
-        g.method_51433(c.field_1772,"ARMOR",x,y,0xFFBFA0FF,true);
+        int width=58,height=62;
+        g.method_25294(x-3,y-3,x+width+3,y+height+3,0x99101825);
+        g.method_25294(x-2,y-2,x+width+2,y+12,0xB8202430);
+        g.method_51433(c.field_1772,"ARMOR",x+4,y,0xFFBFA0FF,true);
         for(int i=0;i<items.length;i++){
-            var stack=items[i];int max=stack.method_7936();
-            String pct=max<=0?"--":Math.max(0,100-stack.method_7919()*100/max)+"%";
-            int yy=y+12+i*10;
-            int color=max<=0?0xFF8993A4:(stack.method_7919()*100/max>=70?0xFFFF7777:stack.method_7919()*100/max>=35?0xFFFFD36A:0xFF8BE0A1);
-            g.method_51433(c.field_1772,names[i],x,yy,stack.method_7960()?0xFF8993A4:0xFFFFFFFF,true);
-            g.method_51433(c.field_1772,pct,x+width-percentWidth-5,yy,color,true);
+            var stack=items[i];
+            int yy=y+15+i*11;
+            g.method_25294(x+3,yy-2,x+17,yy+11,0x662B3040);
+            if(!stack.method_7960())g.method_51439(stack,x+2,yy-3);
+            int max=stack.method_7936();
+            int damage=stack.method_7919();
+            String pct=max<=0?"--":Math.max(0,100-damage*100/max)+"%";
+            int color=max<=0?0xFF8993A4:(damage*100/max>=70?0xFFFF7777:damage*100/max>=35?0xFFFFD36A:0xFF8BE0A1);
+            g.method_51433(c.field_1772,pct,x+25,yy,stack.method_7960()?0xFF8993A4:color,true);
         }
-        MuhaHudLayout.bounds("armor",width+6,56);
-        if(MuhaHudLayout.editing())g.method_25294(x-4,y-4,x+width+4,y+54,0x665C3C91);
+        MuhaHudLayout.bounds("armor",width+6,height+6);
+        if(MuhaHudLayout.editing())g.method_25294(x-4,y-4,x+width+4,y+height+4,0x665C3C91);
     }
     private static void draw(class_310 c,class_332 g,String id,String t,int color,int width,int height){int x=MuhaHudLayout.x(id),y=MuhaHudLayout.y(id);MuhaHudLayout.bounds(id,width+4,height+4);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+width+2,y+height+2,0x995C3C91);g.method_51433(c.field_1772,t,x,y,color,true);}
     private static void drawHotkeys(class_310 c,class_332 g){int x=MuhaHudLayout.x("hotkeys"),y=MuhaHudLayout.y("hotkeys");long w=c.method_22683().method_4490();drawKey(g,c,w,"W",GLFW.GLFW_KEY_W,x+26,y);drawKey(g,c,w,"A",GLFW.GLFW_KEY_A,x,y+26);drawKey(g,c,w,"S",GLFW.GLFW_KEY_S,x+26,y+26);drawKey(g,c,w,"D",GLFW.GLFW_KEY_D,x+52,y+26);drawKey(g,c,w,"JUMP",GLFW.GLFW_KEY_SPACE,x,y+52);drawKey(g,c,w,"SHIFT",GLFW.GLFW_KEY_LEFT_SHIFT,x+40,y+52);drawKey(g,c,w,"CTRL",GLFW.GLFW_KEY_LEFT_CONTROL,x+80,y+52);MuhaHudLayout.bounds("hotkeys",126,74);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+128,y+76,0x995C3C91);}
