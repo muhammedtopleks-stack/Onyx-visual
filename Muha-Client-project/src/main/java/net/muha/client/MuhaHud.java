@@ -1,0 +1,34 @@
+package net.muha.client;
+
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.class_2960;
+import net.minecraft.class_310;
+import net.minecraft.class_332;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import org.lwjgl.glfw.GLFW;
+
+/** Independently positioned HUD widgets. Press F8 to drag them with the mouse. */
+public final class MuhaHud {
+    private MuhaHud(){}
+    public static void register(){
+        HudElementRegistry.addLast(class_2960.method_60655("muha_client","info_hud"),(g,delta)->{
+            class_310 c=class_310.method_1551();MuhaHudLayout.beginFrame();
+            if(c.field_1724==null||c.field_1690.field_1842)return;
+            if(MuhaModules.enabled("hud_fps")){String t="FPS: "+c.method_47599();draw(c,g,"fps",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_ping")){var con=c.method_1562();var info=con==null?null:con.method_2871(c.field_1724.method_5667());String t=info==null?"PING: --":"PING: "+info.method_2959()+" ms";draw(c,g,"ping",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_coordinates")){var p=c.field_1724.method_73189();String t=String.format(java.util.Locale.ROOT,"XYZ: %.1f / %.1f / %.1f",p.field_1352,p.field_1351,p.field_1350);draw(c,g,"coordinates",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_clock")){String t="TIME: "+java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));draw(c,g,"clock",t,0xFFBFA0FF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_armor")){var armor=c.field_1724.method_31548().field_7548;String[] slots={"Ш","Н","П","Б"};StringBuilder b=new StringBuilder("ARMOR: ");for(int i=armor.size()-1;i>=0;i--){var s=armor.get(i);int max=s.method_7936();if(max<=0)b.append(slots[armor.size()-1-i]).append(" --  ");else b.append(slots[armor.size()-1-i]).append(' ').append(Math.max(0,100-s.method_7919()*100/max)).append("%  ");}String t=b.toString();draw(c,g,"armor",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
+            if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
+            if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
+        });
+    }
+    private static void draw(class_310 c,class_332 g,String id,String t,int color,int width,int height){int x=MuhaHudLayout.x(id),y=MuhaHudLayout.y(id);MuhaHudLayout.bounds(id,width+4,height+4);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+width+2,y+height+2,0x995C3C91);g.method_51433(c.field_1772,t,x,y,color,true);}
+    private static void drawHotkeys(class_310 c,class_332 g){int x=MuhaHudLayout.x("hotkeys"),y=MuhaHudLayout.y("hotkeys");long w=c.method_22683().method_4490();drawKey(g,c,w,"W",GLFW.GLFW_KEY_W,x+26,y);drawKey(g,c,w,"A",GLFW.GLFW_KEY_A,x,y+26);drawKey(g,c,w,"S",GLFW.GLFW_KEY_S,x+26,y+26);drawKey(g,c,w,"D",GLFW.GLFW_KEY_D,x+52,y+26);drawKey(g,c,w,"JUMP",GLFW.GLFW_KEY_SPACE,x,y+52);drawKey(g,c,w,"SHIFT",GLFW.GLFW_KEY_LEFT_SHIFT,x+40,y+52);drawKey(g,c,w,"CTRL",GLFW.GLFW_KEY_LEFT_CONTROL,x+80,y+52);MuhaHudLayout.bounds("hotkeys",126,74);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+128,y+76,0x995C3C91);}
+    private static void drawKey(class_332 g,class_310 c,long w,String label,int key,int x,int y){boolean pressed=GLFW.glfwGetKey(w,key)==GLFW.GLFW_PRESS;int width=label.length()>2?label.length()*6+10:22;g.method_25294(x,y,x+width,y+20,pressed?0xFFE0C8FF:0xFF59657A);g.method_25294(x+1,y+1,x+width-1,y+19,pressed?0xFF7046B8:0xCC202939);int tw=c.field_1772.method_1727(label);g.method_51433(c.field_1772,label,x+(width-tw)/2,y+6,0xFFFFFFFF,true);}
+    private static void drawNear(class_310 c,class_332 g){List<net.minecraft.class_742> near=new ArrayList<>();for(var p:c.field_1687.method_18456()){if(p==c.field_1724||!p.method_5805()||p.method_5767())continue;if(c.field_1724.method_5739(p)<=64.0f&&c.field_1724.method_6057(p))near.add(p);}near.sort(Comparator.comparingDouble(c.field_1724::method_5739));int x=MuhaHudLayout.x("near"),y=MuhaHudLayout.y("near"),width=c.field_1772.method_1727("BETTER NEAR");g.method_51433(c.field_1772,"BETTER NEAR",x,y,0xFFB98BFF,true);y+=12;int shown=0;for(var p:near){if(shown++>=5)break;String line=(MuhaFriends.isFriend(p.method_5667())?"★ ":"")+p.method_5477().getString()+"  "+Math.round(c.field_1724.method_5739(p))+"m";g.method_51433(c.field_1772,line,x,y,0xFFFFFFFF,true);width=Math.max(width,c.field_1772.method_1727(line));y+=11;}if(near.isEmpty()){String e="Никого рядом";g.method_51433(c.field_1772,e,x,y,0xFF9BA7BB,true);width=Math.max(width,c.field_1772.method_1727(e));y+=11;}MuhaHudLayout.bounds("near",width+4,y-MuhaHudLayout.y("near")+2);if(MuhaHudLayout.editing())g.method_25294(x-2,MuhaHudLayout.y("near")-2,x+width+2,y+2,0x995C3C91);}
+}
