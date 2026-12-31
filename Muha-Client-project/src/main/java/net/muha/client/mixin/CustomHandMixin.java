@@ -25,7 +25,7 @@ public abstract class CustomHandMixin {
                                     class_11659 queue, int light, CallbackInfo ci) {
         if (!MuhaModules.customHandActive()) return;
         matrices.method_22903();
-        matrices.method_22907(0.88F, 0.88F, 0.88F);
+        matrices.method_22905(0.88F, 0.88F, 0.88F);
     }
 
     @Inject(
