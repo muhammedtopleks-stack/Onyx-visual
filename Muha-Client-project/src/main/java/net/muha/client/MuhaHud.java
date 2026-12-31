@@ -15,17 +15,43 @@ public final class MuhaHud {
     public static void register(){
         HudElementRegistry.addLast(class_2960.method_60655("muha_client","info_hud"),(g,delta)->{
             class_310 c=class_310.method_1551();MuhaHudLayout.beginFrame();
-            if(c.field_1724==null||c.field_1690.field_1842)return;
+            if(c.field_1724==null||(c.field_1690.field_1842&&!MuhaHudLayout.editing()))return;
             if(MuhaModules.enabled("hud_fps")){String t="FPS: "+c.method_47599();draw(c,g,"fps",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("hud_ping")){var con=c.method_1562();var info=con==null?null:con.method_2871(c.field_1724.method_5667());String t=info==null?"PING: --":"PING: "+info.method_2959()+" ms";draw(c,g,"ping",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("hud_coordinates")){var p=c.field_1724.method_73189();String t=String.format(java.util.Locale.ROOT,"XYZ: %.1f / %.1f / %.1f",p.field_1352,p.field_1351,p.field_1350);draw(c,g,"coordinates",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("hud_clock")){String t="TIME: "+java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));draw(c,g,"clock",t,0xFFBFA0FF,c.field_1772.method_1727(t),10);}
-            if(MuhaModules.enabled("hud_armor")){String[] slots={"Б","П","Н","Ш"};net.minecraft.class_1799[] armor={c.field_1724.method_6118(net.minecraft.class_1304.field_6166),c.field_1724.method_6118(net.minecraft.class_1304.field_6172),c.field_1724.method_6118(net.minecraft.class_1304.field_6174),c.field_1724.method_6118(net.minecraft.class_1304.field_6169)};StringBuilder b=new StringBuilder("ARMOR: ");for(int i=0;i<armor.length;i++){var s=armor[i];int max=s.method_7936();if(max<=0)b.append(slots[i]).append(" --  ");else b.append(slots[i]).append(' ').append(Math.max(0,100-s.method_7919()*100/max)).append("%  ");}String t=b.toString();draw(c,g,"armor",t,0xFFFFFFFF,c.field_1772.method_1727(t),10);}
+            if(MuhaModules.enabled("hud_armor"))drawArmor(c,g);
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
         });
+    }
+    /** Pulse-style vertical armor list: helmet to boots, with durability percentage aligned on the right. */
+    private static void drawArmor(class_310 c,class_332 g){
+        net.minecraft.class_1799[] items={
+            c.field_1724.method_6118(net.minecraft.class_1304.field_6166),
+            c.field_1724.method_6118(net.minecraft.class_1304.field_6172),
+            c.field_1724.method_6118(net.minecraft.class_1304.field_6174),
+            c.field_1724.method_6118(net.minecraft.class_1304.field_6169)
+        };
+        String[] names={"HELMET","CHESTPLATE","LEGGINGS","BOOTS"};
+        int x=MuhaHudLayout.x("armor"),y=MuhaHudLayout.y("armor");
+        int labelWidth=c.field_1772.method_1727("CHESTPLATE");
+        int percentWidth=c.field_1772.method_1727("100%");
+        int width=labelWidth+percentWidth+18;
+        g.method_25294(x-3,y-3,x+width+3,y+53,0x99101825);
+        g.method_51433(c.field_1772,"ARMOR",x,y,0xFFBFA0FF,true);
+        for(int i=0;i<items.length;i++){
+            var stack=items[i];int max=stack.method_7936();
+            String pct=max<=0?"--":Math.max(0,100-stack.method_7919()*100/max)+"%";
+            int yy=y+12+i*10;
+            int color=max<=0?0xFF8993A4:(stack.method_7919()*100/max>=70?0xFFFF7777:stack.method_7919()*100/max>=35?0xFFFFD36A:0xFF8BE0A1);
+            g.method_51433(c.field_1772,names[i],x,yy,stack.method_7960()?0xFF8993A4:0xFFFFFFFF,true);
+            g.method_51433(c.field_1772,pct,x+width-percentWidth-5,yy,color,true);
+        }
+        MuhaHudLayout.bounds("armor",width+6,56);
+        if(MuhaHudLayout.editing())g.method_25294(x-4,y-4,x+width+4,y+54,0x665C3C91);
     }
     private static void draw(class_310 c,class_332 g,String id,String t,int color,int width,int height){int x=MuhaHudLayout.x(id),y=MuhaHudLayout.y(id);MuhaHudLayout.bounds(id,width+4,height+4);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+width+2,y+height+2,0x995C3C91);g.method_51433(c.field_1772,t,x,y,color,true);}
     private static void drawHotkeys(class_310 c,class_332 g){int x=MuhaHudLayout.x("hotkeys"),y=MuhaHudLayout.y("hotkeys");long w=c.method_22683().method_4490();drawKey(g,c,w,"W",GLFW.GLFW_KEY_W,x+26,y);drawKey(g,c,w,"A",GLFW.GLFW_KEY_A,x,y+26);drawKey(g,c,w,"S",GLFW.GLFW_KEY_S,x+26,y+26);drawKey(g,c,w,"D",GLFW.GLFW_KEY_D,x+52,y+26);drawKey(g,c,w,"JUMP",GLFW.GLFW_KEY_SPACE,x,y+52);drawKey(g,c,w,"SHIFT",GLFW.GLFW_KEY_LEFT_SHIFT,x+40,y+52);drawKey(g,c,w,"CTRL",GLFW.GLFW_KEY_LEFT_CONTROL,x+80,y+52);MuhaHudLayout.bounds("hotkeys",126,74);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+128,y+76,0x995C3C91);}
