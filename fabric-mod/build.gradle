@@ -3,6 +3,10 @@ plugins {
     id 'maven-publish'
 }
 
+loom {
+    mixin { defaultRefmapName = 'muha_client.refmap.json' }
+}
+
 version = project.mod_version
 group = project.maven_group
 
