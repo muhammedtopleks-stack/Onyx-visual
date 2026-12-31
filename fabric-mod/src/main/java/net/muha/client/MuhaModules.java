@@ -38,6 +38,7 @@ public final class MuhaModules {
     private static boolean customCrosshair;
     private static boolean hudClock;
     private static boolean clearSky;
+    private static boolean customWorld;
     private static boolean hudDirection;
     private static boolean hudBiome;
     private static boolean hudWorldTime;
@@ -103,6 +104,7 @@ public final class MuhaModules {
         customCrosshair = Boolean.parseBoolean(SETTINGS.getProperty("custom_crosshair", "false"));
         hudClock = Boolean.parseBoolean(SETTINGS.getProperty("hud_clock", "false"));
         clearSky = Boolean.parseBoolean(SETTINGS.getProperty("clear_sky", "false"));
+        customWorld = Boolean.parseBoolean(SETTINGS.getProperty("custom_world", "false"));
         hudDirection = Boolean.parseBoolean(SETTINGS.getProperty("hud_direction", "false"));
         hudBiome = Boolean.parseBoolean(SETTINGS.getProperty("hud_biome", "false"));
         hudWorldTime = Boolean.parseBoolean(SETTINGS.getProperty("hud_world_time", "false"));
@@ -130,7 +132,7 @@ public final class MuhaModules {
         hudDayCounter = Boolean.parseBoolean(SETTINGS.getProperty("hud_day_counter", "false"));
         accentName = SETTINGS.getProperty("accent_color", "purple");
         if (!java.util.Set.of("purple", "blue", "cyan", "pink", "red", "green").contains(accentName)) accentName = "purple";
-        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "mace_smash", "self_nametag", "streamer_mode", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter"}) {
+        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "custom_world", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "mace_smash", "self_nametag", "streamer_mode", "arrow_swap", "pearl_swap", "golden_apple_swap", "totem_counter", "pearl_counter", "arrow_counter", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter"}) {
             try { BINDS.put(id, Integer.parseInt(SETTINGS.getProperty("bind." + id, "-1"))); }
             catch (NumberFormatException ignored) { BINDS.put(id, -1); }
         }
@@ -140,7 +142,7 @@ public final class MuhaModules {
     public static void tick(Minecraft client) {
         if (client == null || client.options == null) return;
         long window = client.getWindow().handle();
-        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
+        for (String id : new String[] {"animations", "aspect_ratio", "block_overlay", "china_hat", "chunk_animator", "fullbright", "zoom", "no_view_bobbing", "auto_sprint", "auto_sneak", "hide_hud", "disable_auto_jump", "hud_fps", "hud_coordinates", "hud_ping", "better_near", "hud_armor", "hud_cooldowns", "hud_inventory", "hud_keystrokes", "custom_crosshair", "hud_clock", "clear_sky", "custom_world", "hud_direction", "hud_biome", "hud_world_time", "hud_effects", "hud_keybinds", "hud_health", "hud_hunger", "hud_speed", "hud_experience", "hud_air", "hud_saturation", "hud_dimension", "hud_chunk", "hud_held_item", "hud_durability", "hud_day_counter", "arrow_swap", "pearl_swap", "golden_apple_swap"}) {
             int key = bind(id);
             if (key == -1) continue;
             boolean down = key <= -2
@@ -155,6 +157,7 @@ public final class MuhaModules {
                 else toggle(id);
             }
         }
+        if (customWorld && client.level != null) client.level.setDayTime(6000L);
         if (clearSky && client.level != null) {
             client.level.setRainLevel(0.0F);
             client.level.setThunderLevel(0.0F);
@@ -228,6 +231,7 @@ public final class MuhaModules {
             case "custom_crosshair" -> customCrosshair;
             case "hud_clock" -> hudClock;
             case "clear_sky" -> clearSky;
+            case "custom_world" -> customWorld;
             case "hud_direction" -> hudDirection;
             case "hud_biome" -> hudBiome;
             case "hud_world_time" -> hudWorldTime;
@@ -282,6 +286,7 @@ public final class MuhaModules {
             case "custom_crosshair" -> customCrosshair = !customCrosshair;
             case "hud_clock" -> hudClock = !hudClock;
             case "clear_sky" -> clearSky = !clearSky;
+            case "custom_world" -> customWorld = !customWorld;
             case "hud_direction" -> hudDirection = !hudDirection;
             case "hud_biome" -> hudBiome = !hudBiome;
             case "hud_world_time" -> hudWorldTime = !hudWorldTime;
