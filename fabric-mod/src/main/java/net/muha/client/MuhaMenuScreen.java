@@ -154,6 +154,24 @@ public final class MuhaMenuScreen extends Screen {
 
         int rowY = top + 101, rowH = 39;
         int listBottom = top + panelHeight - 62;
+        if (category.equals("Метки")) {
+            round(g, cx + 8, top + 66, cw - 16, 28, 8, 0xFF202939);
+            g.drawString(font, "+ ДОБАВИТЬ", cx + cw - 94, top + 76, accent(), false);
+            g.drawString(font, "Название X Y Z (или только название — текущая позиция)", cx + 14, top + 75, 0xFFB9C5D9, false);
+            List<MuhaMarkers.Marker> markers = MuhaMarkers.all();
+            int markerY = rowY;
+            for (int i = 0; i < markers.size() && markerY + 32 < listBottom; i++) {
+                MuhaMarkers.Marker marker = markers.get(i);
+                round(g, cx + 8, markerY, cw - 16, 32, 9, 0xFF202939);
+                g.drawString(font, marker.name(), cx + 18, markerY + 5, 0xFFF0F1F7, false);
+                g.drawString(font, "XYZ: " + marker.x() + " / " + marker.y() + " / " + marker.z(), cx + 18, markerY + 18, 0xFF9BA7BB, false);
+                g.drawString(font, "×", cx + cw - 28, markerY + 9, 0xFFFF9BA8, false);
+                markerY += 37;
+            }
+            if (markers.isEmpty()) g.drawString(font, "Пока нет меток. Добавь первую через +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
+            String nearest = MuhaMarkers.nearestInfo(net.minecraft.client.Minecraft.getInstance());
+            if (nearest != null) g.drawString(font, nearest, cx + 10, listBottom - 14, accent(), false);
+        } else {
         g.enableScissor(cx + 2, rowY, cx + cw - 13, listBottom);
         int maxRows = Math.max(1, (panelHeight - 168) / rowH);
         int maxScroll = Math.max(0, visible.size() - maxRows);
@@ -200,6 +218,7 @@ public final class MuhaMenuScreen extends Screen {
             g.drawString(font, "Разбинд", left + 374, top + 182, 0xFFFFC1C8, false);
             g.drawString(font, "Нажмите «Разбинд», чтобы убрать клавишу.", left + 188, top + 220, 0xFFB2BBD0, false);
         }
+        }
         g.drawString(font, "ЛКМ — переключить     ПКМ — настройки и бинд     RIGHT SHIFT — меню", cx + 2, top + panelHeight - 20, 0xFF77849B, false);
         super.render(g, mouseX, mouseY, delta);
     }
@@ -224,6 +243,34 @@ public final class MuhaMenuScreen extends Screen {
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
                 }
+            }
+        }
+        if (button == 0 && category.equals("Метки")) {
+            int cx = left + 167, cw = panelWidth - 185;
+            if (mx >= cx + cw - 104 && mx <= cx + cw - 8 && my >= top + 66 && my <= top + 94) {
+                String value = search.getValue().trim();
+                String[] parts = value.split("\\s+");
+                try {
+                    var player = net.minecraft.client.Minecraft.getInstance().player;
+                    if (parts.length >= 4) {
+                        int z = Integer.parseInt(parts[parts.length - 1]);
+                        int y = Integer.parseInt(parts[parts.length - 2]);
+                        int x = Integer.parseInt(parts[parts.length - 3]);
+                        String name = String.join(" ", java.util.Arrays.copyOf(parts, parts.length - 3));
+                        MuhaMarkers.add(name, x, y, z);
+                    } else if (player != null) {
+                        MuhaMarkers.add(value, player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ());
+                    }
+                    search.setValue("");
+                } catch (NumberFormatException ignored) { hoveredDescription = "Координаты должны быть целыми числами: Название X Y Z"; }
+                return true;
+            }
+            int rowY = top + 101;
+            List<MuhaMarkers.Marker> markers = MuhaMarkers.all();
+            int index = ((int)my - rowY) / 37;
+            if (index >= 0 && index < markers.size() && mx >= cx + cw - 38 && my >= rowY && my < top + panelHeight - 62) {
+                MuhaMarkers.remove(index);
+                return true;
             }
         }
         if (button == 0) {
