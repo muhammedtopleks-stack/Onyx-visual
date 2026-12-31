@@ -17,6 +17,7 @@ public final class MuhaWaypoint {
     private static final List<Marker> MARKERS=new ArrayList<>();
     private static int selected;
     private static String status="Метки не созданы";
+    private static boolean visible=true;
     private record Marker(String name,double x,double y,double z){}
     public record MarkerView(String name,double x,double y,double z){}
     public static List<MarkerView> allMarkers(){
@@ -59,6 +60,10 @@ public final class MuhaWaypoint {
         try{Files.deleteIfExists(FILE);status="Все метки удалены";return true;}
         catch(IOException ex){MARKERS.addAll(old);status="Не удалось удалить метки";return false;}
     }
+    public static boolean previous(){
+        if(MARKERS.isEmpty()){status="Сначала создай метку";return false;}
+        selected=(selected-1+MARKERS.size())%MARKERS.size();status="Выбрана: "+MARKERS.get(selected).name();return true;
+    }
     public static boolean next(){
         if(MARKERS.isEmpty()){status="Сначала создай метку";return false;}
         selected=(selected+1)%MARKERS.size();status="Выбрана: "+MARKERS.get(selected).name();return true;
@@ -68,6 +73,17 @@ public final class MuhaWaypoint {
         Marker removed=MARKERS.remove(selected);selected=Math.max(0,Math.min(selected,MARKERS.size()-1));
         if(!save()){MARKERS.add(selected,removed);return false;}
         status="Удалена: "+removed.name();return true;
+    }
+    public static boolean toggleVisibility(){
+        visible=!visible;status=visible?"Метки в мире показаны":"Метки в мире скрыты";return visible;
+    }
+    public static boolean visible(){return visible;}
+    public static boolean selectNearest(){
+        class_310 c=class_310.method_1551();
+        if(c==null||c.field_1724==null||MARKERS.isEmpty()){status="Нет игрока или меток";return false;}
+        var p=c.field_1724.method_73189();double best=Double.MAX_VALUE;int bestIndex=-1;
+        for(int i=0;i<MARKERS.size();i++){Marker m=MARKERS.get(i);double dx=p.field_1352-m.x(),dy=p.field_1351-m.y(),dz=p.field_1350-m.z();double d=dx*dx+dy*dy+dz*dz;if(d<best){best=d;bestIndex=i;}}
+        selected=bestIndex;status="Ближайшая: "+MARKERS.get(selected).name();return true;
     }
     public static int count(){return MARKERS.size();}
     public static boolean exists(){return !MARKERS.isEmpty();}
