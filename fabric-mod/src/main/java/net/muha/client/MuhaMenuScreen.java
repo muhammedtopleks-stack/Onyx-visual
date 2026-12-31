@@ -184,7 +184,23 @@ public final class MuhaMenuScreen extends Screen {
                 friendY += 37;
             }
             if (friends.isEmpty()) g.drawString(font, "Список пуст. Введи ник и нажми +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
-            g.drawString(font, "Удары по добавленным игрокам блокируются на клиенте.", cx + 10, listBottom - 14, accent(), false);
+            g.drawString(font, "Список ников сохраняется после перезапуска.", cx + 10, listBottom - 14, accent(), false);
+        } else if (category.equals("Конфиги")) {
+            round(g, cx + 8, top + 66, cw - 16, 28, 8, 0xFF202939);
+            g.drawString(font, "+ СОХРАНИТЬ", cx + cw - 100, top + 76, accent(), false);
+            g.drawString(font, "Имя профиля (до 24 символов)", cx + 14, top + 75, 0xFFB9C5D9, false);
+            List<String> profiles = MuhaConfigs.all();
+            int profileY = rowY;
+            for (String profile : profiles) {
+                if (profileY + 32 >= listBottom) break;
+                round(g, cx + 8, profileY, cw - 16, 32, 9, 0xFF202939);
+                g.drawString(font, profile, cx + 18, profileY + 10, 0xFFF0F1F7, false);
+                g.drawString(font, "ЗАГРУЗИТЬ", cx + cw - 105, profileY + 10, accent(), false);
+                g.drawString(font, "×", cx + cw - 28, profileY + 9, 0xFFFF9BA8, false);
+                profileY += 37;
+            }
+            if (profiles.isEmpty()) g.drawString(font, "Пока нет профилей. Введи имя и нажми +.", cx + 16, rowY + 12, 0xFF9BA7BB, false);
+            g.drawString(font, "Сохраняются включённые функции, бинды и цвет меню.", cx + 10, listBottom - 14, accent(), false);
         } else {
         g.enableScissor(cx + 2, rowY, cx + cw - 13, listBottom);
         int maxRows = Math.max(1, (panelHeight - 168) / rowH);
@@ -257,6 +273,26 @@ public final class MuhaMenuScreen extends Screen {
                     if (!m.id.equals("accent_color")) { settingsModule = m; listeningBind = false; }
                     return true;
                 }
+            }
+        }
+        if (button == 0 && category.equals("Конфиги")) {
+            int cx = left + 167, cw = panelWidth - 185;
+            if (mx >= cx + cw - 110 && mx <= cx + cw - 8 && my >= top + 66 && my <= top + 94) {
+                String name = search.getValue().trim();
+                if (MuhaConfigs.save(name)) search.setValue("");
+                else hoveredDescription = "Имя: латиница, цифры, пробел, _ или -, максимум 24 символа.";
+                return true;
+            }
+            int rowY = top + 101;
+            int index = ((int)my - rowY) / 37;
+            List<String> profiles = MuhaConfigs.all();
+            if (index >= 0 && index < profiles.size() && my >= rowY && my < top + panelHeight - 62) {
+                String name = profiles.get(index);
+                if (mx >= cx + cw - 38) MuhaConfigs.remove(name);
+                else if (mx >= cx + cw - 116) {
+                    if (!MuhaConfigs.load(name)) hoveredDescription = "Не удалось загрузить профиль.";
+                }
+                return true;
             }
         }
         if (button == 0 && category.equals("Друзья")) {
