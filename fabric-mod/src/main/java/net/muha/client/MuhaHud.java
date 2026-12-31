@@ -158,6 +158,7 @@ public final class MuhaHud {
                         graphics.drawString(client.font, name, x, 8, MuhaModules.accentColor(), true);
                     }
                     endWidget(graphics);
+                    beginWidget(graphics, "mace_smash");
                     if (MuhaModules.enabled("mace_smash")
                             && (client.player.getMainHandItem().is(net.minecraft.world.item.Items.MACE)
                             || client.player.getOffhandItem().is(net.minecraft.world.item.Items.MACE))) {
@@ -165,6 +166,7 @@ public final class MuhaHud {
                         graphics.drawString(client.font, line, 8, y, MuhaModules.accentColor(), true);
                         y += 12;
                     }
+                    endWidget(graphics);
                     beginWidget(graphics, "hud_clock");
                     if (MuhaModules.enabled("hud_clock")) {
                         String clock = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
