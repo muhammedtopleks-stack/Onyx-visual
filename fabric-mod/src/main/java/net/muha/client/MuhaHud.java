@@ -145,6 +145,11 @@ public final class MuhaHud {
                             || (client.screen != null && !(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen))) return;
 
                     int y = 26;
+                    String waypointInfo = MuhaMarkers.nearestInfo(client);
+                    if (waypointInfo != null) {
+                        graphics.drawString(client.font, waypointInfo, 8, y, MuhaModules.accentColor(), true);
+                        y += 13;
+                    }
                     beginWidget(graphics, "self_nametag");
                     if (MuhaModules.enabled("self_nametag")) {
                         String name = client.player.getName().getString();
