@@ -63,7 +63,7 @@ public final class MuhaModules {
         if(sprintKeyForced||sneakKeyForced){class_304.method_1424();sprintKeyForced=false;sneakKeyForced=false;}
     }
     private static void apply(class_310 c){tick(c);}
-    public static boolean aspectRatioActive(){return aspectRatio;} public static boolean blockOverlayActive(){return blockOverlay;} public static boolean fullbrightActive(){return fullbright;}
+    public static boolean aspectRatioActive(){return aspectRatio;} public static boolean blockOverlayActive(){return blockOverlay;} public static boolean customHandActive(){return customHand;} public static boolean fullbrightActive(){return fullbright;}
     public static int fullbrightLevel(){return fullbrightLevel;}
     public static void setFullbrightLevel(int level){fullbrightLevel=Math.max(1,Math.min(100,level));SETTINGS.setProperty("fullbright_level",Integer.toString(fullbrightLevel));save();}
     public static boolean enabled(String id){return switch(id){
