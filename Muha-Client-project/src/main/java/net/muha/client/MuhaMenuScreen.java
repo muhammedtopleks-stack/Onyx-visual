@@ -10,10 +10,10 @@ import net.minecraft.class_437;
 /** Pulse-inspired compact two-column click GUI. */
 public final class MuhaMenuScreen extends class_437 {
     private static final String[] TABS={"Визуалы","HUD","Утилиты"};
-    private static final String[] IDS={"aspect_ratio","block_overlay","fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys","target_hud","hud_potions"};
-    private static final String[] NAMES={"AspectRatio","BlockOverlay","Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys","Target HUD","Potion HUD"};
-    private static final String[] DESC={"Соотношение сторон 4:3","Подсветка контура выбранного блока","Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш","Здоровье цели под прицелом","Эффекты и время действия"};
-    private static final int[] TAB={0,0,0,0,0,2,2,1,2,1,1,1,1,1,1,1,1,1,1};
+    private static final String[] IDS={"aspect_ratio","block_overlay","custom_hand","fullbright","zoom","no_view_bobbing","auto_sprint","auto_sneak","hide_hud","disable_auto_jump","hud_fps","hud_ping","hud_coordinates","hud_clock","better_near","hud_armor","hud_hotkeys","target_hud","hud_potions"};
+    private static final String[] NAMES={"AspectRatio","BlockOverlay","CustomHand","Full Bright","Zoom","No View Bobbing","Auto Sprint","Auto Sneak","Hide HUD","No Auto Jump","FPS Counter","Ping","Coordinates","Clock","Better Near","Armor HUD","Hotkeys","Target HUD","Potion HUD"};
+    private static final String[] DESC={"Соотношение сторон 4:3","Подсветка контура выбранного блока","Масштаб руки и предмета от первого лица","Яркость мира","Приближение камеры","Отключить покачивание","Автоматический бег","Автоматический шифт","Скрыть интерфейс","Отключить авто-прыжок","Счётчик FPS","Задержка сервера","Координаты игрока","Часы","Ближайшие игроки","Индикатор брони","Отображение клавиш","Здоровье цели под прицелом","Эффекты и время действия"};
+    private static final int[] TAB={0,0,0,0,0,0,2,2,1,2,1,1,1,1,1,1,1,1,1,1};
     private static final String[] COLOR_NAMES={"purple","blue","cyan","pink","red","green"};
     private static final int[] COLORS={0xFF9B5CFF,0xFF579BFF,0xFF43D6D0,0xFFFF70B7,0xFFFF6868,0xFF71D69A};
     private int left,top,width,height,tab,scroll;
