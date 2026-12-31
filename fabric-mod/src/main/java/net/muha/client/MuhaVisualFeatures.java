@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,7 +37,7 @@ public final class MuhaVisualFeatures {
         });
 
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            if (!MuhaModules.enabled("china_hat")) return;
+            if (MuhaModules.enabled("china_hat")) {
             Minecraft client = Minecraft.getInstance();
             Player player = client.player;
             if (player == null || client.level == null || player.isSpectator()) return;
@@ -66,7 +67,38 @@ public final class MuhaVisualFeatures {
                 if (i % 3 == 0) line(lines, pose, x1, (float)py, z1, (float)px, (float)apexY, (float)pz, color);
             }
             matrices.popPose();
+            }
+            if (MuhaModules.enabled("entity_boxes") || MuhaModules.enabled("friend_esp")) {
+                renderPlayerBoxes(context);
+            }
         });
+    }
+
+    private static void renderPlayerBoxes(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        Minecraft client = Minecraft.getInstance();
+        Player viewer = client.player;
+        if (viewer == null || client.level == null || viewer.isSpectator()) return;
+        Vec3 camera = client.gameRenderer.getMainCamera().position();
+        PoseStack matrices = context.matrices();
+        VertexConsumer lines = context.consumers().getBuffer(RenderTypes.LINES);
+        matrices.pushPose();
+        PoseStack.Pose pose = matrices.last();
+        lines.setLineWidth(1.6F);
+        for (Player target : client.level.players()) {
+            if (target == viewer || target.isSpectator() || target.isInvisible()) continue;
+            if (viewer.distanceToSqr(target) > 48.0D * 48.0D) continue;
+            // Only render players the local player can currently see; never reveal entities through walls.
+            if (!viewer.hasLineOfSight(target)) continue;
+            boolean friend = MuhaFriends.isFriend(target.getGameProfile().getName());
+            if (friend && !MuhaModules.enabled("friend_esp")) continue;
+            if (!friend && !MuhaModules.enabled("entity_boxes")) continue;
+            int color = friend ? 0xFF55E58A : MuhaModules.accentColor();
+            AABB box = target.getBoundingBox().move(-camera.x, -camera.y, -camera.z).inflate(0.025D);
+            box.forAllEdges((x1, y1, z1, x2, y2, z2) ->
+                    line(lines, pose, (float)x1, (float)y1, (float)z1,
+                            (float)x2, (float)y2, (float)z2, color));
+        }
+        matrices.popPose();
     }
 
     private static void line(VertexConsumer consumer, PoseStack.Pose pose,
