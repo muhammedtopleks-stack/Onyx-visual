@@ -24,6 +24,7 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
+            if(MuhaModules.jumpCirclesActive()&&!c.field_1724.method_24828())drawJumpCircles(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
@@ -82,6 +83,21 @@ public final class MuhaHud {
     private static void drawHotkeys(class_310 c,class_332 g){int x=MuhaHudLayout.x("hotkeys"),y=MuhaHudLayout.y("hotkeys");long w=c.method_22683().method_4490();drawKey(g,c,w,"W",GLFW.GLFW_KEY_W,x+26,y);drawKey(g,c,w,"A",GLFW.GLFW_KEY_A,x,y+26);drawKey(g,c,w,"S",GLFW.GLFW_KEY_S,x+26,y+26);drawKey(g,c,w,"D",GLFW.GLFW_KEY_D,x+52,y+26);drawKey(g,c,w,"JUMP",GLFW.GLFW_KEY_SPACE,x,y+52);drawKey(g,c,w,"SHIFT",GLFW.GLFW_KEY_LEFT_SHIFT,x+40,y+52);drawKey(g,c,w,"CTRL",GLFW.GLFW_KEY_LEFT_CONTROL,x+80,y+52);MuhaHudLayout.bounds("hotkeys",126,74);if(MuhaHudLayout.editing())g.method_25294(x-2,y-2,x+128,y+76,0x995C3C91);}
     private static void drawKey(class_332 g,class_310 c,long w,String label,int key,int x,int y){boolean pressed=GLFW.glfwGetKey(w,key)==GLFW.GLFW_PRESS;int width=label.length()>2?label.length()*6+10:22;g.method_25294(x,y,x+width,y+20,pressed?0xFFE0C8FF:0xFF59657A);g.method_25294(x+1,y+1,x+width-1,y+19,pressed?0xFF7046B8:0xCC202939);int tw=c.field_1772.method_1727(label);g.method_51433(c.field_1772,label,x+(width-tw)/2,y+6,0xFFFFFFFF,true);}
     private static void drawNear(class_310 c,class_332 g){List<net.minecraft.class_742> near=new ArrayList<>();for(var p:c.field_1687.method_18456()){if(p==c.field_1724||!p.method_5805()||p.method_5767())continue;if(c.field_1724.method_5739(p)<=64.0f&&c.field_1724.method_6057(p))near.add(p);}near.sort(Comparator.comparingDouble(c.field_1724::method_5739));int x=MuhaHudLayout.x("near"),y=MuhaHudLayout.y("near"),width=c.field_1772.method_1727("BETTER NEAR");g.method_51433(c.field_1772,"BETTER NEAR",x,y,0xFFB98BFF,true);y+=12;int shown=0;for(var p:near){if(shown++>=5)break;String line=(MuhaFriends.isFriend(p.method_5667())?"★ ":"")+p.method_5477().getString()+"  "+Math.round(c.field_1724.method_5739(p))+"m";g.method_51433(c.field_1772,line,x,y,0xFFFFFFFF,true);width=Math.max(width,c.field_1772.method_1727(line));y+=11;}if(near.isEmpty()){String e="Никого рядом";g.method_51433(c.field_1772,e,x,y,0xFF9BA7BB,true);width=Math.max(width,c.field_1772.method_1727(e));y+=11;}MuhaHudLayout.bounds("near",width+4,y-MuhaHudLayout.y("near")+2);if(MuhaHudLayout.editing())g.method_25294(x-2,MuhaHudLayout.y("near")-2,x+width+2,y+2,0x995C3C91);}
+
+    private static void drawJumpCircles(class_310 c,class_332 g){
+        int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2+42;
+        double phase=(System.nanoTime()/1_000_000_000.0)*3.2;
+        int color=MuhaModules.accentColor();
+        for(int ring=0;ring<2;ring++){
+            double radius=12+ring*8+Math.sin(phase+ring)*2.5;
+            for(int i=0;i<40;i++){
+                double a=(Math.PI*2*i/40.0)+phase*(ring==0?1:-0.65);
+                int x=cx+(int)Math.round(Math.cos(a)*radius);
+                int y=cy+(int)Math.round(Math.sin(a)*radius*0.48);
+                g.method_25294(x,y,x+2,y+2,(color&0x00FFFFFF)|0xCC000000);
+            }
+        }
+    }
 
     private static void drawPotions(class_310 c,class_332 g){
         int x=MuhaHudLayout.x("potions"),y=MuhaHudLayout.y("potions"),w=0;
