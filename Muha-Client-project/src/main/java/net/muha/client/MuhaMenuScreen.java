@@ -185,11 +185,15 @@ public final class MuhaMenuScreen extends class_437 {
         if(settingsView){
             if(button==1){settingsView=false;listening=false;return true;}
             int sx=left+width-196+8;
-            if(button==0&&mx>=sx&&mx<=sx+164&&my>=top+87+292&&my<=top+87+317){settingsView=false;listening=false;return true;}
-            if(button==0&&my>=top+87+176&&my<=top+87+201){listening=true;return true;}
-            if(button==0&&my>=top+87+206&&my<=top+87+231){MuhaModules.setBind(selectedId,-1);return true;}
-            if(button==0&&selectedId.equals("fullbright")&&my>=top+87+260&&my<=top+87+280){
-                int p=(int)Math.round((mx-(left+width-196+16))*100.0/148.0);
+            int panelX=left+width-196+8;
+            int panelW=164;
+            int backY=top+87+Math.min(292,height-130);
+            if(button==0&&mx>=panelX&&mx<=panelX+panelW&&my>=backY&&my<=backY+25){settingsView=false;listening=false;return true;}
+            if(button==0&&mx>=panelX&&mx<=panelX+panelW&&my>=top+87+82&&my<=top+87+122){MuhaModules.toggle(selectedId);return true;}
+            if(button==0&&mx>=panelX&&mx<=panelX+panelW&&my>=top+87+176&&my<=top+87+201){listening=true;return true;}
+            if(button==0&&mx>=panelX&&mx<=panelX+panelW&&my>=top+87+206&&my<=top+87+231){MuhaModules.setBind(selectedId,-1);return true;}
+            if(button==0&&selectedId.equals("fullbright")&&mx>=panelX+8&&mx<=panelX+156&&my>=top+87+260&&my<=top+87+280){
+                int p=(int)Math.round((mx-(panelX+8))*100.0/148.0);
                 MuhaModules.setFullbrightLevel(Math.max(1,Math.min(100,p)));return true;
             }
             return true;
