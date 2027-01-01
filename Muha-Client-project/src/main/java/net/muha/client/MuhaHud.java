@@ -12,9 +12,16 @@ import org.lwjgl.glfw.GLFW;
 /** Independently positioned HUD widgets. Press F8 to drag them with the mouse. */
 public final class MuhaHud {
     private static net.minecraft.class_243 trailPosition;
+    private static final java.util.ArrayDeque<TrailDot> TRAIL = new java.util.ArrayDeque<>();
+    private static long particleLastUpdate;
+    private static final float[] PARTICLE_X = new float[26];
+    private static final float[] PARTICLE_Y = new float[26];
+    private static final float[] PARTICLE_SPEED = new float[26];
+    private static boolean particlesInitialized;
     private static long killEffectUntil;
-    private static String killTarget="";
-    private static float previousTargetHealth=Float.MAX_VALUE;
+    private static net.minecraft.class_1309 trackedKillTarget;
+    private static boolean trackedTargetDeathHandled;
+    private record TrailDot(float x, float y, long createdAt) {}
     private MuhaHud(){}
     public static void register(){
         HudElementRegistry.addLast(class_2960.method_60655("muha_client","info_hud"),(g,delta)->{
@@ -116,40 +123,79 @@ public final class MuhaHud {
         g.method_25294(cx-34,8,cx+34,10,color);
     }
     private static void drawTrails(class_310 c,class_332 g){
+        long now=System.nanoTime();
         net.minecraft.class_243 pos=c.field_1724.method_73189();
         if(trailPosition==null){trailPosition=pos;return;}
         double dx=pos.field_1352-trailPosition.field_1352;
         double dz=pos.field_1350-trailPosition.field_1350;
         trailPosition=pos;
         int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2+58;
+        // Store movement samples so the trail persists and fades instead of flashing for one frame.
+        if((dx*dx+dz*dz)>0.000004){
+            float sx=(float)Math.max(-90,Math.min(90,-dx*34.0));
+            float sy=(float)Math.max(-60,Math.min(60,dz*24.0));
+            TRAIL.addFirst(new TrailDot(cx+sx,cy+sy,now));
+        }
+        while(!TRAIL.isEmpty()&&(now-TRAIL.peekLast().createdAt())>850_000_000L)TRAIL.removeLast();
+        while(TRAIL.size()>28)TRAIL.removeLast();
         int color=MuhaModules.accentColor();
-        for(int i=1;i<=7;i++){
-            double f=i/7.0;
-            int x=cx+(int)Math.round(-dx*18*f);
-            int y=cy+(int)Math.round(dz*12*f);
-            int alpha=180-(i*20);
-            g.method_25294(x,y,x+3,y+3,(alpha<<24)|(color&0x00FFFFFF));
+        for(TrailDot dot:TRAIL){
+            float age=Math.min(1.0F,(now-dot.createdAt())/850_000_000.0F);
+            int alpha=Math.max(0,(int)(190*(1.0F-age)));
+            int size=2+(int)(2*(1.0F-age));
+            g.method_25294((int)dot.x(),(int)dot.y(),(int)dot.x()+size,(int)dot.y()+size,(alpha<<24)|(color&0x00FFFFFF));
         }
     }
     private static void drawWorldParticles(class_310 c,class_332 g){
-        long t=System.nanoTime()/1_000_000L;
+        long now=System.nanoTime();
+        if(!particlesInitialized){
+            for(int i=0;i<PARTICLE_X.length;i++){
+                PARTICLE_X[i]=(float)(((i*37)%97)/97.0);
+                PARTICLE_Y[i]=(float)(((i*61+13)%89)/89.0);
+                PARTICLE_SPEED[i]=0.000018F+(i%5)*0.000006F;
+            }
+            particlesInitialized=true;
+            particleLastUpdate=now;
+        }
+        float dt=Math.min(0.05F,Math.max(0.0F,(now-particleLastUpdate)/1_000_000_000.0F));
+        particleLastUpdate=now;
         int sw=c.method_22683().method_4486(),sh=c.method_22683().method_4502();
         int color=MuhaModules.accentColor();
-        for(int i=0;i<22;i++){
-            double phase=i*2.399+t*(0.00025+(i%4)*0.00006);
-            int x=(int)Math.floor((Math.sin(phase)*0.5+0.5)*Math.max(1,sw-8))+4;
-            int y=(int)Math.floor((Math.cos(phase*0.73+i)*0.5+0.5)*Math.max(1,sh-8))+4;
-            int alpha=70+(i*7%100);
-            g.method_25294(x,y,x+2,y+2,(alpha<<24)|(color&0x00FFFFFF));
+        for(int i=0;i<PARTICLE_X.length;i++){
+            PARTICLE_Y[i]-=PARTICLE_SPEED[i]*dt*60.0F;
+            PARTICLE_X[i]+=(float)Math.sin(now/1_200_000_000.0+i*1.7)*dt*0.012F;
+            if(PARTICLE_Y[i]<0.015F){PARTICLE_Y[i]=0.985F;PARTICLE_X[i]=(float)(((i*29+17)%97)/97.0);}
+            if(PARTICLE_X[i]<0.01F)PARTICLE_X[i]=0.99F;
+            if(PARTICLE_X[i]>0.99F)PARTICLE_X[i]=0.01F;
+            int x=(int)(PARTICLE_X[i]*Math.max(1,sw-4));
+            int y=(int)(PARTICLE_Y[i]*Math.max(1,sh-4));
+            int alpha=75+(i*17%115);
+            int size=i%7==0?3:2;
+            g.method_25294(x,y,x+size,y+size,(alpha<<24)|(color&0x00FFFFFF));
         }
     }
     private static void drawKillEffect(class_310 c,class_332 g){
-        if(c.field_1765 instanceof net.minecraft.class_3966 hit && hit.method_17782() instanceof net.minecraft.class_1309 target){
-            String id=target.method_5667().toString();
-            float health=target.method_6032();
-            if(id.equals(killTarget)&&previousTargetHealth>0.0F&&health<=0.0F)killEffectUntil=System.nanoTime()+900_000_000L;
-            if(!id.equals(killTarget)){killTarget=id;previousTargetHealth=health;}else previousTargetHealth=health;
-        }else{killTarget="";previousTargetHealth=Float.MAX_VALUE;}
+        net.minecraft.class_1309 current=null;
+        if(c.field_1765 instanceof net.minecraft.class_3966 hit && hit.method_17782() instanceof net.minecraft.class_1309 target)current=target;
+        if(trackedKillTarget!=null&&!trackedTargetDeathHandled
+                &&(trackedKillTarget.method_6032()<=0.0F||!trackedKillTarget.method_5805())){
+            killEffectUntil=System.nanoTime()+900_000_000L;
+            trackedTargetDeathHandled=true;
+        }
+        if(current!=null){
+            if(trackedKillTarget!=current){
+                trackedKillTarget=current;
+                trackedTargetDeathHandled=false;
+            }
+            if(!trackedTargetDeathHandled
+                    &&(current.method_6032()<=0.0F||!current.method_5805())){
+                killEffectUntil=System.nanoTime()+900_000_000L;
+                trackedTargetDeathHandled=true;
+            }
+        }else if(trackedKillTarget==null||trackedKillTarget.method_6032()>0.0F&&trackedKillTarget.method_5805()){
+            trackedKillTarget=null;
+            trackedTargetDeathHandled=false;
+        }
         long remaining=killEffectUntil-System.nanoTime();
         if(remaining<=0)return;
         double progress=1.0-remaining/900_000_000.0;
