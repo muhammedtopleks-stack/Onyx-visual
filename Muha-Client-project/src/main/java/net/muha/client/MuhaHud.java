@@ -11,6 +11,10 @@ import org.lwjgl.glfw.GLFW;
 
 /** Independently positioned HUD widgets. Press F8 to drag them with the mouse. */
 public final class MuhaHud {
+    private static net.minecraft.class_243 trailPosition;
+    private static long killEffectUntil;
+    private static String killTarget="";
+    private static float previousTargetHealth=Float.MAX_VALUE;
     private MuhaHud(){}
     public static void register(){
         HudElementRegistry.addLast(class_2960.method_60655("muha_client","info_hud"),(g,delta)->{
@@ -25,6 +29,10 @@ public final class MuhaHud {
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
             if(MuhaModules.jumpCirclesActive()&&!c.field_1724.method_24828())drawJumpCircles(c,g);
+            if(MuhaModules.animationsActive())drawAnimations(c,g);
+            if(MuhaModules.trailsActive())drawTrails(c,g);
+            if(MuhaModules.worldParticlesActive())drawWorldParticles(c,g);
+            if(MuhaModules.killEffectActive())drawKillEffect(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
             if(MuhaHudLayout.editing())g.method_51433(c.field_1772,"HUD EDIT: перетаскивайте ЛКМ • F8 — выход",8,8,0xFFFFD66B,true);
@@ -96,6 +104,62 @@ public final class MuhaHud {
                 int y=cy+(int)Math.round(Math.sin(a)*radius*0.48);
                 g.method_25294(x,y,x+2,y+2,(color&0x00FFFFFF)|0xCC000000);
             }
+        }
+    }
+
+
+    private static void drawAnimations(class_310 c,class_332 g){
+        double pulse=(Math.sin(System.nanoTime()/260_000_000.0)+1.0)*0.5;
+        int alpha=100+(int)(130*pulse);
+        int color=(alpha<<24)|(MuhaModules.accentColor()&0x00FFFFFF);
+        int cx=c.method_22683().method_4486()/2;
+        g.method_25294(cx-34,8,cx+34,10,color);
+    }
+    private static void drawTrails(class_310 c,class_332 g){
+        net.minecraft.class_243 pos=c.field_1724.method_73189();
+        if(trailPosition==null){trailPosition=pos;return;}
+        double dx=pos.field_1352-trailPosition.field_1352;
+        double dz=pos.field_1350-trailPosition.field_1350;
+        trailPosition=pos;
+        int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2+58;
+        int color=MuhaModules.accentColor();
+        for(int i=1;i<=7;i++){
+            double f=i/7.0;
+            int x=cx+(int)Math.round(-dx*18*f);
+            int y=cy+(int)Math.round(dz*12*f);
+            int alpha=180-(i*20);
+            g.method_25294(x,y,x+3,y+3,(alpha<<24)|(color&0x00FFFFFF));
+        }
+    }
+    private static void drawWorldParticles(class_310 c,class_332 g){
+        long t=System.nanoTime()/1_000_000L;
+        int sw=c.method_22683().method_4486(),sh=c.method_22683().method_4502();
+        int color=MuhaModules.accentColor();
+        for(int i=0;i<22;i++){
+            double phase=i*2.399+t*(0.00025+(i%4)*0.00006);
+            int x=(int)Math.floor((Math.sin(phase)*0.5+0.5)*Math.max(1,sw-8))+4;
+            int y=(int)Math.floor((Math.cos(phase*0.73+i)*0.5+0.5)*Math.max(1,sh-8))+4;
+            int alpha=70+(i*7%100);
+            g.method_25294(x,y,x+2,y+2,(alpha<<24)|(color&0x00FFFFFF));
+        }
+    }
+    private static void drawKillEffect(class_310 c,class_332 g){
+        if(c.field_1765 instanceof net.minecraft.class_3966 hit && hit.method_17782() instanceof net.minecraft.class_1309 target){
+            String id=target.method_5667().toString();
+            float health=target.method_6032();
+            if(id.equals(killTarget)&&previousTargetHealth>0.0F&&health<=0.0F)killEffectUntil=System.nanoTime()+900_000_000L;
+            if(!id.equals(killTarget)){killTarget=id;previousTargetHealth=health;}else previousTargetHealth=health;
+        }else{killTarget="";previousTargetHealth=Float.MAX_VALUE;}
+        long remaining=killEffectUntil-System.nanoTime();
+        if(remaining<=0)return;
+        double progress=1.0-remaining/900_000_000.0;
+        int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2;
+        int radius=8+(int)(progress*42),color=MuhaModules.accentColor();
+        int alpha=(int)(220*(1.0-progress));
+        for(int i=0;i<48;i++){
+            double a=Math.PI*2*i/48.0;
+            int x=cx+(int)Math.round(Math.cos(a)*radius),y=cy+(int)Math.round(Math.sin(a)*radius);
+            g.method_25294(x,y,x+3,y+3,(alpha<<24)|(color&0x00FFFFFF));
         }
     }
 

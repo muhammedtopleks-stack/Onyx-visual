@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CustomWorldMixin {
     @Inject(method = "method_23777(Lnet/minecraft/class_243;F)Lnet/minecraft/class_243;", at = @At("RETURN"), cancellable = true, remap = false)
     private void muha$tintSky(class_243 cameraPos, float tickDelta, CallbackInfoReturnable<class_243> cir) {
-        if (!MuhaModules.customWorldActive()) return;
+        if (!MuhaModules.customWorldActive() && !MuhaModules.timeChangerActive()) return;
         class_243 original = cir.getReturnValue();
-        int color = MuhaModules.accentColor();
+        int color = MuhaModules.timeChangerActive() ? 0xFFFFA05A : MuhaModules.accentColor();
         double red = ((color >> 16) & 255) / 255.0;
         double green = ((color >> 8) & 255) / 255.0;
         double blue = (color & 255) / 255.0;
