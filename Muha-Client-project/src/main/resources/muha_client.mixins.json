@@ -8,7 +8,6 @@
     "AspectRatioMixin",
     "BlockOverlayMixin",
     "CustomHandMixin",
-    "CustomSwordsMixin",
     "CustomWorldMixin",
     "HitColorMixin",
     "ChinaHatMixin",
