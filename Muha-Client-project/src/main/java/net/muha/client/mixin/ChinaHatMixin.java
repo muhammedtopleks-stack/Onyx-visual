@@ -3,6 +3,7 @@ package net.muha.client.mixin;
 import net.minecraft.class_10055;
 import net.minecraft.class_11659;
 import net.minecraft.class_1921;
+import net.minecraft.class_12249;
 import net.minecraft.class_2960;
 import net.minecraft.class_4587;
 import net.minecraft.class_4588;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.minecraft.class_1007", remap = false)
 public abstract class ChinaHatMixin {
     private static final class_1921 MUHA_HAT_LAYER =
-        class_1921.method_23580(class_2960.method_60655("minecraft", "textures/block/white_concrete.png"));
+        class_12249.method_76000(class_2960.method_60655("minecraft", "textures/block/white_concrete.png"));
 
     @Inject(
         method = "method_4213(Lnet/minecraft/class_10055;Lnet/minecraft/class_4587;Lnet/minecraft/class_11659;Lnet/minecraft/class_12075;)V",
