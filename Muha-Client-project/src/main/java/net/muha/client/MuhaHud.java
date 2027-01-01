@@ -238,7 +238,7 @@ public final class MuhaHud {
             int sx=x+col*(cell+gap),sy=y+18+row*(cell+gap);
             g.method_25294(sx,sy,sx+cell,sy+cell,0xFF303541);
             g.method_25294(sx+1,sy+1,sx+cell-1,sy+cell-1,0xFF1C222D);
-            var stack=c.field_1724.field_7514.method_5438(slot+9);
+            var stack=c.field_1724.method_31548().method_5438(slot+9);
             if(!stack.method_7960()){
                 g.method_51427(stack,sx+1,sy+1);
                 if(stack.method_7947()>1){
