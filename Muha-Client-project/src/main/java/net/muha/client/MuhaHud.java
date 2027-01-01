@@ -43,6 +43,8 @@ public final class MuhaHud {
             if(MuhaModules.animationsActive())drawAnimations(c,g);
             if(MuhaModules.trailsActive())drawTrails(c,g);
             if(MuhaModules.worldParticlesActive())drawWorldParticles(c,g);
+            if(MuhaModules.enabled("weather"))drawWeather(c,g);
+            if(MuhaModules.enabled("floating_lyrics"))drawFloatingLyrics(c,g);
             if(MuhaModules.killEffectActive())drawKillEffect(c,g);
             if(MuhaWaypoint.exists()){String t=MuhaWaypoint.distanceText();draw(c,g,"waypoint",t,0xFFFFD66B,c.field_1772.method_1727(t),10);}
             if(MuhaModules.enabled("better_near")&&c.field_1687!=null)drawNear(c,g);
@@ -300,5 +302,34 @@ public final class MuhaHud {
 
 
 
+
+
+    /** Local screen-space rain overlay; it does not change server or world weather. */
+    private static void drawWeather(class_310 c,class_332 g){
+        long t=System.nanoTime()/1_000_000L;
+        int sw=c.method_22683().method_4486(),sh=c.method_22683().method_4502();
+        for(int i=0;i<54;i++){
+            int x=Math.floorMod(i*97+(int)(t/19+i*13),Math.max(1,sw));
+            int y=Math.floorMod(i*53+(int)(t/5+i*29),Math.max(1,sh));
+            g.method_25294(x,y,x+1,y+8,0x887DB9E8);
+        }
+    }
+
+    /** Floats the currently playing Minecraft music track title; no lyrics are fetched. */
+    private static void drawFloatingLyrics(class_310 c,class_332 g){
+        String key=c.method_1538().method_71934();
+        if(key==null||key.isBlank())return;
+        int dot=key.lastIndexOf('.');
+        String title=(dot>=0?key.substring(dot+1):key).replace('_',' ').trim();
+        if(title.isEmpty())return;
+        title="♫  "+title+"  ♫";
+        double phase=System.nanoTime()/650_000_000.0;
+        int width=c.field_1772.method_1727(title);
+        int x=(c.method_22683().method_4486()-width)/2;
+        int y=34+(int)Math.round(Math.sin(phase)*5.0);
+        int alpha=190+(int)(55*(0.5+0.5*Math.sin(phase*1.4)));
+        int color=(alpha<<24)|(MuhaModules.accentColor()&0x00FFFFFF);
+        g.method_51433(c.field_1772,title,x,y,color,true);
+    }
 
 }
