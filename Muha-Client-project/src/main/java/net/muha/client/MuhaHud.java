@@ -35,7 +35,6 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
-            if(MuhaModules.enabled("hud_cooldowns"))drawCooldowns(c,g,delta);
             if(MuhaModules.enabled("hud_crosshair")&&c.field_1755==null)drawCustomCrosshair(c,g);
             if(MuhaModules.enabled("hud_inventory"))drawInventory(c,g);
             if(MuhaModules.enabled("hud_music"))drawMusic(c,g);
@@ -214,28 +213,6 @@ public final class MuhaHud {
         }
     }
 
-
-    private static void drawCooldowns(class_310 c,class_332 g,float tickDelta){
-        int x=MuhaHudLayout.x("cooldowns"),y=MuhaHudLayout.y("cooldowns");
-        g.method_51433(c.field_1772,"COOLDOWNS",x,y,MuhaModules.accentColor(),true);
-        y+=13;int shown=0,width=c.field_1772.method_1727("COOLDOWNS");
-        var manager=c.field_1724.method_7357();
-        for(int slot=0;slot<9;slot++){
-            var stack=c.field_1724.field_7514.method_5438(slot);
-            if(stack.method_7960()||!manager.method_7904(stack))continue;
-            float remaining=Math.max(0.0F,Math.min(1.0F,manager.method_7905(stack,tickDelta)));
-            String label=stack.method_7964().getString()+"  "+Math.round(remaining*100.0F)+"%";
-            g.method_51427(stack,x,y-2);
-            g.method_51433(c.field_1772,label,x+20,y+2,0xFFFFFFFF,true);
-            width=Math.max(width,20+c.field_1772.method_1727(label));
-            int barW=Math.max(12,c.field_1772.method_1727(label));
-            g.method_25294(x+20,y+12,x+20+barW,y+14,0xFF35313F);
-            g.method_25294(x+20,y+12,x+20+Math.max(1,Math.round(barW*remaining)),y+14,MuhaModules.accentColor());
-            y+=20;shown++;
-        }
-        if(shown==0){String none="Нет активных";g.method_51433(c.field_1772,none,x,y,0xFF9BA7BB,true);y+=11;width=Math.max(width,c.field_1772.method_1727(none));}
-        MuhaHudLayout.bounds("cooldowns",width+4,y-MuhaHudLayout.y("cooldowns")+2);
-    }
 
     private static void drawCustomCrosshair(class_310 c,class_332 g){
         int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2;
