@@ -35,6 +35,11 @@ public final class MuhaHud {
             if(MuhaModules.enabled("hud_hotkeys"))drawHotkeys(c,g);
             if(MuhaModules.enabled("target_hud"))drawTargetHealth(c,g);
             if(MuhaModules.enabled("hud_potions"))drawPotions(c,g);
+            if(MuhaModules.enabled("hud_cooldowns"))drawCooldowns(c,g,delta);
+            if(MuhaModules.enabled("hud_crosshair")&&c.field_1755==null)drawCustomCrosshair(c,g);
+            if(MuhaModules.enabled("hud_inventory"))drawInventory(c,g);
+            if(MuhaModules.enabled("hud_music"))drawMusic(c,g);
+            if(MuhaModules.enabled("hud_watermark"))drawWatermark(c,g);
             if(MuhaModules.jumpCirclesActive()&&!c.field_1724.method_24828())drawJumpCircles(c,g);
             if(MuhaModules.animationsActive())drawAnimations(c,g);
             if(MuhaModules.trailsActive())drawTrails(c,g);
@@ -207,6 +212,91 @@ public final class MuhaHud {
             int x=cx+(int)Math.round(Math.cos(a)*radius),y=cy+(int)Math.round(Math.sin(a)*radius);
             g.method_25294(x,y,x+3,y+3,(alpha<<24)|(color&0x00FFFFFF));
         }
+    }
+
+
+    private static void drawCooldowns(class_310 c,class_332 g,float tickDelta){
+        int x=MuhaHudLayout.x("cooldowns"),y=MuhaHudLayout.y("cooldowns");
+        g.method_51433(c.field_1772,"COOLDOWNS",x,y,MuhaModules.accentColor(),true);
+        y+=13;int shown=0,width=c.field_1772.method_1727("COOLDOWNS");
+        var manager=c.field_1724.method_7357();
+        for(int slot=0;slot<9;slot++){
+            var stack=c.field_1724.field_7514.method_5438(slot);
+            if(stack.method_7960()||!manager.method_7904(stack))continue;
+            float remaining=Math.max(0.0F,Math.min(1.0F,manager.method_7905(stack,tickDelta)));
+            String label=stack.method_7964().getString()+"  "+Math.round(remaining*100.0F)+"%";
+            g.method_51427(stack,x,y-2);
+            g.method_51433(c.field_1772,label,x+20,y+2,0xFFFFFFFF,true);
+            width=Math.max(width,20+c.field_1772.method_1727(label));
+            int barW=Math.max(12,c.field_1772.method_1727(label));
+            g.method_25294(x+20,y+12,x+20+barW,y+14,0xFF35313F);
+            g.method_25294(x+20,y+12,x+20+Math.max(1,Math.round(barW*remaining)),y+14,MuhaModules.accentColor());
+            y+=20;shown++;
+        }
+        if(shown==0){String none="Нет активных";g.method_51433(c.field_1772,none,x,y,0xFF9BA7BB,true);y+=11;width=Math.max(width,c.field_1772.method_1727(none));}
+        MuhaHudLayout.bounds("cooldowns",width+4,y-MuhaHudLayout.y("cooldowns")+2);
+    }
+
+    private static void drawCustomCrosshair(class_310 c,class_332 g){
+        int cx=c.method_22683().method_4486()/2,cy=c.method_22683().method_4502()/2;
+        int color=MuhaModules.accentColor();
+        g.method_25294(cx-7,cy-1,cx-3,cy+1,0xCC101018);
+        g.method_25294(cx+3,cy-1,cx+7,cy+1,0xCC101018);
+        g.method_25294(cx-1,cy-7,cx+1,cy-3,0xCC101018);
+        g.method_25294(cx-1,cy+3,cx+1,cy+7,0xCC101018);
+        g.method_25294(cx-6,cy,cx-3,cy+1,color);
+        g.method_25294(cx+3,cy,cx+6,cy+1,color);
+        g.method_25294(cx,cy-6,cx+1,cy-3,color);
+        g.method_25294(cx,cy+3,cx+1,cy+6,color);
+    }
+
+    private static void drawInventory(class_310 c,class_332 g){
+        int x=MuhaHudLayout.x("inventory"),y=MuhaHudLayout.y("inventory");
+        int cell=18,gap=2,width=9*(cell+gap)+4,height=3*(cell+gap)+22;
+        g.method_25294(x-4,y-4,x+width,y+height,0xCC10151F);
+        g.method_25294(x-3,y-3,x+width-1,y+15,0xFF25232D);
+        g.method_51433(c.field_1772,"INVENTORY",x+3,y,MuhaModules.accentColor(),true);
+        for(int slot=0;slot<27;slot++){
+            int col=slot%9,row=slot/9;
+            int sx=x+col*(cell+gap),sy=y+18+row*(cell+gap);
+            g.method_25294(sx,sy,sx+cell,sy+cell,0xFF303541);
+            g.method_25294(sx+1,sy+1,sx+cell-1,sy+cell-1,0xFF1C222D);
+            var stack=c.field_1724.field_7514.method_5438(slot+9);
+            if(!stack.method_7960()){
+                g.method_51427(stack,sx+1,sy+1);
+                if(stack.method_7947()>1){
+                    String count=Integer.toString(stack.method_7947());
+                    g.method_51433(c.field_1772,count,sx+cell-c.field_1772.method_1727(count)-1,sy+cell-8,0xFFFFFFFF,true);
+                }
+            }
+        }
+        MuhaHudLayout.bounds("inventory",width+4,height+4);
+    }
+
+    private static void drawMusic(class_310 c,class_332 g){
+        String key=c.method_1538().method_71934();
+        String track="Нет музыки";
+        if(key!=null&&!key.isBlank()){
+            int dot=key.lastIndexOf('.');
+            track=(dot>=0?key.substring(dot+1):key).replace('_',' ');
+            if(!track.isEmpty())track=track.substring(0,1).toUpperCase(java.util.Locale.ROOT)+track.substring(1);
+        }
+        int x=MuhaHudLayout.x("music"),y=MuhaHudLayout.y("music");
+        int width=c.field_1772.method_1727(track)+50;
+        g.method_25294(x-5,y-4,x+width,y+15,0xCC10151F);
+        g.method_51433(c.field_1772,"MUSIC",x,y,MuhaModules.accentColor(),true);
+        g.method_51433(c.field_1772,track,x+42,y,0xFFF1EFF6,true);
+        MuhaHudLayout.bounds("music",width+2,20);
+    }
+
+    private static void drawWatermark(class_310 c,class_332 g){
+        String label="MUHA CLIENT  •  0.2.21";
+        int x=MuhaHudLayout.x("watermark"),y=MuhaHudLayout.y("watermark");
+        int width=c.field_1772.method_1727(label)+12;
+        g.method_25294(x-5,y-4,x+width,y+15,0xCC10151F);
+        g.method_25294(x-5,y-4,x+width,y-2,MuhaModules.accentColor());
+        g.method_51433(c.field_1772,label,x,y,0xFFF3F1F7,true);
+        MuhaHudLayout.bounds("watermark",width+2,20);
     }
 
     private static void drawPotions(class_310 c,class_332 g){
